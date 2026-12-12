@@ -4,7 +4,7 @@ import {
   Compass, Clock, Calendar, Moon, Sun, Play, Pause, Square,
   LogOut, Plus, Trash2, MapPin, Award, BookOpen, Layers,
   Flame, Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
-  Pencil, Check, X, Navigation, Crosshair
+  Pencil, Check, X, Navigation, Crosshair, SkipForward, Coffee
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -88,7 +88,26 @@ function getTodayWIB() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
 }
 
-// Latar Belakang Peta Topografi Hipsometrik + Mawar Angin + Grid Lintang Bujur
+// Efek Suara Bel Lembut saat Sesi Pomodoro / Istirahat Selesai
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // Nada D5
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25); // Nada A5
+    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.9);
+  } catch (e) {
+    // Abaikan jika browser memblokir audio otomatis
+  }
+}
+
 function CartographyBackdrop({ darkMode }) {
   const contourMajor = darkMode ? 'rgba(52, 211, 153, 0.22)' : 'rgba(6, 95, 70, 0.22)';
   const contourMinor = darkMode ? 'rgba(56, 189, 248, 0.12)' : 'rgba(180, 83, 9, 0.16)';
@@ -97,7 +116,6 @@ function CartographyBackdrop({ darkMode }) {
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {/* Gradasi Warna Peta Hipsometrik (Lautan - Dataran Rendah - Pegunungan) */}
       <div
         className="absolute inset-0 transition-opacity duration-500"
         style={{
@@ -106,49 +124,31 @@ function CartographyBackdrop({ darkMode }) {
             : 'radial-gradient(circle at 12% 12%, rgba(16,185,129,0.32), transparent 45%), radial-gradient(circle at 88% 22%, rgba(14,165,233,0.28), transparent 48%), radial-gradient(circle at 50% 60%, rgba(217,119,6,0.20), transparent 52%), radial-gradient(circle at 20% 90%, rgba(20,184,166,0.28), transparent 45%), #DCE5DF'
         }}
       />
-
-      {/* Garis Kontur Topografi & Grid Koordinat Geografis */}
       <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="rbi-map" width="240" height="240" patternUnits="userSpaceOnUse">
-            {/* Grid Gratikul Lintang-Bujur */}
             <path d="M 240 0 L 0 0 0 240" fill="none" stroke={gridLine} strokeWidth="1" />
             <path d="M 120 0 L 120 240 M 0 120 L 240 120" fill="none" stroke={gridLine} strokeWidth="0.7" strokeDasharray="4 4" />
-
-            {/* Kontur Bukit & Lembah */}
             <path d="M-20,50 C40,10 110,95 170,45 C205,15 230,45 260,35" fill="none" stroke={contourMajor} strokeWidth="1.5" />
             <path d="M-20,75 C45,35 105,115 170,70 C205,40 230,70 260,60" fill="none" stroke={contourMinor} strokeWidth="1.1" />
             <path d="M-20,165 C55,125 120,210 185,155 C215,130 235,155 260,145" fill="none" stroke={contourMajor} strokeWidth="1.5" />
             <path d="M-20,190 C55,150 120,235 185,180 C215,155 235,180 260,170" fill="none" stroke={contourMinor} strokeWidth="1.1" />
-
-            {/* Puncak Kontur Tertutup + Titik Triangulasi */}
             <ellipse cx="120" cy="115" rx="46" ry="26" transform="rotate(-14 120 115)" fill="none" stroke={contourMajor} strokeWidth="1.4" />
             <ellipse cx="120" cy="115" rx="26" ry="13" transform="rotate(-14 120 115)" fill="none" stroke={contourMinor} strokeWidth="1.1" />
             <polygon points="120,110 116,118 124,118" fill={contourMajor} />
-
-            {/* Label Koordinat & Elevasi */}
             <text x="8" y="14" fill={textFill} fontSize="9" fontFamily="monospace">07°30'S 110°00'E</text>
             <text x="148" y="106" fill={textFill} fontSize="8" fontFamily="monospace">▲ 2.930m</text>
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#rbi-map)" />
       </svg>
-
-      {/* Garis Khatulistiwa (Equator) Melintang */}
       <div className={`absolute top-1/2 inset-x-0 border-t border-dashed flex justify-between px-4 text-[9px] font-mono tracking-widest ${
         darkMode ? 'border-amber-400/25 text-amber-300/40' : 'border-emerald-900/25 text-emerald-950/45'
       }`}>
         <span>0°00'00" EQUATOR</span>
         <span>WGS 84 • MERCATOR</span>
       </div>
-
-      {/* Mawar Angin (Compass Rose) Besar di Sudut Kanan Bawah */}
-      <svg
-        viewBox="0 0 200 200"
-        className={`w-80 h-80 fixed -bottom-16 -right-16 ${
-          darkMode ? 'text-emerald-300/10' : 'text-emerald-950/12'
-        }`}
-      >
+      <svg viewBox="0 0 200 200" className={`w-80 h-80 fixed -bottom-16 -right-16 ${darkMode ? 'text-emerald-300/10' : 'text-emerald-950/12'}`}>
         <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" />
         <circle cx="100" cy="100" r="68" fill="none" stroke="currentColor" strokeWidth="1" />
         <polygon points="100,8 112,88 100,100 88,88" fill="currentColor" />
@@ -169,7 +169,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(false);
   const [authMsg, setAuthMsg] = useState('');
 
-  // UI & Navigasi (Default Light Mode sesuai permintaan)
+  // UI & Navigasi
   const [darkMode, setDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState('markas');
   const [toastMsg, setToastMsg] = useState('');
@@ -191,15 +191,23 @@ export default function App() {
   const [editDate, setEditDate] = useState('');
   const [editStatus, setEditStatus] = useState('');
 
-  // Timer Ekspedisi
-  const [timerMode, setTimerMode] = useState('stopwatch');
-  const [pomodoroMins, setPomodoroMins] = useState(25);
+  // Timer & Siklus Pomodoro Lengkap (Pomodoro 25m / Short Break 5m / Long Break 15m)
+  const [timerMode, setTimerMode] = useState('pomodoro'); // 'pomodoro' | 'stopwatch' | '5menit'
+  const [pomoPhase, setPomoPhase] = useState('focus'); // 'focus' | 'shortBreak' | 'longBreak'
+  const [pomoCycleCount, setPomoCycleCount] = useState(1); // Siklus #1 s/d #4
   const [selectedKode, setSelectedKode] = useState('A');
   const [isRunning, setIsRunning] = useState(false);
   const [accumulatedSecs, setAccumulatedSecs] = useState(0);
-  const [displaySecs, setDisplaySecs] = useState(0);
+  const [displaySecs, setDisplaySecs] = useState(25 * 60);
   const [refleksi, setRefleksi] = useState('');
   const startTimeRef = useRef(null);
+
+  // Daftar Tugas Sesi (Tasks ala Pomofocus)
+  const [sessionTasks, setSessionTasks] = useState([
+    { id: 1, text: 'Pahami konsep dasar & catatan bab ini', done: false },
+    { id: 2, text: 'Kerjakan minimal 5 soal latihan OSN terkait', done: false },
+  ]);
+  const [newTaskText, setNewTaskText] = useState('');
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
@@ -213,7 +221,7 @@ export default function App() {
 
   function showToast(msg) {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(''), 4000);
+    setTimeout(() => setToastMsg(''), 4500);
   }
 
   async function loadAllData() {
@@ -227,6 +235,14 @@ export default function App() {
     ]);
   }
 
+  function getTargetSeconds() {
+    if (timerMode === '5menit') return 5 * 60;
+    if (pomoPhase === 'focus') return 25 * 60;
+    if (pomoPhase === 'shortBreak') return 5 * 60;
+    return 15 * 60; // longBreak setelah 4 siklus
+  }
+
+  // Mesin Timer & Transisi Otomatis Siklus Pomodoro
   useEffect(() => {
     let interval = null;
     if (isRunning) {
@@ -236,18 +252,11 @@ export default function App() {
         if (timerMode === 'stopwatch') {
           setDisplaySecs(currentElapsed);
         } else {
-          const target = (timerMode === '5menit' ? 5 : pomodoroMins) * 60;
+          const target = getTargetSeconds();
           const remaining = Math.max(0, target - currentElapsed);
           setDisplaySecs(remaining);
           if (remaining === 0) {
-            if (timerMode === '5menit') {
-              setIsRunning(false);
-              setAccumulatedSecs(300);
-              setTimerMode('stopwatch');
-              showToast('5 menit pemanasan selesai! Lanjut terus atau klik Selesai & Simpan.');
-            } else {
-              handleStopTimer(target);
-            }
+            handlePhaseComplete(target);
           }
         }
       }, 500);
@@ -255,12 +264,55 @@ export default function App() {
       if (timerMode === 'stopwatch') {
         setDisplaySecs(accumulatedSecs);
       } else {
-        const target = (timerMode === '5menit' ? 5 : pomodoroMins) * 60;
-        setDisplaySecs(Math.max(0, target - accumulatedSecs));
+        setDisplaySecs(Math.max(0, getTargetSeconds() - accumulatedSecs));
       }
     }
     return () => clearInterval(interval);
-  }, [isRunning, accumulatedSecs, timerMode, pomodoroMins]);
+  }, [isRunning, accumulatedSecs, timerMode, pomoPhase, pomoCycleCount]);
+
+  async function handlePhaseComplete(targetSecs) {
+    setIsRunning(false);
+    setAccumulatedSecs(0);
+    playChime();
+
+    if (timerMode === '5menit') {
+      setAccumulatedSecs(300);
+      setTimerMode('stopwatch');
+      showToast('Pemanasan 5 menit selesai! Lanjut terus atau simpan sesi.');
+      return;
+    }
+
+    if (pomoPhase === 'focus') {
+      // Simpan sesi fokus 25 menit ke database + tambah XP!
+      await saveFocusSession(targetSecs);
+
+      if (pomoCycleCount % 4 === 0) {
+        setPomoPhase('longBreak');
+        setDisplaySecs(15 * 60);
+        showToast(`Siklus #${pomoCycleCount} selesai! Waktunya Istirahat Panjang 15 menit.`);
+      } else {
+        setPomoPhase('shortBreak');
+        setDisplaySecs(5 * 60);
+        showToast(`Siklus #${pomoCycleCount} selesai! Ambil Istirahat Pendek 5 menit.`);
+      }
+    } else {
+      // Selesai istirahat (Short Break atau Long Break) -> kembali ke Fokus siklus berikutnya
+      const nextCycle = pomoPhase === 'longBreak' ? 1 : pomoCycleCount + 1;
+      setPomoCycleCount(nextCycle);
+      setPomoPhase('focus');
+      setDisplaySecs(25 * 60);
+      showToast(`Istirahat selesai! Siap masuk Siklus Fokus #${nextCycle}.`);
+    }
+  }
+
+  function switchPomoPhase(phase) {
+    if (isRunning) return;
+    setAccumulatedSecs(0);
+    setPomoPhase(phase);
+    if (phase === 'focus') setDisplaySecs(25 * 60);
+    else if (phase === 'shortBreak') setDisplaySecs(5 * 60);
+    else setDisplaySecs(15 * 60);
+  }
 
   async function handleAuth(e) {
     e.preventDefault();
@@ -316,7 +368,7 @@ export default function App() {
     } else if (session) {
       const defaultMissions = [
         { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_5m', judul: 'Pemanasan ekspedisi minimal 5 menit', xp_reward: 50, selesai: false },
-        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_25m', judul: 'Selesaikan 1 sesi fokus minimal 25 menit', xp_reward: 100, selesai: false },
+        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_25m', judul: 'Selesaikan 1 siklus Pomodoro fokus (25 menit)', xp_reward: 100, selesai: false },
         { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_silabus', judul: 'Petakan progres 1 submateri di Silabus', xp_reward: 75, selesai: false },
       ];
       const { data: inserted } = await supabase.from('daily_missions').insert(defaultMissions).select();
@@ -336,7 +388,6 @@ export default function App() {
     await supabase.from('daily_missions').update({ selesai: true }).eq('id', targetMission.id);
     await addXp(`Misi Harian: ${targetMission.judul}`, targetMission.xp_reward);
     fetchOrInitMissions();
-    showToast(`Misi selesai! +${targetMission.xp_reward} XP`);
   }
 
   function handleQuickStart5Min() {
@@ -358,21 +409,7 @@ export default function App() {
     setIsRunning(false);
   }
 
-  async function handleStopTimer(forcedSeconds = null) {
-    let totalSecs = forcedSeconds;
-    if (totalSecs === null) {
-      const extra = isRunning ? Math.floor((Date.now() - startTimeRef.current) / 1000) : 0;
-      totalSecs = accumulatedSecs + extra;
-    }
-    setIsRunning(false);
-    setAccumulatedSecs(0);
-    setDisplaySecs(timerMode === 'pomodoro' ? pomodoroMins * 60 : 0);
-
-    if (totalSecs < 10) {
-      showToast('Sesi terlalu singkat (minimal 10 detik) untuk disimpan.');
-      return;
-    }
-
+  async function saveFocusSession(totalSecs) {
     const materiObj = SILABUS_LENGKAP.find(m => m.kode === selectedKode);
     const today = getTodayWIB();
     const menitSesi = Math.max(1, Math.round(totalSecs / 60));
@@ -390,7 +427,7 @@ export default function App() {
       nama_materi: materiObj.nama,
       mode: timerMode,
       durasi_detik: totalSecs,
-      refleksi: refleksi || 'Sesi belajar rutin'
+      refleksi: refleksi || `Pomodoro Siklus #${pomoCycleCount}`
     }]);
 
     if (error) {
@@ -414,14 +451,36 @@ export default function App() {
       jeda_dipakai: todaySum?.jeda_dipakai || false
     }, { onConflict: 'user_id,tanggal_wib' });
 
-    await addXp(`Fokus [${materiObj.kode}] ${menitSesi} mnt${isComeback ? ' (Bonus Comeback 2x!)' : ''}`, xpEarned);
+    await addXp(`Fokus [${materiObj.kode}] ${menitSesi} mnt${isComeback ? ' (Comeback 2x!)' : ''}`, xpEarned);
 
     if (menitSesi >= 5) await completeMission('misi_5m');
     if (menitSesi >= 25) await completeMission('misi_25m');
 
     setRefleksi('');
     await loadAllData();
-    showToast(`Tersimpan! +${xpEarned} XP diperoleh!`);
+    return xpEarned;
+  }
+
+  async function handleManualStopAndSave() {
+    const extra = isRunning ? Math.floor((Date.now() - startTimeRef.current) / 1000) : 0;
+    const totalSecs = accumulatedSecs + extra;
+    setIsRunning(false);
+    setAccumulatedSecs(0);
+
+    if (timerMode === 'pomodoro' && pomoPhase !== 'focus') {
+      // Jika sedang fase istirahat dan dihentikan, langsung pindah ke fokus berikutnya tanpa simpan XP
+      switchPomoPhase('focus');
+      showToast('Istirahat diakhiri. Siap lanjut fokus!');
+      return;
+    }
+
+    if (totalSecs < 10) {
+      showToast('Sesi terlalu singkat (minimal 10 detik) untuk disimpan.');
+      return;
+    }
+
+    const xp = await saveFocusSession(totalSecs);
+    if (xp) showToast(`Tersimpan! +${xp} XP diperoleh!`);
   }
 
   async function handleUseStrategicPause() {
@@ -510,6 +569,13 @@ export default function App() {
     fetchEvents();
   }
 
+  function handleAddTask(e) {
+    e.preventDefault();
+    if (!newTaskText.trim()) return;
+    setSessionTasks([...sessionTasks, { id: Date.now(), text: newTaskText.trim(), done: false }]);
+    setNewTaskText('');
+  }
+
   const totalXP = xpEvents.reduce((acc, item) => acc + item.jumlah, 0);
   const currentRank = PANGKAT_LIST.find(p => totalXP >= p.min && totalXP <= p.max) || PANGKAT_LIST[PANGKAT_LIST.length - 1];
   const nextRank = PANGKAT_LIST.find(p => p.lvl === currentRank.lvl + 1);
@@ -554,7 +620,9 @@ export default function App() {
     const h = Math.floor(secs / 3600);
     const m = Math.floor((secs % 3600) / 60);
     const s = secs % 60;
-    return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+    return h > 0
+      ? [h, m, s].map(v => String(v).padStart(2, '0')).join(':')
+      : [m, s].map(v => String(v).padStart(2, '0')).join(':');
   }
 
   function getDaysLeft(dateStr) {
@@ -565,7 +633,6 @@ export default function App() {
   const totalDetikSemua = sessions.reduce((acc, item) => acc + item.durasi_detik, 0);
   const totalJam = (totalDetikSemua / 3600).toFixed(1);
 
-  // KACA BENING DI LIGHT MODE MAUPUN DARK MODE
   const glassCard = darkMode
     ? 'bg-slate-900/45 backdrop-blur-2xl border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.4)]'
     : 'bg-white/35 backdrop-blur-2xl border border-white/75 shadow-[0_8px_32px_rgba(6,78,59,0.12)] ring-1 ring-emerald-950/5';
@@ -625,12 +692,9 @@ export default function App() {
 
   // APLIKASI UTAMA
   return (
-    <div className={`min-h-screen pb-28 relative transition-colors duration-300 ${
-      darkMode ? 'text-slate-100' : 'text-slate-900'
-    }`}>
+    <div className={`min-h-screen pb-28 relative transition-colors duration-300 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
       <CartographyBackdrop darkMode={darkMode} />
 
-      {/* Toast Notification */}
       {toastMsg && (
         <div className="fixed top-20 inset-x-0 z-50 flex justify-center px-4">
           <div className="bg-emerald-950/90 backdrop-blur-xl text-amber-300 border border-amber-400/40 px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2">
@@ -639,7 +703,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Header Glassmorphism */}
+      {/* Header */}
       <header className={`sticky top-0 z-20 backdrop-blur-2xl border-b px-4 py-3 ${
         darkMode ? 'bg-slate-950/50 border-white/10' : 'bg-white/40 border-white/70 shadow-sm'
       }`}>
@@ -668,13 +732,13 @@ export default function App() {
             <button onClick={() => setDarkMode(!darkMode)}
               className={`p-2 rounded-xl border backdrop-blur-md cursor-pointer transition ${
                 darkMode ? 'border-white/15 bg-white/10 text-amber-300' : 'border-white/80 bg-white/50 text-slate-800 hover:bg-white/80'
-              }`} title="Ganti Atmosfer Peta">
+              }`}>
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
             <button onClick={() => supabase.auth.signOut()}
               className={`p-2 rounded-xl border backdrop-blur-md cursor-pointer transition ${
                 darkMode ? 'border-white/15 bg-white/10 text-rose-400' : 'border-white/80 bg-white/50 text-rose-600 hover:bg-white/80'
-              }`} title="Keluar Markas">
+              }`}>
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -685,7 +749,6 @@ export default function App() {
         {/* TAB 1: MARKAS */}
         {activeTab === 'markas' && (
           <>
-            {/* Kartu Utama Lembar Peta Ekspedisi */}
             <div className={`rounded-3xl p-6 relative overflow-hidden ${
               darkMode
                 ? 'bg-gradient-to-br from-emerald-900/75 via-teal-950/75 to-slate-950/80 backdrop-blur-2xl text-white border border-emerald-400/25 shadow-2xl'
@@ -701,7 +764,6 @@ export default function App() {
                   </span>
                 </div>
 
-                {/* Progress Bar Elevasi XP */}
                 <div className="w-full h-2.5 bg-black/35 rounded-full overflow-hidden my-3 border border-white/15">
                   <div className="h-full bg-gradient-to-r from-emerald-300 to-amber-300 transition-all duration-500" style={{ width: `${rankProgressPct}%` }} />
                 </div>
@@ -715,7 +777,6 @@ export default function App() {
                   <span>Fokus: <strong className="text-white">{totalJam} Jam</strong></span>
                 </div>
 
-                {/* Skala Peta Grafis Khas Atlas */}
                 <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap gap-2">
                     <button onClick={handleQuickStart5Min}
@@ -728,7 +789,6 @@ export default function App() {
                     </button>
                   </div>
 
-                  {/* Bar Skala Kartografi */}
                   <div className="hidden sm:flex flex-col items-end opacity-75">
                     <div className="flex items-center text-[9px] font-mono gap-4 mb-0.5">
                       <span>0</span><span>25</span><span>50 km</span>
@@ -742,7 +802,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Hitung Mundur OSN (Bisa Edit Langsung!) */}
+            {/* Hitung Mundur OSN */}
             <div className={`rounded-3xl p-5 ${glassCard}`}>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-xs uppercase tracking-widest flex items-center gap-2">
@@ -759,25 +819,13 @@ export default function App() {
                   if (isEditing) {
                     return (
                       <div key={ev.id} className={`p-3.5 rounded-2xl space-y-2.5 ${glassSubCard} border-amber-500/60`}>
-                        <input
-                          type="text"
-                          value={editName}
-                          onChange={e => setEditName(e.target.value)}
-                          className={`w-full px-3 py-1.5 text-sm rounded-xl ${glassInput}`}
-                          placeholder="Nama tahap OSN"
-                        />
+                        <input type="text" value={editName} onChange={e => setEditName(e.target.value)}
+                          className={`w-full px-3 py-1.5 text-sm rounded-xl ${glassInput}`} placeholder="Nama tahap OSN" />
                         <div className="flex flex-wrap gap-2">
-                          <input
-                            type="date"
-                            value={editDate}
-                            onChange={e => setEditDate(e.target.value)}
-                            className={`flex-1 px-3 py-1.5 text-xs rounded-xl ${glassInput}`}
-                          />
-                          <select
-                            value={editStatus}
-                            onChange={e => setEditStatus(e.target.value)}
-                            className={`px-3 py-1.5 text-xs rounded-xl ${glassInput}`}
-                          >
+                          <input type="date" value={editDate} onChange={e => setEditDate(e.target.value)}
+                            className={`flex-1 px-3 py-1.5 text-xs rounded-xl ${glassInput}`} />
+                          <select value={editStatus} onChange={e => setEditStatus(e.target.value)}
+                            className={`px-3 py-1.5 text-xs rounded-xl ${glassInput}`}>
                             <option value="Perkiraan">Perkiraan</option>
                             <option value="Resmi">Resmi</option>
                             <option value="Target Pribadi">Target Pribadi</option>
@@ -808,13 +856,11 @@ export default function App() {
                           {days > 0 ? `H-${days}` : days === 0 ? 'Hari H' : `H+${Math.abs(days)}`}
                         </span>
                         <button onClick={() => startEditingEvent(ev)}
-                          className="p-1.5 rounded-lg opacity-65 hover:opacity-100 hover:bg-amber-500/20 hover:text-amber-600 transition cursor-pointer"
-                          title="Edit Tanggal">
+                          className="p-1.5 rounded-lg opacity-65 hover:opacity-100 hover:bg-amber-500/20 hover:text-amber-600 transition cursor-pointer">
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button onClick={() => handleDeleteEvent(ev.id)}
-                          className="p-1.5 rounded-lg opacity-65 hover:opacity-100 hover:bg-rose-500/20 hover:text-rose-600 transition cursor-pointer"
-                          title="Hapus">
+                          className="p-1.5 rounded-lg opacity-65 hover:opacity-100 hover:bg-rose-500/20 hover:text-rose-600 transition cursor-pointer">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -835,7 +881,7 @@ export default function App() {
               </form>
             </div>
 
-            {/* 3 Misi Harian */}
+            {/* Misi Harian */}
             <div className={`rounded-3xl p-5 ${glassCard}`}>
               <h3 className="font-bold text-xs uppercase tracking-widest mb-3 flex items-center gap-2">
                 <Award className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Misi Ekspedisi Hari Ini
@@ -843,9 +889,7 @@ export default function App() {
               <div className="space-y-2.5">
                 {missions.map(m => (
                   <div key={m.id} className={`flex items-center justify-between p-3 rounded-2xl transition ${
-                    m.selesai
-                      ? 'bg-emerald-500/20 border border-emerald-500/40 opacity-75'
-                      : glassSubCard
+                    m.selesai ? 'bg-emerald-500/20 border border-emerald-500/40 opacity-75' : glassSubCard
                   }`}>
                     <div className="flex items-center gap-3">
                       {m.selesai
@@ -861,7 +905,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Heatmap Aktivitas */}
+            {/* Heatmap */}
             <div className={`rounded-3xl p-5 ${glassCard}`}>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold text-xs uppercase tracking-widest flex items-center gap-2">
@@ -886,29 +930,58 @@ export default function App() {
           </>
         )}
 
-        {/* TAB 2: EKSPEDISI (TIMER) */}
+        {/* TAB 2: EKSPEDISI (TIMER POMODORO LENGKAP + STOPWATCH) */}
         {activeTab === 'ekspedisi' && (
           <>
             <div className={`rounded-3xl p-6 text-center relative overflow-hidden ${glassCard}`}>
-              <div className="inline-flex p-1 rounded-2xl bg-black/10 dark:bg-white/10 border border-white/40 dark:border-white/10 mb-5">
+              {/* Pemilih Mode Utama: Pomodoro Siklus vs Stopwatch */}
+              <div className="inline-flex p-1 rounded-2xl bg-black/10 dark:bg-white/10 border border-white/40 dark:border-white/10 mb-4">
                 {[
+                  { id: 'pomodoro', label: 'Pomodoro Siklus' },
                   { id: 'stopwatch', label: 'Stopwatch' },
-                  { id: 'pomodoro', label: `Pomodoro (${pomodoroMins}m)` },
-                  { id: '5menit', label: '5 Menit' },
+                  { id: '5menit', label: 'Pemanasan 5m' },
                 ].map(m => (
                   <button key={m.id}
-                    onClick={() => { if (!isRunning) { setTimerMode(m.id); setAccumulatedSecs(0); } }}
-                    className={`px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                      timerMode === m.id
-                        ? 'bg-emerald-800 text-white shadow'
-                        : 'opacity-75 hover:opacity-100'
+                    onClick={() => {
+                      if (!isRunning) {
+                        setTimerMode(m.id);
+                        setAccumulatedSecs(0);
+                        if (m.id === 'pomodoro') switchPomoPhase('focus');
+                      }
+                    }}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      timerMode === m.id ? 'bg-emerald-800 text-white shadow' : 'opacity-75 hover:opacity-100'
                     }`}>
                     {m.label}
                   </button>
                 ))}
               </div>
 
-              <div className="max-w-md mx-auto mb-6 text-left">
+              {/* Sub-Tab 3 Fase Pomodoro (Pomodoro / Short Break / Long Break) ala Pomofocus */}
+              {timerMode === 'pomodoro' && (
+                <div className="flex items-center justify-center gap-1.5 mb-5">
+                  {[
+                    { id: 'focus', label: 'Fokus (25m)' },
+                    { id: 'shortBreak', label: 'Istirahat Pendek (5m)' },
+                    { id: 'longBreak', label: 'Istirahat Panjang (15m)' },
+                  ].map(ph => (
+                    <button key={ph.id}
+                      onClick={() => switchPomoPhase(ph.id)}
+                      className={`px-3 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                        pomoPhase === ph.id
+                          ? ph.id === 'focus'
+                            ? 'bg-emerald-700/25 border-emerald-700/40 text-emerald-950 dark:text-emerald-300'
+                            : 'bg-sky-600/25 border-sky-600/40 text-sky-950 dark:text-sky-300'
+                          : 'border-transparent opacity-60 hover:opacity-100'
+                      }`}>
+                      {ph.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Pilih Materi OSN (A-M) */}
+              <div className="max-w-md mx-auto mb-5 text-left">
                 <label className="block text-[11px] font-mono font-bold uppercase tracking-widest opacity-70 mb-1.5">
                   Sektor Wilayah Materi (Silabus A–M)
                 </label>
@@ -922,26 +995,59 @@ export default function App() {
                 </select>
               </div>
 
-              <div className={`max-w-sm mx-auto py-5 px-6 rounded-3xl my-5 border backdrop-blur-xl ${
-                darkMode ? 'bg-black/35 border-emerald-400/25' : 'bg-white/45 border-white/85 shadow-inner'
+              {/* Kotak Angka Timer Kaca */}
+              <div className={`max-w-sm mx-auto py-5 px-6 rounded-3xl my-4 border backdrop-blur-xl transition-colors ${
+                timerMode === 'pomodoro' && pomoPhase !== 'focus'
+                  ? darkMode ? 'bg-sky-950/40 border-sky-400/30' : 'bg-sky-500/15 border-white/85'
+                  : darkMode ? 'bg-black/35 border-emerald-400/25' : 'bg-white/45 border-white/85 shadow-inner'
               }`}>
-                <div className="font-mono text-5xl sm:text-6xl font-black tracking-wider text-emerald-900 dark:text-amber-300">
+                <div className={`font-mono text-5xl sm:text-6xl font-black tracking-wider ${
+                  timerMode === 'pomodoro' && pomoPhase !== 'focus'
+                    ? 'text-sky-800 dark:text-sky-300'
+                    : 'text-emerald-900 dark:text-amber-300'
+                }`}>
                   {formatTime(displaySecs)}
                 </div>
-                <p className="text-[11px] font-mono opacity-70 mt-2">
-                  {isRunning ? '● PENCATATAN SATELIT AKTIF' : 'SIAP BERANGKAT EKSPEDISI'}
-                </p>
+
+                {/* Indikator Siklus #1 - #4 ala Pomofocus */}
+                <div className="mt-2.5 flex items-center justify-center gap-2 text-xs font-mono font-bold opacity-80">
+                  {timerMode === 'pomodoro' ? (
+                    <>
+                      <span className="px-2 py-0.5 rounded-md bg-black/10 dark:bg-white/10">
+                        Siklus #{pomoCycleCount} / 4
+                      </span>
+                      <span>•</span>
+                      <span>
+                        {pomoPhase === 'focus'
+                          ? 'Waktunya Fokus!'
+                          : pomoPhase === 'shortBreak'
+                            ? 'Istirahat Pendek (Minum & Regangkan Badan)'
+                            : 'Istirahat Panjang (Selesai 4 Siklus!)'}
+                      </span>
+                    </>
+                  ) : (
+                    <span>{isRunning ? '● PENCATATAN SATELIT AKTIF' : 'SIAP BERANGKAT EKSPEDISI'}</span>
+                  )}
+                </div>
               </div>
 
+              {/* Input Catatan / Refleksi */}
               <input type="text" placeholder="Catatan lapangan sesi ini (misal: Sirkulasi Walker & ENSO)" value={refleksi}
                 onChange={e => setRefleksi(e.target.value)}
                 className={`w-full max-w-md mx-auto mb-5 px-4 py-2.5 text-sm rounded-xl ${glassInput}`} />
 
-              <div className="flex items-center justify-center gap-3">
+              {/* Tombol Kontrol Timer */}
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
                 {!isRunning ? (
                   <button onClick={handleStartTimer}
-                    className="px-7 py-3.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
-                    <Play className="w-5 h-5 fill-current" /> {accumulatedSecs > 0 ? 'Lanjut' : 'Mulai'}
+                    className={`px-7 py-3.5 text-white font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition ${
+                      timerMode === 'pomodoro' && pomoPhase !== 'focus'
+                        ? 'bg-gradient-to-r from-sky-600 to-cyan-700 hover:from-sky-500 hover:to-cyan-600'
+                        : 'bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700'
+                    }`}>
+                    {timerMode === 'pomodoro' && pomoPhase !== 'focus'
+                      ? <><Coffee className="w-5 h-5" /> Mulai Istirahat</>
+                      : <><Play className="w-5 h-5 fill-current" /> {accumulatedSecs > 0 ? 'Lanjut' : 'Mulai'}</>}
                   </button>
                 ) : (
                   <button onClick={handlePauseTimer}
@@ -951,14 +1057,56 @@ export default function App() {
                 )}
 
                 {(isRunning || accumulatedSecs > 0) && (
-                  <button onClick={() => handleStopTimer()}
-                    className="px-6 py-3.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
-                    <Square className="w-4 h-4 fill-current" /> Selesai & Simpan
+                  <button onClick={handleManualStopAndSave}
+                    className="px-5 py-3.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
+                    <Square className="w-4 h-4 fill-current" />
+                    {timerMode === 'pomodoro' && pomoPhase !== 'focus' ? 'Akhiri Istirahat' : 'Selesai & Simpan'}
+                  </button>
+                )}
+
+                {timerMode === 'pomodoro' && (
+                  <button onClick={() => handlePhaseComplete(getTargetSeconds())}
+                    title="Lewati ke fase berikutnya"
+                    className={`p-3.5 rounded-2xl border backdrop-blur-md cursor-pointer transition ${
+                      darkMode ? 'bg-white/5 border-white/15 hover:bg-white/15' : 'bg-white/50 border-white/80 hover:bg-white/80'
+                    }`}>
+                    <SkipForward className="w-5 h-5" />
                   </button>
                 )}
               </div>
             </div>
 
+            {/* Daftar Tugas Sesi (Tasks ala Pomofocus) */}
+            <div className={`rounded-3xl p-5 ${glassCard}`}>
+              <h3 className="font-bold text-xs uppercase tracking-widest mb-3 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Target Tugas Sesi Ini
+              </h3>
+              <div className="space-y-2 mb-3">
+                {sessionTasks.map(t => (
+                  <div key={t.id} onClick={() => setSessionTasks(sessionTasks.map(item => item.id === t.id ? { ...item, done: !item.done } : item))}
+                    className={`p-3 rounded-2xl flex items-center justify-between cursor-pointer transition ${glassSubCard} ${t.done ? 'opacity-60' : ''}`}>
+                    <div className="flex items-center gap-2.5">
+                      {t.done ? <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Circle className="w-4 h-4 opacity-50" />}
+                      <span className={`text-xs sm:text-sm font-medium ${t.done ? 'line-through' : ''}`}>{t.text}</span>
+                    </div>
+                    <button onClick={(e) => { e.stopPropagation(); setSessionTasks(sessionTasks.filter(item => item.id !== t.id)); }}
+                      className="opacity-50 hover:opacity-100 hover:text-rose-500 p-1">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={handleAddTask} className="flex gap-2">
+                <input type="text" placeholder="Tambah tugas fokus (misal: Ringkas teori Von Thünen)..."
+                  value={newTaskText} onChange={e => setNewTaskText(e.target.value)}
+                  className={`flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-xl ${glassInput}`} />
+                <button type="submit" className="px-4 py-2 bg-emerald-800 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer">
+                  + Tugas
+                </button>
+              </form>
+            </div>
+
+            {/* Riwayat Sesi */}
             <div className={`rounded-3xl p-5 ${glassCard}`}>
               <h3 className="font-bold text-xs uppercase tracking-widest mb-3 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Log Ekspedisi Terbaru
@@ -1066,7 +1214,7 @@ export default function App() {
         )}
       </main>
 
-      {/* Navigasi Bawah Floating Glass */}
+      {/* Navigasi Bawah */}
       <nav className="fixed bottom-3 inset-x-0 z-30 px-4">
         <div className={`max-w-md mx-auto flex justify-around items-center p-2 rounded-3xl backdrop-blur-2xl border shadow-2xl ${
           darkMode ? 'bg-slate-900/65 border-white/15' : 'bg-white/45 border-white/80 ring-1 ring-emerald-950/5'
