@@ -4,7 +4,8 @@ import {
   Compass, Clock, Calendar, Moon, Sun, Play, Pause, Square,
   LogOut, Plus, Trash2, MapPin, Award, BookOpen, Layers,
   Flame, Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
-  Pencil, Check, X, Navigation, Crosshair, SkipForward, Coffee
+  Pencil, Check, X, Navigation, Crosshair, SkipForward, Coffee,
+  Trophy, CloudCheck
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -63,18 +64,18 @@ const SILABUS_LENGKAP = [
 ];
 
 const PANGKAT_LIST = [
-  { lvl: 1, nama: 'Pengamat Cakrawala', min: 0, max: 500, elevasi: '120 mdpl' },
-  { lvl: 2, nama: 'Kartografer Pemula', min: 501, max: 1500, elevasi: '450 mdpl' },
-  { lvl: 3, nama: 'Surveyor Lapangan', min: 1501, max: 3000, elevasi: '890 mdpl' },
-  { lvl: 4, nama: 'Analis Spasial', min: 3001, max: 5000, elevasi: '1.350 mdpl' },
-  { lvl: 5, nama: 'Penjelajah Geosfer', min: 5001, max: 8000, elevasi: '1.920 mdpl' },
-  { lvl: 6, nama: 'Ahli Klimatologi & Hidrosfer', min: 8001, max: 12000, elevasi: '2.480 mdpl' },
-  { lvl: 7, nama: 'Geograf Regional', min: 12001, max: 17000, elevasi: '3.100 mdpl' },
-  { lvl: 8, nama: 'Perencana Tata Ruang', min: 17001, max: 23000, elevasi: '3.676 mdpl' },
-  { lvl: 9, nama: 'Komandan Ekspedisi', min: 23001, max: 30000, elevasi: '4.200 mdpl' },
-  { lvl: 10, nama: 'Kandidat Elit OSN', min: 30001, max: 40000, elevasi: '4.884 mdpl' },
-  { lvl: 11, nama: 'Calon Finalis Nasional', min: 40001, max: 55000, elevasi: '6.190 mdpl' },
-  { lvl: 12, nama: 'Grand Geographer', min: 55001, max: 999999, elevasi: '8.848 mdpl' },
+  { lvl: 1, nama: 'PENGAMAT CAKRAWALA', min: 0, max: 500, elevasi: '120 mdpl' },
+  { lvl: 2, nama: 'KARTOGRAFER PEMULA', min: 501, max: 1500, elevasi: '450 mdpl' },
+  { lvl: 3, nama: 'SURVEYOR LAPANGAN', min: 1501, max: 3000, elevasi: '890 mdpl' },
+  { lvl: 4, nama: 'ANALIS SPASIAL', min: 3001, max: 5000, elevasi: '1.350 mdpl' },
+  { lvl: 5, nama: 'PENJELAJAH GEOSFER', min: 5001, max: 8000, elevasi: '1.920 mdpl' },
+  { lvl: 6, nama: 'AHLI KLIMATOLOGI', min: 8001, max: 12000, elevasi: '2.480 mdpl' },
+  { lvl: 7, nama: 'GEOGRAF REGIONAL', min: 12001, max: 17000, elevasi: '3.100 mdpl' },
+  { lvl: 8, nama: 'PERENCANA WILAYAH', min: 17001, max: 23000, elevasi: '3.676 mdpl' },
+  { lvl: 9, nama: 'KOMANDAN EKSPEDISI', min: 23001, max: 30000, elevasi: '4.200 mdpl' },
+  { lvl: 10, nama: 'KANDIDAT ELIT OSN', min: 30001, max: 40000, elevasi: '4.884 mdpl' },
+  { lvl: 11, nama: 'CALON FINALIS NASIONAL', min: 40001, max: 55000, elevasi: '6.190 mdpl' },
+  { lvl: 12, nama: 'GRAND GEOGRAPHER', min: 55001, max: 999999, elevasi: '8.848 mdpl' },
 ];
 
 const DEFAULT_EVENTS = [
@@ -86,6 +87,16 @@ const DEFAULT_EVENTS = [
 
 function getTodayWIB() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+}
+
+function formatTanggalHariIni() {
+  return new Date().toLocaleDateString('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 }
 
 function playChime() {
@@ -105,76 +116,76 @@ function playChime() {
   } catch (e) {}
 }
 
-// Latar Belakang Kartografi Dinamis: Berubah suasana saat mode Pomodoro Fokus / Short Break / Long Break
-function CartographyBackdrop({ darkMode, activeTheme }) {
-  // activeTheme: 'default' | 'focus' | 'shortBreak' | 'longBreak'
-  const getBackgroundGradient = () => {
+// Latar Belakang Ceramic Atlas Topografi (Lembut, Berwarna Geospasial, dan Tembus di Balik Kartu Kaca)
+function CeramicGeoBackdrop({ darkMode, activeTheme }) {
+  const getBgStyle = () => {
     if (activeTheme === 'focus') {
-      // Tema Terakota / Punggungan Vulkanik (Hangat & Energik ala Pomofocus)
       return darkMode
-        ? 'radial-gradient(circle at 20% 15%, rgba(239,68,68,0.35), transparent 50%), radial-gradient(circle at 80% 80%, rgba(245,158,11,0.25), transparent 50%), #1C0B0B'
-        : 'radial-gradient(circle at 18% 18%, rgba(220,38,38,0.42), transparent 52%), radial-gradient(circle at 82% 25%, rgba(234,88,12,0.35), transparent 50%), radial-gradient(circle at 50% 85%, rgba(217,119,6,0.35), transparent 55%), #C96A63';
+        ? 'radial-gradient(circle at 18% 15%, rgba(239,68,68,0.28), transparent 50%), radial-gradient(circle at 82% 80%, rgba(245,158,11,0.22), transparent 50%), #180C0E'
+        : 'radial-gradient(circle at 15% 15%, rgba(244,63,94,0.28), transparent 50%), radial-gradient(circle at 85% 25%, rgba(251,146,60,0.28), transparent 50%), radial-gradient(circle at 50% 85%, rgba(253,186,116,0.32), transparent 55%), #F6E6E4';
     }
     if (activeTheme === 'shortBreak') {
-      // Tema Lagun Zamrud / Oase Tropis
       return darkMode
-        ? 'radial-gradient(circle at 20% 15%, rgba(20,184,166,0.35), transparent 50%), radial-gradient(circle at 80% 80%, rgba(16,185,129,0.25), transparent 50%), #07191A'
-        : 'radial-gradient(circle at 18% 18%, rgba(13,148,136,0.45), transparent 52%), radial-gradient(circle at 82% 25%, rgba(5,150,105,0.38), transparent 50%), radial-gradient(circle at 50% 85%, rgba(6,182,212,0.30), transparent 55%), #4E8B8E';
+        ? 'radial-gradient(circle at 18% 15%, rgba(20,184,166,0.28), transparent 50%), radial-gradient(circle at 82% 80%, rgba(16,185,129,0.22), transparent 50%), #091819'
+        : 'radial-gradient(circle at 15% 15%, rgba(20,184,166,0.28), transparent 50%), radial-gradient(circle at 85% 25%, rgba(52,211,153,0.28), transparent 50%), radial-gradient(circle at 50% 85%, rgba(103,232,249,0.30), transparent 55%), #E2F1EF';
     }
     if (activeTheme === 'longBreak') {
-      // Tema Palung Samudra Dalam
       return darkMode
-        ? 'radial-gradient(circle at 20% 15%, rgba(59,130,246,0.35), transparent 50%), radial-gradient(circle at 80% 80%, rgba(99,102,241,0.25), transparent 50%), #081224'
-        : 'radial-gradient(circle at 18% 18%, rgba(37,99,235,0.42), transparent 52%), radial-gradient(circle at 82% 25%, rgba(2,132,199,0.38), transparent 50%), radial-gradient(circle at 50% 85%, rgba(79,70,229,0.28), transparent 55%), #4B799E';
+        ? 'radial-gradient(circle at 18% 15%, rgba(59,130,246,0.28), transparent 50%), radial-gradient(circle at 82% 80%, rgba(99,102,241,0.22), transparent 50%), #0A1122'
+        : 'radial-gradient(circle at 15% 15%, rgba(59,130,246,0.28), transparent 50%), radial-gradient(circle at 85% 25%, rgba(56,189,248,0.28), transparent 50%), radial-gradient(circle at 50% 85%, rgba(129,140,248,0.28), transparent 55%), #E3ECF8';
     }
-    // Tema Atlas Topografi Utama
+    // Tema Utama: Ceramic Atlas Kepulauan Indonesia (Biru Laut Dangkal, Hijau Dataran, & Pasir Terakota Lembut)
     return darkMode
-      ? 'radial-gradient(circle at 15% 15%, rgba(16,185,129,0.25), transparent 45%), radial-gradient(circle at 85% 30%, rgba(14,165,233,0.22), transparent 50%), radial-gradient(circle at 45% 85%, rgba(245,158,11,0.16), transparent 50%), #061018'
-      : 'radial-gradient(circle at 12% 12%, rgba(16,185,129,0.38), transparent 45%), radial-gradient(circle at 88% 22%, rgba(14,165,233,0.34), transparent 48%), radial-gradient(circle at 50% 60%, rgba(217,119,6,0.24), transparent 52%), radial-gradient(circle at 20% 90%, rgba(20,184,166,0.32), transparent 45%), #CFE0D6';
+      ? 'radial-gradient(circle at 15% 12%, rgba(16,185,129,0.24), transparent 45%), radial-gradient(circle at 85% 22%, rgba(14,165,233,0.24), transparent 48%), radial-gradient(circle at 50% 85%, rgba(245,158,11,0.16), transparent 50%), #08111A'
+      : 'radial-gradient(circle at 12% 10%, rgba(52,211,153,0.34), transparent 45%), radial-gradient(circle at 88% 18%, rgba(56,189,248,0.34), transparent 48%), radial-gradient(circle at 75% 75%, rgba(251,191,36,0.24), transparent 50%), radial-gradient(circle at 20% 85%, rgba(45,212,191,0.30), transparent 48%), #E6EFEA';
   };
 
-  const isColoredPomo = activeTheme !== 'default' && !darkMode;
-  const contourMajor = isColoredPomo ? 'rgba(255, 255, 255, 0.22)' : darkMode ? 'rgba(52, 211, 153, 0.22)' : 'rgba(6, 95, 70, 0.24)';
-  const contourMinor = isColoredPomo ? 'rgba(255, 255, 255, 0.12)' : darkMode ? 'rgba(56, 189, 248, 0.12)' : 'rgba(180, 83, 9, 0.18)';
-  const gridLine = isColoredPomo ? 'rgba(255, 255, 255, 0.10)' : darkMode ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 23, 42, 0.08)';
-  const textFill = isColoredPomo ? 'rgba(255, 255, 255, 0.35)' : darkMode ? 'rgba(167, 243, 208, 0.28)' : 'rgba(6, 78, 59, 0.38)';
+  const contourMajor = darkMode ? 'rgba(52, 211, 153, 0.16)' : 'rgba(6, 95, 70, 0.16)';
+  const contourMinor = darkMode ? 'rgba(56, 189, 248, 0.10)' : 'rgba(2, 132, 199, 0.12)';
+  const gridLine = darkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.05)';
+  const labelFill = darkMode ? 'rgba(167, 243, 208, 0.22)' : 'rgba(6, 78, 59, 0.28)';
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      <div className="absolute inset-0 transition-all duration-700" style={{ background: getBackgroundGradient() }} />
+      <div className="absolute inset-0 transition-all duration-700" style={{ background: getBgStyle() }} />
+
+      {/* Kontur Topografi RBI + Gratikul Lintang-Bujur */}
       <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <pattern id="rbi-map" width="240" height="240" patternUnits="userSpaceOnUse">
-            <path d="M 240 0 L 0 0 0 240" fill="none" stroke={gridLine} strokeWidth="1" />
-            <path d="M 120 0 L 120 240 M 0 120 L 240 120" fill="none" stroke={gridLine} strokeWidth="0.7" strokeDasharray="4 4" />
-            <path d="M-20,50 C40,10 110,95 170,45 C205,15 230,45 260,35" fill="none" stroke={contourMajor} strokeWidth="1.5" />
-            <path d="M-20,75 C45,35 105,115 170,70 C205,40 230,70 260,60" fill="none" stroke={contourMinor} strokeWidth="1.1" />
-            <path d="M-20,165 C55,125 120,210 185,155 C215,130 235,155 260,145" fill="none" stroke={contourMajor} strokeWidth="1.5" />
-            <path d="M-20,190 C55,150 120,235 185,180 C215,155 235,180 260,170" fill="none" stroke={contourMinor} strokeWidth="1.1" />
-            <ellipse cx="120" cy="115" rx="46" ry="26" transform="rotate(-14 120 115)" fill="none" stroke={contourMajor} strokeWidth="1.4" />
-            <ellipse cx="120" cy="115" rx="26" ry="13" transform="rotate(-14 120 115)" fill="none" stroke={contourMinor} strokeWidth="1.1" />
-            <polygon points="120,110 116,118 124,118" fill={contourMajor} />
-            <text x="8" y="14" fill={textFill} fontSize="9" fontFamily="monospace">07°30'S 110°00'E</text>
-            <text x="148" y="106" fill={textFill} fontSize="8" fontFamily="monospace">▲ 2.930m</text>
+          <pattern id="ceramic-topo" width="260" height="260" patternUnits="userSpaceOnUse">
+            <path d="M 260 0 L 0 0 0 260" fill="none" stroke={gridLine} strokeWidth="1" />
+            <path d="M 130 0 L 130 260 M 0 130 L 260 130" fill="none" stroke={gridLine} strokeWidth="0.6" strokeDasharray="3 4" />
+            <path d="M-20,55 C45,15 115,100 180,50 C215,20 245,50 280,40" fill="none" stroke={contourMajor} strokeWidth="1.4" />
+            <path d="M-20,82 C50,42 110,122 180,77 C215,47 245,77 280,67" fill="none" stroke={contourMinor} strokeWidth="1" />
+            <path d="M-20,175 C60,135 125,220 195,165 C225,140 250,165 280,155" fill="none" stroke={contourMajor} strokeWidth="1.4" />
+            <ellipse cx="130" cy="125" rx="48" ry="25" transform="rotate(-12 130 125)" fill="none" stroke={contourMajor} strokeWidth="1.3" />
+            <ellipse cx="130" cy="125" rx="26" ry="12" transform="rotate(-12 130 125)" fill="none" stroke={contourMinor} strokeWidth="1" />
+            <polygon points="130,120 126,128 134,128" fill={contourMajor} />
+            <text x="10" y="15" fill={labelFill} fontSize="8.5" fontFamily="monospace">07°33'S 109°40'E</text>
+            <text x="160" y="114" fill={labelFill} fontSize="8" fontFamily="monospace">▲ 3.676m</text>
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#rbi-map)" />
+        <rect width="100%" height="100%" fill="url(#ceramic-topo)" />
       </svg>
-      <div className={`absolute top-1/2 inset-x-0 border-t border-dashed flex justify-between px-4 text-[9px] font-mono tracking-widest ${
-        isColoredPomo ? 'border-white/25 text-white/45' : darkMode ? 'border-amber-400/25 text-amber-300/40' : 'border-emerald-900/25 text-emerald-950/45'
+
+      {/* Garis Khatulistiwa Tipis */}
+      <div className={`absolute top-[48%] inset-x-0 border-t border-dashed flex justify-between px-4 text-[8.5px] font-mono tracking-widest ${
+        darkMode ? 'border-emerald-400/20 text-emerald-300/35' : 'border-emerald-900/20 text-emerald-950/35'
       }`}>
-        <span>0°00'00" EQUATOR</span>
-        <span>WGS 84 • MERCATOR</span>
+        <span>0°00'00" EQUATOR • NUSANTARA</span>
+        <span>PROYEKSI MERCATOR</span>
       </div>
-      <svg viewBox="0 0 200 200" className={`w-80 h-80 fixed -bottom-16 -right-16 ${
-        isColoredPomo ? 'text-white/15' : darkMode ? 'text-emerald-300/10' : 'text-emerald-950/12'
+
+      {/* Mawar Angin Kartografi Halus */}
+      <svg viewBox="0 0 200 200" className={`w-72 h-72 fixed -bottom-12 -right-12 ${
+        darkMode ? 'text-emerald-300/10' : 'text-emerald-950/10'
       }`}>
         <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" />
-        <circle cx="100" cy="100" r="68" fill="none" stroke="currentColor" strokeWidth="1" />
+        <circle cx="100" cy="100" r="66" fill="none" stroke="currentColor" strokeWidth="1" />
         <polygon points="100,8 112,88 100,100 88,88" fill="currentColor" />
-        <polygon points="100,192 112,112 100,100 88,112" fill="currentColor" opacity="0.5" />
-        <polygon points="8,100 88,88 100,100 88,112" fill="currentColor" opacity="0.5" />
-        <polygon points="192,100 112,88 100,100 112,112" fill="currentColor" opacity="0.5" />
+        <polygon points="100,192 112,112 100,100 88,112" fill="currentColor" opacity="0.45" />
+        <polygon points="8,100 88,88 100,100 88,112" fill="currentColor" opacity="0.45" />
+        <polygon points="192,100 112,88 100,100 112,112" fill="currentColor" opacity="0.45" />
         <text x="95" y="24" fontSize="12" fontWeight="bold" fill="currentColor">U</text>
       </svg>
     </div>
@@ -193,6 +204,7 @@ export default function App() {
   const [darkMode, setDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState('markas');
   const [toastMsg, setToastMsg] = useState('');
+  const [lastSyncedTime, setLastSyncedTime] = useState('');
 
   // Data Aplikasi
   const [sessions, setSessions] = useState([]);
@@ -212,8 +224,8 @@ export default function App() {
   const [editStatus, setEditStatus] = useState('');
 
   // Timer & Siklus Pomodoro
-  const [timerMode, setTimerMode] = useState('pomodoro'); // 'pomodoro' | 'stopwatch' | '5menit'
-  const [pomoPhase, setPomoPhase] = useState('focus'); // 'focus' | 'shortBreak' | 'longBreak'
+  const [timerMode, setTimerMode] = useState('pomodoro');
+  const [pomoPhase, setPomoPhase] = useState('focus');
   const [pomoCycleCount, setPomoCycleCount] = useState(1);
   const [selectedKode, setSelectedKode] = useState('A');
   const [isRunning, setIsRunning] = useState(false);
@@ -245,6 +257,11 @@ export default function App() {
     setTimeout(() => setToastMsg(''), 4500);
   }
 
+  function updateSyncTimestamp() {
+    const now = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
+    setLastSyncedTime(now);
+  }
+
   async function loadAllData() {
     await Promise.all([
       fetchSessions(),
@@ -254,6 +271,7 @@ export default function App() {
       fetchOrInitMissions(),
       fetchTopicProgress(),
     ]);
+    updateSyncTimestamp();
   }
 
   function getTargetSeconds() {
@@ -513,6 +531,7 @@ export default function App() {
       jeda_dipakai: true
     }, { onConflict: 'user_id,tanggal_wib' });
     await fetchDailySummaries();
+    updateSyncTimestamp();
     showToast('Jeda Strategis aktif! Streak-mu terlindungi hari ini.');
   }
 
@@ -542,6 +561,7 @@ export default function App() {
 
     await completeMission('misi_silabus');
     fetchTopicProgress();
+    updateSyncTimestamp();
   }
 
   async function handleAddEvent(e) {
@@ -557,6 +577,7 @@ export default function App() {
       setNewEventName('');
       setNewEventDate('');
       fetchEvents();
+      updateSyncTimestamp();
       showToast('Target ekspedisi ditambahkan!');
     }
   }
@@ -576,6 +597,7 @@ export default function App() {
     if (!error) {
       setEditingEventId(null);
       fetchEvents();
+      updateSyncTimestamp();
       showToast('Jadwal berhasil diperbarui!');
     }
   }
@@ -583,6 +605,7 @@ export default function App() {
   async function handleDeleteEvent(id) {
     await supabase.from('countdown_events').delete().eq('id', id);
     fetchEvents();
+    updateSyncTimestamp();
   }
 
   function handleAddTask(e) {
@@ -649,68 +672,64 @@ export default function App() {
 
   const totalDetikSemua = sessions.reduce((acc, item) => acc + item.durasi_detik, 0);
   const totalJam = (totalDetikSemua / 3600).toFixed(1);
+  const nearestEvent = events[0];
+  const nearestDaysLeft = nearestEvent ? Math.max(0, getDaysLeft(nearestEvent.tanggal_target)) : 0;
+  const completedMissionsCount = missions.filter(m => m.selesai).length;
+  const missionPct = missions.length > 0 ? Math.round((completedMissionsCount / missions.length) * 100) : 0;
 
-  // Tentukan tema latar dinamis saat berada di tab Ekspedisi mode Pomodoro
   const activeTheme = (activeTab === 'ekspedisi' && timerMode === 'pomodoro') ? pomoPhase : 'default';
-  const isColoredPomo = activeTheme !== 'default' && !darkMode;
 
-  // Kaca Bening (Frosted Glass) yang beradaptasi dengan latar warna fase
-  const glassCard = isColoredPomo
-    ? 'bg-white/20 backdrop-blur-2xl border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.18)] text-white'
-    : darkMode
-      ? 'bg-slate-900/45 backdrop-blur-2xl border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.4)] text-slate-100'
-      : 'bg-white/35 backdrop-blur-2xl border border-white/75 shadow-[0_8px_32px_rgba(6,78,59,0.12)] ring-1 ring-emerald-950/5 text-slate-900';
+  // CERAMIC FROSTED GLASS STYLES (Persis referensi web21.pdf: kartu kaca putih susu mengilap dengan highlight putih)
+  const ceramicCard = darkMode
+    ? 'bg-slate-900/55 backdrop-blur-2xl border border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.45)] text-slate-100'
+    : 'bg-white/65 backdrop-blur-2xl border border-white/95 shadow-[0_10px_30px_rgba(15,23,42,0.06)] ring-1 ring-emerald-950/5 text-slate-900';
 
-  const glassSubCard = isColoredPomo
-    ? 'bg-white/15 backdrop-blur-lg border border-white/30 hover:bg-white/25 text-white'
-    : darkMode
-      ? 'bg-white/5 backdrop-blur-lg border border-white/10 hover:border-emerald-400/40'
-      : 'bg-white/45 backdrop-blur-lg border border-white/80 hover:border-emerald-600/40 shadow-sm';
+  const ceramicInner = darkMode
+    ? 'bg-white/5 backdrop-blur-lg border border-white/10 hover:border-emerald-400/40'
+    : 'bg-white/75 backdrop-blur-lg border border-white hover:border-emerald-500/40 shadow-[0_2px_10px_rgba(15,23,42,0.03)]';
 
-  const glassInput = isColoredPomo
-    ? 'bg-black/15 border border-white/35 text-white placeholder-white/70 focus:border-white focus:outline-none backdrop-blur-md'
-    : darkMode
-      ? 'bg-slate-950/50 border border-white/15 text-slate-100 placeholder-slate-400 focus:border-emerald-400 focus:outline-none backdrop-blur-md'
-      : 'bg-white/55 border border-white/85 text-slate-900 placeholder-slate-500 focus:border-emerald-700 focus:outline-none backdrop-blur-md';
+  const ceramicInput = darkMode
+    ? 'bg-slate-950/55 border border-white/15 text-slate-100 placeholder-slate-400 focus:border-emerald-400 focus:outline-none backdrop-blur-md'
+    : 'bg-white/80 border border-white text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none backdrop-blur-md shadow-inner';
 
   // HALAMAN LOGIN
   if (!session) {
     return (
       <div className="min-h-screen text-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
-        <CartographyBackdrop darkMode={false} activeTheme="default" />
-        <div className="max-w-md w-full bg-white/40 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/80 p-8 relative z-10">
+        <CeramicGeoBackdrop darkMode={false} activeTheme="default" />
+        <div className="max-w-md w-full bg-white/70 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white p-8 relative z-10">
           <div className="flex items-center justify-center gap-3 mb-2">
-            <div className="p-3.5 bg-gradient-to-br from-emerald-700 to-teal-900 text-amber-300 rounded-2xl shadow-lg border border-white/30">
+            <div className="p-3.5 bg-gradient-to-br from-emerald-700 to-teal-800 text-amber-300 rounded-2xl shadow-lg border border-white/40">
               <Compass className="w-8 h-8" />
             </div>
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-emerald-950">LokaPeta</h1>
-              <p className="text-xs text-emerald-800 font-mono">07°33'S 109°40'E • ATLAS OSN</p>
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">LokaPeta</h1>
+              <p className="text-xs text-emerald-800 font-mono">{formatTanggalHariIni()}</p>
             </div>
           </div>
 
           <form onSubmit={handleAuth} className="space-y-4 mt-6">
             <div>
-              <label className="block text-[11px] font-mono font-bold uppercase tracking-widest text-emerald-900 mb-1.5">Koordinat Email</label>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-widest text-slate-600 mb-1.5">Koordinat Email</label>
               <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
                 placeholder="penjelajah@email.com"
-                className="w-full px-4 py-3 rounded-xl bg-white/60 border border-white/90 text-slate-900 focus:outline-none focus:border-emerald-700" />
+                className="w-full px-4 py-3 rounded-2xl bg-white/85 border border-white text-slate-900 focus:outline-none focus:border-emerald-600 shadow-inner" />
             </div>
             <div>
-              <label className="block text-[11px] font-mono font-bold uppercase tracking-widest text-emerald-900 mb-1.5">Kata Sandi</label>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-widest text-slate-600 mb-1.5">Kata Sandi</label>
               <input type="password" required value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="w-full px-4 py-3 rounded-xl bg-white/60 border border-white/90 text-slate-900 focus:outline-none focus:border-emerald-700" />
+                className="w-full px-4 py-3 rounded-2xl bg-white/85 border border-white text-slate-900 focus:outline-none focus:border-emerald-600 shadow-inner" />
             </div>
-            {authMsg && <p className="text-sm text-amber-900 bg-amber-400/30 border border-amber-500/40 p-3 rounded-xl">{authMsg}</p>}
+            {authMsg && <p className="text-sm text-amber-900 bg-amber-400/30 border border-amber-500/40 p-3 rounded-2xl">{authMsg}</p>}
             <button type="submit" disabled={authLoading}
-              className="w-full py-3.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-xl shadow-lg transition cursor-pointer">
+              className="w-full py-3.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-2xl shadow-lg transition cursor-pointer">
               {authLoading ? 'Menghubungkan Satelit...' : isSignUp ? 'Daftarkan Penjelajah' : 'Masuk ke Markas'}
             </button>
           </form>
 
           <button onClick={() => { setIsSignUp(!isSignUp); setAuthMsg(''); }}
-            className="w-full mt-4 text-xs text-emerald-900 font-bold hover:underline cursor-pointer">
+            className="w-full mt-4 text-xs text-emerald-800 font-bold hover:underline cursor-pointer">
             {isSignUp ? 'Sudah terdaftar? Masuk ke Markas' : 'Penjelajah baru? Buat akun ekspedisi'}
           </button>
         </div>
@@ -720,78 +739,53 @@ export default function App() {
 
   // APLIKASI UTAMA
   return (
-    <div className={`min-h-screen pb-28 relative transition-colors duration-500 ${
-      isColoredPomo ? 'text-white' : darkMode ? 'text-slate-100' : 'text-slate-900'
-    }`}>
-      <CartographyBackdrop darkMode={darkMode} activeTheme={activeTheme} />
+    <div className={`min-h-screen pb-28 relative transition-colors duration-500 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+      <CeramicGeoBackdrop darkMode={darkMode} activeTheme={activeTheme} />
 
       {toastMsg && (
         <div className="fixed top-20 inset-x-0 z-50 flex justify-center px-4">
-          <div className="bg-slate-950/85 backdrop-blur-xl text-amber-300 border border-amber-400/40 px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2">
+          <div className="bg-slate-900/90 backdrop-blur-xl text-amber-300 border border-white/20 px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2">
             <Sparkles className="w-4 h-4 shrink-0" /> {toastMsg}
           </div>
         </div>
       )}
 
-      {/* Header */}
-      <header className={`sticky top-0 z-20 backdrop-blur-2xl border-b px-4 py-3 transition-colors duration-500 ${
-        isColoredPomo
-          ? 'bg-black/15 border-white/25 text-white'
-          : darkMode
-            ? 'bg-slate-950/50 border-white/10'
-            : 'bg-white/40 border-white/70 shadow-sm'
+      {/* Header Ceramic Glass dengan Tanggal Hari Ini */}
+      <header className={`sticky top-0 z-20 backdrop-blur-2xl border-b px-4 py-3 ${
+        darkMode ? 'bg-slate-950/60 border-white/10' : 'bg-white/60 border-white/90 shadow-[0_4px_20px_rgba(15,23,42,0.04)]'
       }`}>
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className={`p-2.5 rounded-xl shadow-md border ${
-              isColoredPomo
-                ? 'bg-white/20 text-white border-white/40'
-                : 'bg-gradient-to-br from-emerald-700 to-teal-900 text-amber-300 border-white/30'
-            }`}>
+            <div className="p-2.5 bg-gradient-to-br from-emerald-700 to-teal-800 text-amber-300 rounded-2xl shadow-md border border-white/40">
               <Compass className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-base tracking-tight leading-none">LokaPeta</h1>
-                <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${
-                  isColoredPomo
-                    ? 'bg-white/20 text-white border-white/35'
-                    : 'bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 border-emerald-600/30'
-                }`}>
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25">
                   {currentRank.elevasi}
                 </span>
               </div>
-              <span className="text-[11px] font-mono opacity-80">
-                Lvl {currentRank.lvl} • {totalXP.toLocaleString('id-ID')} XP
-              </span>
+              <p className="text-[11px] font-medium opacity-70 mt-0.5">
+                {formatTanggalHariIni()}
+              </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl border font-bold text-xs backdrop-blur-md ${
-              isColoredPomo
-                ? 'bg-white/20 border-white/35 text-white'
-                : 'bg-amber-500/20 border-amber-500/35 text-amber-800 dark:text-amber-300'
-            }`}>
-              <Flame className="w-3.5 h-3.5 fill-current" /> {activeStreak}d
+            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/60 dark:bg-white/10 border border-white/80 dark:border-white/15 text-[11px] font-mono opacity-75">
+              <CloudCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              {lastSyncedTime || 'Sync'}
             </div>
             <button onClick={() => setDarkMode(!darkMode)}
-              className={`p-2 rounded-xl border backdrop-blur-md cursor-pointer transition ${
-                isColoredPomo
-                  ? 'border-white/35 bg-white/20 text-white hover:bg-white/30'
-                  : darkMode
-                    ? 'border-white/15 bg-white/10 text-amber-300'
-                    : 'border-white/80 bg-white/50 text-slate-800 hover:bg-white/80'
+              className={`p-2 rounded-2xl border backdrop-blur-md cursor-pointer transition ${
+                darkMode ? 'border-white/15 bg-white/10 text-amber-300' : 'border-white bg-white/75 text-slate-700 hover:bg-white shadow-sm'
               }`}>
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
             <button onClick={() => supabase.auth.signOut()}
-              className={`p-2 rounded-xl border backdrop-blur-md cursor-pointer transition ${
-                isColoredPomo
-                  ? 'border-white/35 bg-white/20 text-white hover:bg-white/30'
-                  : darkMode
-                    ? 'border-white/15 bg-white/10 text-rose-400'
-                    : 'border-white/80 bg-white/50 text-rose-600 hover:bg-white/80'
+              className={`p-2 rounded-2xl border backdrop-blur-md cursor-pointer transition ${
+                darkMode ? 'border-white/15 bg-white/10 text-rose-400' : 'border-white bg-white/75 text-rose-600 hover:bg-white shadow-sm'
               }`}>
               <LogOut className="w-4 h-4" />
             </button>
@@ -800,69 +794,147 @@ export default function App() {
       </header>
 
       <main className="max-w-2xl mx-auto p-4 space-y-5 relative z-10">
-        {/* TAB 1: MARKAS */}
+        {/* TAB 1: MARKAS (Gaya Ceramic Glass Dashboard ala web21.pdf hal. 21) */}
         {activeTab === 'markas' && (
           <>
-            <div className={`rounded-3xl p-6 relative overflow-hidden ${
-              darkMode
-                ? 'bg-gradient-to-br from-emerald-900/75 via-teal-950/75 to-slate-950/80 backdrop-blur-2xl text-white border border-emerald-400/25 shadow-2xl'
-                : 'bg-gradient-to-br from-emerald-800/85 via-teal-900/85 to-emerald-950/90 backdrop-blur-2xl text-white border border-white/50 shadow-xl'
-            }`}>
-              <div className="relative z-10">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span className="px-3 py-1 bg-amber-400/25 border border-amber-300/40 text-amber-200 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
-                    <Navigation className="w-3 h-3" /> Tingkat {currentRank.lvl}: {currentRank.nama}
-                  </span>
-                  <span className="font-mono text-[11px] text-emerald-200 flex items-center gap-1">
-                    <Crosshair className="w-3 h-3" /> 07°33'S 109°40'E
-                  </span>
+            {/* Kartu Utama: Tanggal, 3 Pilar Statistik (Countdown, Streak, Total XP) & Pangkat Geografi */}
+            <div className={`rounded-3xl p-5 sm:p-6 ${ceramicCard}`}>
+              {/* Baris Atas: Tanggal Hari Ini & Status Tersimpan */}
+              <div className="flex items-center justify-between text-xs pb-3 mb-4 border-b border-slate-500/10">
+                <span className="font-bold flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                  {formatTanggalHariIni()}
+                </span>
+                <span className="text-[11px] font-mono opacity-60">
+                  Tersimpan {lastSyncedTime || 'Baru saja'} • 07°33'S 109°40'E
+                </span>
+              </div>
+
+              {/* 3 Pilar Statistik Besar (Countdown • Streak • Total XP) */}
+              <div className="grid grid-cols-3 gap-2 text-center py-2">
+                <div className={`p-3 rounded-2xl ${ceramicInner}`}>
+                  <p className="text-[11px] font-semibold opacity-65">Countdown</p>
+                  <p className="text-xl sm:text-2xl font-black text-emerald-700 dark:text-emerald-400 mt-0.5">
+                    {nearestDaysLeft} Hari
+                  </p>
+                  <p className="text-[10px] font-mono opacity-60 truncate mt-0.5">
+                    {nearestEvent ? nearestEvent.nama_event.split(' ')[0] : 'OSN'}
+                  </p>
                 </div>
 
-                <div className="w-full h-2.5 bg-black/35 rounded-full overflow-hidden my-3 border border-white/15">
-                  <div className="h-full bg-gradient-to-r from-emerald-300 to-amber-300 transition-all duration-500" style={{ width: `${rankProgressPct}%` }} />
+                <div className={`p-3 rounded-2xl ${ceramicInner}`}>
+                  <p className="text-[11px] font-semibold opacity-65">Streak</p>
+                  <p className="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-300 mt-0.5 flex items-center justify-center gap-1">
+                    {activeStreak} <Flame className="w-4 h-4 fill-current" />
+                  </p>
+                  <p className="text-[10px] font-mono opacity-60 mt-0.5">≥20m / hari</p>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-emerald-100">
+                <div className={`p-3 rounded-2xl ${ceramicInner}`}>
+                  <p className="text-[11px] font-semibold opacity-65">Total XP</p>
+                  <p className="text-xl sm:text-2xl font-black text-sky-700 dark:text-sky-300 mt-0.5">
+                    {totalXP.toLocaleString('id-ID')}
+                  </p>
+                  <p className="text-[10px] font-mono opacity-60 mt-0.5">{totalJam} Jam Fokus</p>
+                </div>
+              </div>
+
+              {/* Kartu Pangkat & Progres Elevasi */}
+              <div className={`mt-4 p-4 rounded-2xl ${ceramicInner}`}>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-extrabold tracking-wide text-emerald-800 dark:text-emerald-300">
+                    TINGKAT {currentRank.lvl}: {currentRank.nama}
+                  </span>
+                  <span className="font-mono font-bold text-[11px] opacity-75">
+                    {totalXP.toLocaleString('id-ID')} / {nextRank ? nextRank.min.toLocaleString('id-ID') : 'MAX'} XP
+                  </span>
+                </div>
+                <div className="w-full h-2.5 bg-slate-900/10 dark:bg-white/10 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-400 rounded-full transition-all duration-500"
+                    style={{ width: `${rankProgressPct}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[11px] opacity-70 mt-2">
+                  <span>Elevasi: <strong>{currentRank.elevasi}</strong></span>
                   <span>
-                    {nextRank
-                      ? `${(nextRank.min - totalXP).toLocaleString('id-ID')} XP menuju ${nextRank.nama}`
-                      : 'Puncak Kartografi Tercapai!'}
+                    {nextRank ? `${(nextRank.min - totalXP).toLocaleString('id-ID')} XP menuju ${nextRank.nama}` : 'Puncak Tertinggi!'}
                   </span>
-                  <span>Fokus: <strong className="text-white">{totalJam} Jam</strong></span>
+                </div>
+              </div>
+
+              {/* Kartu Target Ekspedisi Utama (Gaya Target Kampus Impian di PDF hal. 21) */}
+              <div className="mt-4 pt-4 border-t border-slate-500/10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300">
+                    <Trophy className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-60">TARGET EKSPEDISI UTAMA</p>
+                    <p className="text-sm font-extrabold">Medali Emas OSN Geografi</p>
+                    <p className="text-xs opacity-70">Pelatnas IESO • Selesaikan 13 Silabus (A–M)</p>
+                  </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap gap-2">
-                    <button onClick={handleQuickStart5Min}
-                      className="px-4 py-2.5 bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm rounded-2xl inline-flex items-center gap-1.5 shadow-lg transition cursor-pointer">
-                      <Zap className="w-4 h-4 fill-current" /> Mulai 5 Menit
-                    </button>
-                    <button onClick={handleUseStrategicPause}
-                      className="px-3.5 py-2.5 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold text-xs rounded-2xl inline-flex items-center gap-1.5 transition cursor-pointer">
-                      <Shield className="w-3.5 h-3.5 text-amber-300" /> Jeda Strategis
-                    </button>
-                  </div>
-
-                  <div className="hidden sm:flex flex-col items-end opacity-75">
-                    <div className="flex items-center text-[9px] font-mono gap-4 mb-0.5">
-                      <span>0</span><span>25</span><span>50 km</span>
-                    </div>
-                    <div className="w-24 h-1.5 flex border border-white/60">
-                      <div className="w-1/2 bg-white/80" />
-                      <div className="w-1/2 bg-transparent" />
-                    </div>
-                  </div>
+                <div className="flex gap-2">
+                  <button onClick={handleQuickStart5Min}
+                    className="px-4 py-2.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs rounded-2xl inline-flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                    <Zap className="w-3.5 h-3.5 text-amber-300 fill-current" /> Mulai 5 Menit
+                  </button>
+                  <button onClick={handleUseStrategicPause}
+                    className={`px-3 py-2.5 text-xs font-bold rounded-2xl inline-flex items-center gap-1.5 transition cursor-pointer ${ceramicInner}`}>
+                    <Shield className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" /> Jeda
+                  </button>
                 </div>
               </div>
             </div>
 
-            {/* Hitung Mundur OSN */}
-            <div className={`rounded-3xl p-5 ${glassCard}`}>
+            {/* Target Hari Ini dengan Badge Persentase Selesai (ala web21.pdf hal. 2 & 20) */}
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h3 className="font-extrabold text-sm flex items-center gap-2">
+                    Target hari ini
+                  </h3>
+                  <p className="text-xs opacity-65 mt-0.5">
+                    {completedMissionsCount} dari {missions.length} selesai
+                  </p>
+                </div>
+                <div className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-mono font-extrabold text-xs">
+                  {missionPct}% SELESAI
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {missions.map(m => (
+                  <div key={m.id} className={`flex items-center justify-between p-3.5 rounded-2xl transition ${
+                    m.selesai
+                      ? 'bg-emerald-500/15 border border-emerald-500/35'
+                      : ceramicInner
+                  }`}>
+                    <div className="flex items-center gap-3">
+                      {m.selesai
+                        ? <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        : <Circle className="w-5 h-5 opacity-40 shrink-0" />}
+                      <span className={`text-xs sm:text-sm font-semibold ${m.selesai ? 'line-through opacity-75' : ''}`}>
+                        {m.judul}
+                      </span>
+                    </div>
+                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 shrink-0">
+                      +{m.xp_reward} XP
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Hitung Mundur OSN (Bisa Edit Langsung) */}
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-xs uppercase tracking-widest flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400" /> Koordinat Target OSN
+                <h3 className="font-extrabold text-sm flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Jadwal Tahapan OSN
                 </h3>
-                <span className="text-[11px] font-mono opacity-65">Klik pensil untuk ubah</span>
+                <span className="text-[11px] font-mono opacity-60">Klik pensil untuk ubah</span>
               </div>
 
               <div className="space-y-2.5">
@@ -872,14 +944,14 @@ export default function App() {
 
                   if (isEditing) {
                     return (
-                      <div key={ev.id} className={`p-3.5 rounded-2xl space-y-2.5 ${glassSubCard} border-amber-500/60`}>
+                      <div key={ev.id} className={`p-3.5 rounded-2xl space-y-2.5 ${ceramicInner} border-amber-500/60`}>
                         <input type="text" value={editName} onChange={e => setEditName(e.target.value)}
-                          className={`w-full px-3 py-1.5 text-sm rounded-xl ${glassInput}`} placeholder="Nama tahap OSN" />
+                          className={`w-full px-3 py-1.5 text-sm rounded-xl ${ceramicInput}`} placeholder="Nama tahap OSN" />
                         <div className="flex flex-wrap gap-2">
                           <input type="date" value={editDate} onChange={e => setEditDate(e.target.value)}
-                            className={`flex-1 px-3 py-1.5 text-xs rounded-xl ${glassInput}`} />
+                            className={`flex-1 px-3 py-1.5 text-xs rounded-xl ${ceramicInput}`} />
                           <select value={editStatus} onChange={e => setEditStatus(e.target.value)}
-                            className={`px-3 py-1.5 text-xs rounded-xl ${glassInput}`}>
+                            className={`px-3 py-1.5 text-xs rounded-xl ${ceramicInput}`}>
                             <option value="Perkiraan">Perkiraan</option>
                             <option value="Resmi">Resmi</option>
                             <option value="Target Pribadi">Target Pribadi</option>
@@ -887,7 +959,7 @@ export default function App() {
                         </div>
                         <div className="flex justify-end gap-2 pt-1">
                           <button onClick={() => setEditingEventId(null)}
-                            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-500/20 hover:bg-slate-500/30 inline-flex items-center gap-1 cursor-pointer">
+                            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-500/15 hover:bg-slate-500/25 inline-flex items-center gap-1 cursor-pointer">
                             <X className="w-3.5 h-3.5" /> Batal
                           </button>
                           <button onClick={() => handleSaveEditEvent(ev.id)}
@@ -900,21 +972,31 @@ export default function App() {
                   }
 
                   return (
-                    <div key={ev.id} className={`flex items-center justify-between p-3.5 rounded-2xl transition ${glassSubCard}`}>
-                      <div>
-                        <p className="font-bold text-sm">{ev.nama_event}</p>
-                        <p className="text-xs font-mono opacity-70 mt-0.5">{ev.tanggal_target} • {ev.status}</p>
+                    <div key={ev.id} className={`flex items-center justify-between p-3.5 rounded-2xl transition ${ceramicInner}`}>
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-600/10 border border-emerald-600/20 flex flex-col items-center justify-center shrink-0">
+                          <span className="text-xs font-black text-emerald-800 dark:text-emerald-300 leading-none">
+                            {new Date(ev.tanggal_target).getDate()}
+                          </span>
+                          <span className="text-[9px] font-mono uppercase opacity-70 mt-0.5">
+                            {new Date(ev.tanggal_target).toLocaleDateString('id-ID', { month: 'short' })}
+                          </span>
+                        </div>
+                        <div>
+                          <p className="font-bold text-sm">{ev.nama_event}</p>
+                          <p className="text-[11px] font-mono opacity-65">{ev.tanggal_target} • {ev.status}</p>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="px-3 py-1 bg-emerald-700/20 border border-emerald-700/30 text-emerald-900 dark:text-amber-300 font-mono font-bold text-xs rounded-xl">
+                      <div className="flex items-center gap-1.5">
+                        <span className="px-2.5 py-1 bg-emerald-700/15 border border-emerald-700/25 text-emerald-900 dark:text-amber-300 font-mono font-bold text-xs rounded-xl">
                           {days > 0 ? `H-${days}` : days === 0 ? 'Hari H' : `H+${Math.abs(days)}`}
                         </span>
                         <button onClick={() => startEditingEvent(ev)}
-                          className="p-1.5 rounded-lg opacity-65 hover:opacity-100 hover:bg-amber-500/20 hover:text-amber-600 transition cursor-pointer">
+                          className="p-1.5 rounded-lg opacity-60 hover:opacity-100 hover:bg-amber-500/20 hover:text-amber-600 transition cursor-pointer">
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button onClick={() => handleDeleteEvent(ev.id)}
-                          className="p-1.5 rounded-lg opacity-65 hover:opacity-100 hover:bg-rose-500/20 hover:text-rose-600 transition cursor-pointer">
+                          className="p-1.5 rounded-lg opacity-60 hover:opacity-100 hover:bg-rose-500/20 hover:text-rose-600 transition cursor-pointer">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -923,60 +1005,36 @@ export default function App() {
                 })}
               </div>
 
-              <form onSubmit={handleAddEvent} className="mt-4 pt-4 border-t border-slate-500/15 flex flex-col sm:flex-row gap-2">
+              <form onSubmit={handleAddEvent} className="mt-4 pt-4 border-t border-slate-500/10 flex flex-col sm:flex-row gap-2">
                 <input type="text" placeholder="Tambah target baru (misal: Tryout Nasional)" value={newEventName}
                   onChange={e => setNewEventName(e.target.value)}
-                  className={`flex-1 px-3.5 py-2 text-sm rounded-xl ${glassInput}`} />
+                  className={`flex-1 px-3.5 py-2 text-sm rounded-xl ${ceramicInput}`} />
                 <input type="date" value={newEventDate} onChange={e => setNewEventDate(e.target.value)}
-                  className={`px-3.5 py-2 text-sm rounded-xl ${glassInput}`} />
-                <button type="submit" className="px-4 py-2 bg-emerald-800 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-1 shadow-md cursor-pointer transition">
+                  className={`px-3.5 py-2 text-sm rounded-xl ${ceramicInput}`} />
+                <button type="submit" className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-1 shadow-sm cursor-pointer transition">
                   <Plus className="w-4 h-4" /> Tambah
                 </button>
               </form>
             </div>
 
-            {/* Misi Harian */}
-            <div className={`rounded-3xl p-5 ${glassCard}`}>
-              <h3 className="font-bold text-xs uppercase tracking-widest mb-3 flex items-center gap-2">
-                <Award className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Misi Ekspedisi Hari Ini
-              </h3>
-              <div className="space-y-2.5">
-                {missions.map(m => (
-                  <div key={m.id} className={`flex items-center justify-between p-3 rounded-2xl transition ${
-                    m.selesai ? 'bg-emerald-500/20 border border-emerald-500/40 opacity-75' : glassSubCard
-                  }`}>
-                    <div className="flex items-center gap-3">
-                      {m.selesai
-                        ? <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        : <Circle className="w-5 h-5 opacity-45 shrink-0" />}
-                      <span className={`text-xs sm:text-sm font-semibold ${m.selesai ? 'line-through' : ''}`}>{m.judul}</span>
-                    </div>
-                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/35 text-amber-800 dark:text-amber-300 shrink-0">
-                      +{m.xp_reward} XP
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Heatmap */}
-            <div className={`rounded-3xl p-5 ${glassCard}`}>
+            {/* Aktivitas Harian Heatmap (ala web21.pdf hal. 19) */}
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-bold text-xs uppercase tracking-widest flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" /> Peta Konsistensi (84 Hari)
+                <h3 className="font-extrabold text-sm flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" /> Aktivitas Harian (84 Hari)
                 </h3>
                 <span className="text-[11px] font-mono opacity-65">≥20m = Streak</span>
               </div>
               <div className="grid grid-cols-14 gap-1.5">
                 {getHeatmapDays().map(day => {
-                  let color = darkMode ? 'bg-white/10 border border-white/10' : 'bg-white/50 border border-white/80';
-                  if (day.mins >= 120) color = 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]';
+                  let color = darkMode ? 'bg-white/10' : 'bg-slate-900/10';
+                  if (day.mins >= 120) color = 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]';
                   else if (day.mins >= 60) color = 'bg-emerald-600';
                   else if (day.mins >= 20) color = 'bg-emerald-700';
-                  else if (day.mins > 0) color = 'bg-emerald-700/40';
+                  else if (day.mins > 0) color = 'bg-emerald-700/45';
                   return (
                     <div key={day.date} title={`${day.date}: ${day.mins} menit`}
-                      className={`aspect-square rounded-[4px] transition-transform hover:scale-125 ${color}`} />
+                      className={`aspect-square rounded-[5px] transition-transform hover:scale-125 ${color}`} />
                   );
                 })}
               </div>
@@ -984,21 +1042,16 @@ export default function App() {
           </>
         )}
 
-        {/* TAB 2: EKSPEDISI (POMODORO GLASSMORPHISM GEOSPATIAL) */}
+        {/* TAB 2: EKSPEDISI (TIMER POMODORO SIKLUS + STOPWATCH CERAMIC GLASS) */}
         {activeTab === 'ekspedisi' && (
           <>
-            {/* Mode Switcher */}
             <div className="flex justify-center">
-              <div className={`inline-flex p-1 rounded-2xl backdrop-blur-xl border ${
-                isColoredPomo
-                  ? 'bg-black/20 border-white/30 text-white'
-                  : darkMode
-                    ? 'bg-white/5 border-white/15'
-                    : 'bg-white/45 border-white/80'
+              <div className={`inline-flex p-1 rounded-2xl backdrop-blur-2xl border ${
+                darkMode ? 'bg-white/5 border-white/15' : 'bg-white/70 border-white shadow-sm'
               }`}>
                 {[
-                  { id: 'pomodoro', label: 'Pomodoro Siklus' },
-                  { id: 'stopwatch', label: 'Stopwatch' },
+                  { id: 'pomodoro', label: 'Pomodoro' },
+                  { id: 'stopwatch', label: 'Timer Biasa' },
                   { id: '5menit', label: 'Pemanasan 5m' },
                 ].map(m => (
                   <button key={m.id}
@@ -1009,12 +1062,8 @@ export default function App() {
                         if (m.id === 'pomodoro') switchPomoPhase('focus');
                       }
                     }}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                      timerMode === m.id
-                        ? isColoredPomo
-                          ? 'bg-white/30 text-white shadow'
-                          : 'bg-emerald-800 text-white shadow'
-                        : 'opacity-75 hover:opacity-100'
+                    className={`px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      timerMode === m.id ? 'bg-emerald-700 text-white shadow' : 'opacity-70 hover:opacity-100'
                     }`}>
                     {m.label}
                   </button>
@@ -1022,22 +1071,26 @@ export default function App() {
               </div>
             </div>
 
-            {/* Kartu Timer Glass Utama */}
-            <div className={`rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden ${glassCard}`}>
-              {/* 3 Tab Fase Pomodoro ala Pomofocus */}
+            <div className={`rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden ${ceramicCard}`}>
               {timerMode === 'pomodoro' && (
-                <div className="inline-flex items-center justify-center gap-1 p-1 rounded-2xl bg-black/15 border border-white/20 mb-5">
+                <div className={`inline-flex items-center justify-center gap-1 p-1 rounded-2xl mb-5 border ${
+                  darkMode ? 'bg-white/5 border-white/10' : 'bg-slate-900/5 border-white'
+                }`}>
                   {[
-                    { id: 'focus', label: 'Pomodoro' },
-                    { id: 'shortBreak', label: 'Short Break' },
-                    { id: 'longBreak', label: 'Long Break' },
+                    { id: 'focus', label: 'Fokus (25m)' },
+                    { id: 'shortBreak', label: 'Short Break (5m)' },
+                    { id: 'longBreak', label: 'Long Break (15m)' },
                   ].map(ph => (
                     <button key={ph.id}
                       onClick={() => switchPomoPhase(ph.id)}
                       className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                         pomoPhase === ph.id
-                          ? 'bg-black/25 text-white shadow-sm border border-white/25'
-                          : 'opacity-75 hover:opacity-100'
+                          ? ph.id === 'focus'
+                            ? 'bg-rose-600 text-white shadow'
+                            : ph.id === 'shortBreak'
+                              ? 'bg-teal-600 text-white shadow'
+                              : 'bg-sky-600 text-white shadow'
+                          : 'opacity-70 hover:opacity-100'
                       }`}>
                       {ph.label}
                     </button>
@@ -1045,13 +1098,13 @@ export default function App() {
                 </div>
               )}
 
-              {/* Pilih Sektor Materi OSN (A-M) */}
+              {/* Pill Sektor Materi ala Pilihan Subtes di web21.pdf hal. 16 */}
               <div className="max-w-md mx-auto mb-4 text-left">
-                <label className="block text-[10px] font-mono font-bold uppercase tracking-widest opacity-80 mb-1">
+                <label className="block text-[10px] font-mono font-bold uppercase tracking-widest opacity-65 mb-1">
                   Sektor Wilayah Materi (Silabus A–M)
                 </label>
                 <select disabled={isRunning || accumulatedSecs > 0} value={selectedKode} onChange={e => setSelectedKode(e.target.value)}
-                  className={`w-full p-2.5 rounded-xl text-xs sm:text-sm font-bold ${glassInput}`}>
+                  className={`w-full p-3 rounded-2xl text-xs sm:text-sm font-bold ${ceramicInput}`}>
                   {SILABUS_LENGKAP.map(item => (
                     <option key={item.kode} value={item.kode} className={darkMode ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'}>
                       [{item.kode}] {item.nama}
@@ -1062,39 +1115,51 @@ export default function App() {
 
               {/* Angka Timer Besar */}
               <div className="my-6">
-                <div className="font-mono text-6xl sm:text-7xl font-black tracking-wider drop-shadow-md">
+                <div className={`font-mono text-6xl sm:text-7xl font-black tracking-wider ${
+                  timerMode === 'pomodoro'
+                    ? pomoPhase === 'focus'
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : pomoPhase === 'shortBreak'
+                        ? 'text-teal-700 dark:text-teal-300'
+                        : 'text-sky-700 dark:text-sky-300'
+                    : 'text-emerald-800 dark:text-amber-300'
+                }`}>
                   {formatTime(displaySecs)}
                 </div>
+                {timerMode === 'pomodoro' && (
+                  <p className="text-xs font-mono font-bold opacity-70 mt-2">
+                    Siklus #{pomoCycleCount} dari 4 •{' '}
+                    {pomoPhase === 'focus' ? 'Waktunya fokus!' : pomoPhase === 'shortBreak' ? 'Istirahat pendek 5 menit' : 'Istirahat panjang 15 menit'}
+                  </p>
+                )}
               </div>
 
-              {/* Tombol Utama START / PAUSE Kaca */}
+              {/* Tombol Utama */}
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {!isRunning ? (
                   <button onClick={handleStartTimer}
-                    className={`px-10 py-3.5 font-extrabold text-base tracking-wider rounded-2xl inline-flex items-center gap-2 shadow-xl cursor-pointer transition active:translate-y-0.5 ${
-                      isColoredPomo
-                        ? 'bg-white/90 hover:bg-white text-slate-900 border-b-4 border-white/50'
-                        : 'bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white'
+                    className={`px-9 py-3.5 text-white font-extrabold text-sm tracking-wide rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition ${
+                      timerMode === 'pomodoro' && pomoPhase === 'focus'
+                        ? 'bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500'
+                        : timerMode === 'pomodoro' && pomoPhase !== 'focus'
+                          ? 'bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-500 hover:to-sky-500'
+                          : 'bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700'
                     }`}>
                     {timerMode === 'pomodoro' && pomoPhase !== 'focus'
-                      ? <><Coffee className="w-5 h-5" /> START BREAK</>
-                      : <><Play className="w-5 h-5 fill-current" /> {accumulatedSecs > 0 ? 'RESUME' : 'START'}</>}
+                      ? <><Coffee className="w-4 h-4" /> Mulai Istirahat</>
+                      : <><Play className="w-4 h-4 fill-current" /> {accumulatedSecs > 0 ? 'Lanjut Belajar' : 'Mulai Belajar'}</>}
                   </button>
                 ) : (
                   <button onClick={handlePauseTimer}
-                    className={`px-10 py-3.5 font-extrabold text-base tracking-wider rounded-2xl inline-flex items-center gap-2 shadow-xl cursor-pointer transition ${
-                      isColoredPomo
-                        ? 'bg-white/90 hover:bg-white text-slate-900'
-                        : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
-                    }`}>
-                    <Pause className="w-5 h-5 fill-current" /> PAUSE
+                    className="px-9 py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
+                    <Pause className="w-4 h-4 fill-current" /> Jeda
                   </button>
                 )}
 
                 {(isRunning || accumulatedSecs > 0) && (
                   <button onClick={handleManualStopAndSave}
-                    className="px-5 py-3.5 bg-black/30 hover:bg-black/45 border border-white/30 text-white font-bold text-xs rounded-2xl inline-flex items-center gap-1.5 backdrop-blur-md cursor-pointer transition">
-                    <Square className="w-4 h-4 fill-current" />
+                    className="px-5 py-3.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-2xl inline-flex items-center gap-1.5 shadow cursor-pointer transition">
+                    <Square className="w-3.5 h-3.5 fill-current" />
                     {timerMode === 'pomodoro' && pomoPhase !== 'focus' ? 'Akhiri Istirahat' : 'Simpan Sesi'}
                   </button>
                 )}
@@ -1102,55 +1167,33 @@ export default function App() {
                 {timerMode === 'pomodoro' && (
                   <button onClick={() => handlePhaseComplete(getTargetSeconds())}
                     title="Lewati ke fase berikutnya"
-                    className="p-3.5 rounded-2xl bg-black/20 hover:bg-black/35 border border-white/25 backdrop-blur-md cursor-pointer transition">
-                    <SkipForward className="w-5 h-5" />
+                    className={`p-3.5 rounded-2xl cursor-pointer transition ${ceramicInner}`}>
+                    <SkipForward className="w-4 h-4" />
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Indikator Siklus #1 & Pesan Fase ala Pomofocus */}
-            <div className="text-center space-y-0.5 py-1">
-              {timerMode === 'pomodoro' ? (
-                <>
-                  <p className="font-mono text-xs font-bold opacity-80">#{pomoCycleCount} (Siklus ke-{pomoCycleCount} dari 4)</p>
-                  <p className="text-sm font-bold">
-                    {pomoPhase === 'focus'
-                      ? 'Waktunya fokus menaklukkan materi!'
-                      : pomoPhase === 'shortBreak'
-                        ? 'Waktunya istirahat sejenak (5 menit)!'
-                        : 'Waktunya istirahat panjang (15 menit)!'}
-                  </p>
-                </>
-              ) : (
-                <p className="font-mono text-xs font-bold opacity-80">
-                  {isRunning ? '● PENCATATAN SATELIT AKTIF' : 'SIAP BERANGKAT EKSPEDISI'}
-                </p>
-              )}
-            </div>
-
-            {/* Bagian Tasks ala Pomofocus dengan Border Putus-Putus Kaca */}
-            <div className="max-w-lg mx-auto space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-current/20">
-                <h3 className="font-bold text-sm tracking-wide flex items-center gap-2">
-                  Tasks • Misi Sesi
-                </h3>
-                <span className="text-xs font-mono opacity-75">
+            {/* Tasks Sesi */}
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-extrabold text-sm">Target Tugas Sesi</h3>
+                <span className="text-xs font-mono opacity-65">
                   {sessionTasks.filter(t => t.done).length}/{sessionTasks.length} selesai
                 </span>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 mb-3">
                 {sessionTasks.map(t => (
                   <div key={t.id} onClick={() => setSessionTasks(sessionTasks.map(item => item.id === t.id ? { ...item, done: !item.done } : item))}
-                    className={`p-3.5 rounded-2xl flex items-center justify-between cursor-pointer transition ${glassSubCard} ${t.done ? 'opacity-60' : ''}`}>
-                    <div className="flex items-center gap-3">
-                      {t.done ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <Circle className="w-5 h-5 opacity-60 shrink-0" />}
-                      <span className={`text-sm font-semibold ${t.done ? 'line-through' : ''}`}>{t.text}</span>
+                    className={`p-3 rounded-2xl flex items-center justify-between cursor-pointer transition ${ceramicInner} ${t.done ? 'opacity-60' : ''}`}>
+                    <div className="flex items-center gap-2.5">
+                      {t.done ? <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Circle className="w-4 h-4 opacity-45" />}
+                      <span className={`text-xs sm:text-sm font-semibold ${t.done ? 'line-through' : ''}`}>{t.text}</span>
                     </div>
                     <button onClick={(e) => { e.stopPropagation(); setSessionTasks(sessionTasks.filter(item => item.id !== t.id)); }}
-                      className="opacity-55 hover:opacity-100 p-1">
-                      <Trash2 className="w-4 h-4" />
+                      className="opacity-50 hover:opacity-100 hover:text-rose-500 p-1">
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 ))}
@@ -1158,52 +1201,44 @@ export default function App() {
 
               {!showTaskForm ? (
                 <button onClick={() => setShowTaskForm(true)}
-                  className="w-full py-3.5 rounded-2xl border-2 border-dashed border-current/35 bg-black/10 hover:bg-black/20 font-bold text-sm flex items-center justify-center gap-2 backdrop-blur-md transition cursor-pointer">
-                  <Plus className="w-4 h-4" /> Add Task
+                  className="w-full py-2.5 rounded-2xl border-2 border-dashed border-slate-500/25 hover:border-emerald-600/50 font-bold text-xs flex items-center justify-center gap-1.5 opacity-75 hover:opacity-100 transition cursor-pointer">
+                  <Plus className="w-4 h-4" /> Tambah Target Tugas
                 </button>
               ) : (
-                <form onSubmit={handleAddTask} className={`p-4 rounded-2xl space-y-3 ${glassCard}`}>
-                  <input type="text" autoFocus placeholder="Apa target yang sedang dikerjakan?"
+                <form onSubmit={handleAddTask} className="flex gap-2">
+                  <input type="text" autoFocus placeholder="Ketik target tugas..."
                     value={newTaskText} onChange={e => setNewTaskText(e.target.value)}
-                    className={`w-full px-3.5 py-2.5 text-sm rounded-xl ${glassInput}`} />
-                  <div className="flex justify-end gap-2">
-                    <button type="button" onClick={() => setShowTaskForm(false)}
-                      className="px-3.5 py-1.5 rounded-xl text-xs font-bold opacity-75 hover:opacity-100 cursor-pointer">
-                      Batal
-                    </button>
-                    <button type="submit"
-                      className="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer">
-                      Simpan Task
-                    </button>
-                  </div>
+                    className={`flex-1 px-3.5 py-2 text-xs rounded-xl ${ceramicInput}`} />
+                  <button type="submit" className="px-4 py-2 bg-emerald-700 text-white text-xs font-bold rounded-xl cursor-pointer">
+                    Simpan
+                  </button>
                 </form>
               )}
 
-              {/* Input Refleksi Opsional */}
-              <input type="text" placeholder="Catatan lapangan untuk log (opsional)..." value={refleksi}
+              <input type="text" placeholder="Catatan lapangan untuk riwayat sesi (opsional)..." value={refleksi}
                 onChange={e => setRefleksi(e.target.value)}
-                className={`w-full px-4 py-2.5 text-xs rounded-xl ${glassInput}`} />
+                className={`w-full mt-3 px-3.5 py-2 text-xs rounded-xl ${ceramicInput}`} />
             </div>
 
             {/* Riwayat Sesi */}
-            <div className={`rounded-3xl p-5 ${glassCard}`}>
-              <h3 className="font-bold text-xs uppercase tracking-widest mb-3 flex items-center gap-2">
-                <Clock className="w-4 h-4" /> Log Ekspedisi Terbaru
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
+              <h3 className="font-extrabold text-sm mb-3 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Riwayat Sesi Terbaru
               </h3>
               {sessions.length === 0 ? (
-                <p className="text-sm opacity-70 text-center py-6">Belum ada catatan belajar. Mulai timer pertamamu di atas!</p>
+                <p className="text-xs opacity-65 text-center py-6">Belum ada catatan belajar. Mulai timer pertamamu di atas!</p>
               ) : (
                 <div className="space-y-2.5">
                   {sessions.slice(0, 15).map(s => (
-                    <div key={s.id} className={`p-3.5 rounded-2xl flex items-center justify-between ${glassSubCard}`}>
+                    <div key={s.id} className={`p-3.5 rounded-2xl flex items-center justify-between ${ceramicInner}`}>
                       <div>
-                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-black/20 mr-2">
+                        <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 mr-2">
                           {s.kode_materi}
                         </span>
                         <span className="font-bold text-sm">{s.nama_materi}</span>
-                        <p className="text-xs opacity-75 mt-1">{s.refleksi}</p>
+                        <p className="text-xs opacity-65 mt-1">{s.refleksi}</p>
                       </div>
-                      <span className="font-mono font-bold text-sm">
+                      <span className="font-mono font-bold text-sm text-emerald-700 dark:text-amber-300">
                         {formatTime(s.durasi_detik)}
                       </span>
                     </div>
@@ -1217,11 +1252,11 @@ export default function App() {
         {/* TAB 3: SILABUS */}
         {activeTab === 'silabus' && (
           <div className="space-y-3">
-            <div className={`rounded-3xl p-5 ${glassCard}`}>
-              <h2 className="font-bold text-sm uppercase tracking-widest flex items-center gap-2">
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
+              <h2 className="font-extrabold text-base flex items-center gap-2">
                 <ListChecks className="w-5 h-5 text-emerald-700 dark:text-emerald-400" /> Atlas Silabus OSN Geografi
               </h2>
-              <p className="text-xs opacity-75 mt-1">
+              <p className="text-xs opacity-70 mt-1">
                 Ketuk label status di kanan submateri untuk memperbarui penguasaan (+40 XP Reviewing, +100 XP Mastered).
               </p>
             </div>
@@ -1235,36 +1270,36 @@ export default function App() {
               const isOpen = expandedMateri === mat.kode;
 
               return (
-                <div key={mat.kode} className={`rounded-3xl overflow-hidden ${glassCard}`}>
+                <div key={mat.kode} className={`rounded-3xl overflow-hidden ${ceramicCard}`}>
                   <button onClick={() => setExpandedMateri(isOpen ? '' : mat.kode)}
                     className="w-full p-4 flex items-center justify-between text-left cursor-pointer">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-emerald-700/20 border border-emerald-700/30 text-emerald-900 dark:text-amber-300 font-mono font-bold text-xs">
+                        <span className="px-2.5 py-0.5 rounded-xl bg-emerald-600/15 border border-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-xs">
                           {mat.kode}
                         </span>
                         <span className="font-bold text-sm">{mat.nama}</span>
                       </div>
-                      <p className="text-xs opacity-70 mt-1">{doneSub}/{totalSub} submateri dikuasai • Target: {mat.targetJam} jam</p>
+                      <p className="text-xs opacity-65 mt-1">{doneSub}/{totalSub} submateri dikuasai • Target: {mat.targetJam} jam</p>
                     </div>
-                    <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-xl bg-white/40 dark:bg-white/10 border border-white/60 dark:border-white/10">
+                    <span className={`font-mono text-xs font-bold px-3 py-1 rounded-xl ${ceramicInner}`}>
                       {Math.round((doneSub / totalSub) * 100)}%
                     </span>
                   </button>
 
                   {isOpen && (
-                    <div className="px-4 pb-4 space-y-2 border-t border-white/40 dark:border-white/10 pt-3">
+                    <div className="px-4 pb-4 space-y-2 border-t border-slate-500/10 pt-3">
                       {mat.submateri.map(sub => {
                         const prog = topicProgress.find(t => t.kode_materi === mat.kode && t.nama_submateri === sub);
                         const status = prog ? prog.status : 'Not Started';
                         const badgeColors = {
-                          'Not Started': 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/25',
-                          'Learning': 'bg-amber-500/25 text-amber-900 dark:text-amber-300 border-amber-500/40',
-                          'Reviewing': 'bg-sky-500/25 text-sky-900 dark:text-sky-300 border-sky-500/40',
-                          'Mastered': 'bg-emerald-500/25 text-emerald-900 dark:text-emerald-300 border-emerald-500/40',
+                          'Not Started': 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20',
+                          'Learning': 'bg-amber-500/20 text-amber-900 dark:text-amber-300 border-amber-500/35',
+                          'Reviewing': 'bg-sky-500/20 text-sky-900 dark:text-sky-300 border-sky-500/35',
+                          'Mastered': 'bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 border-emerald-500/35',
                         };
                         return (
-                          <div key={sub} className={`p-3 rounded-2xl flex items-center justify-between gap-2 ${glassSubCard}`}>
+                          <div key={sub} className={`p-3 rounded-2xl flex items-center justify-between gap-2 ${ceramicInner}`}>
                             <span className="text-xs font-semibold">{sub}</span>
                             <button onClick={() => handleCycleTopicStatus(mat.kode, sub)}
                               className={`px-3 py-1 rounded-xl text-[11px] font-bold border shrink-0 cursor-pointer transition ${badgeColors[status]}`}>
@@ -1283,45 +1318,41 @@ export default function App() {
 
         {/* TAB 4 & 5 */}
         {(activeTab === 'kartu' || activeTab === 'latih') && (
-          <div className={`rounded-3xl p-8 text-center ${glassCard}`}>
+          <div className={`rounded-3xl p-8 text-center ${ceramicCard}`}>
             <MapPin className="w-12 h-12 text-amber-500 mx-auto mb-3" />
             <h3 className="text-lg font-bold capitalize">Wilayah {activeTab}</h3>
-            <p className="text-xs opacity-75 mt-1 max-w-sm mx-auto">
+            <p className="text-xs opacity-70 mt-1 max-w-sm mx-auto">
               Segera dibuka pada Rilis R2 (Flashcard Spaced Repetition Anki SM-2) dan Rilis R3 (Bank Soal & Kalkulator Geografi).
             </p>
           </div>
         )}
       </main>
 
-      {/* Navigasi Bawah */}
+      {/* Floating Pill Navbar ala web21.pdf dengan Tombol Aktif Bulat Bercahaya */}
       <nav className="fixed bottom-3 inset-x-0 z-30 px-4">
-        <div className={`max-w-md mx-auto flex justify-around items-center p-2 rounded-3xl backdrop-blur-2xl border shadow-2xl transition-colors duration-500 ${
-          isColoredPomo
-            ? 'bg-black/25 border-white/30 text-white'
-            : darkMode
-              ? 'bg-slate-900/65 border-white/15'
-              : 'bg-white/45 border-white/80 ring-1 ring-emerald-950/5'
+        <div className={`max-w-md mx-auto flex justify-around items-center px-2 py-2 rounded-full backdrop-blur-2xl border shadow-[0_10px_35px_rgba(15,23,42,0.12)] ${
+          darkMode
+            ? 'bg-slate-900/75 border-white/15'
+            : 'bg-white/75 border-white ring-1 ring-slate-900/5'
         }`}>
           {[
             { id: 'markas', label: 'Markas', icon: Compass },
-            { id: 'ekspedisi', label: 'Ekspedisi', icon: Clock },
+            { id: 'ekspedisi', label: 'Timer', icon: Clock },
             { id: 'silabus', label: 'Silabus', icon: ListChecks },
-            { id: 'kartu', label: 'Kartu', icon: Layers },
+            { id: 'kartu', label: 'Flash', icon: Layers },
             { id: 'latih', label: 'Latih', icon: BookOpen },
           ].map(tab => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
             return (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                className={`flex flex-col items-center gap-1 px-3.5 py-2 rounded-2xl transition cursor-pointer ${
+                className={`flex flex-col items-center justify-center w-14 h-14 rounded-full transition-all cursor-pointer ${
                   active
-                    ? isColoredPomo
-                      ? 'bg-white/25 text-white font-bold shadow-md border border-white/40'
-                      : 'bg-gradient-to-br from-emerald-700 to-teal-900 text-amber-300 font-bold shadow-md border border-white/30'
-                    : 'opacity-70 hover:opacity-100'
+                    ? 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-bold shadow-lg -translate-y-1.5 border-2 border-white/80'
+                    : 'opacity-60 hover:opacity-100'
                 }`}>
                 <Icon className="w-4 h-4" />
-                <span className="text-[10px] tracking-wide">{tab.label}</span>
+                <span className="text-[10px] mt-0.5 tracking-tight">{tab.label}</span>
               </button>
             );
           })}
