@@ -63,25 +63,25 @@ const SILABUS_LENGKAP = [
   },
 ];
 
-// 26 Kartu Starter OSN Geografi (2 per sektor A–M)
+// 26 Kartu Starter OSN Geografi (Teks Unicode Bersih Tanpa Kode LaTeX Mentah)
 const STARTER_FLASHCARDS = [
-  { kode_materi: 'A', depan: 'Apa perbedaan utama kondisi El Niño vs La Niña di wilayah Indonesia?', belakang: 'El Niño: Suhu muka laut Pasifik Timur menghangat, tekanan udara di Indonesia naik $\\rightarrow$ kemarau panjang/kekeringan. La Niña: Pasifik Timur mendingin, uap air menumpuk di Indonesia $\\rightarrow$ curah hujan tinggi/banjir.' },
-  { kode_materi: 'A', depan: 'Sebutkan kriteria klasifikasi iklim Schmidt-Ferguson!', belakang: 'Berdasarkan rasio $Q = (\\text{Rata-rata bulan kering} / \\text{Rata-rata bulan basah}) \\times 100\\%$. Bulan kering: CH < 60 mm; Bulan lembab: 60–100 mm; Bulan basah: CH > 100 mm.' },
-  { kode_materi: 'B', depan: 'Tuliskan persamaan dasar Risiko Bencana (Disaster Risk)!', belakang: '$R = (H \\times V) / C$ — Risiko berbanding lurus dengan Bahaya (Hazard) dan Kerentanan (Vulnerability), serta berbanding terbalik dengan Kapasitas (Capacity).' },
+  { kode_materi: 'A', depan: 'Apa perbedaan utama kondisi El Niño vs La Niña di wilayah Indonesia?', belakang: 'El Niño: Suhu muka laut Pasifik Timur menghangat, tekanan udara di Indonesia naik → kemarau panjang / kekeringan. La Niña: Pasifik Timur mendingin, uap air menumpuk di Indonesia → curah hujan tinggi / banjir.' },
+  { kode_materi: 'A', depan: 'Sebutkan kriteria klasifikasi iklim Schmidt-Ferguson!', belakang: 'Berdasarkan rasio Q = (Rata-rata bulan kering ÷ Rata-rata bulan basah) × 100%. Bulan kering: CH < 60 mm; Bulan lembab: 60–100 mm; Bulan basah: CH > 100 mm.' },
+  { kode_materi: 'B', depan: 'Tuliskan persamaan dasar Risiko Bencana (Disaster Risk)!', belakang: 'R = (H × V) ÷ C — Risiko berbanding lurus dengan Bahaya (Hazard) dan Kerentanan (Vulnerability), serta berbanding terbalik dengan Kapasitas (Capacity).' },
   { kode_materi: 'B', depan: 'Apa perbedaan mitigasi struktural dan non-struktural?', belakang: 'Struktural: pembangunan fisik (tanggul, seawall, bangunan tahan gempa). Non-struktural: kebijakan tata ruang, sistem peringatan dini (EWS), dan edukasi masyarakat.' },
   { kode_materi: 'C', depan: 'Apa yang dimaksud dengan Konsep 3R dan Ekonomi Sirkular dalam pengelolaan SDA?', belakang: 'Reduce, Reuse, Recycle yang diperluas menjadi siklus tertutup (closed-loop) agar limbah satu proses industri menjadi bahan baku industri lain sehingga ekstraksi SDA baru minimal.' },
   { kode_materi: 'C', depan: 'Mengapa air tanah di wilayah pesisir rentan mengalami intrusi air laut?', belakang: 'Karena penyedotan air tanah berlebih menurunkan muka air tanah tawar (piezometrik), sehingga tekanan hidrostatik air laut mendorong air asin masuk ke akuifer daratan.' },
   { kode_materi: 'D', depan: 'Apa perbedaan Daya Dukung Lingkungan (Carrying Capacity) dan Jejak Ekologis (Ecological Footprint)?', belakang: 'Carrying Capacity: batas maksimum populasi yang dapat ditopang lingkungan. Ecological Footprint: luas lahan & perairan produktif yang dibutuhkan untuk memenuhi konsumsi dan menyerap limbah populasi.' },
-  { kode_materi: 'D', depan: 'Sebutkan karakteristik utama Bioma Taiga (Hutan Boreal)!', belakang: 'Didominasi tumbuhan konifer/berdaun jarum (pinus, cemara), musim dingin panjang dan sangat dingin, tanah podsol yang asam, tersebar di lintang tinggi belahan bumi utara.' },
-  { kode_materi: 'E', depan: 'Sebutkan urutan 3 bentang alam karst dari ukuran terkecil ke terbesar!', belakang: 'Dolina (cekungan bulat kecil) $\\rightarrow$ Uvala (gabungan beberapa dolina) $\\rightarrow$ Polje (lembah karst sangat luas dengan dasar datar dan aliran sungai bawah tanah).' },
-  { kode_materi: 'E', depan: 'Apa perbedaan stalaktit, stalagmit, dan pilar (tiang kapur)?', belakang: 'Stalaktit: endapan kalsit menggantung di atap gua. Stalagmit: endapan kalsit tumbuh dari lantai gua. Pilar/kolom: penyatuan stalaktit dan stalagmit.' },
+  { kode_materi: 'D', depan: 'Sebutkan karakteristik utama Bioma Taiga (Hutan Boreal)!', belakang: 'Didominasi tumbuhan konifer / berdaun jarum (pinus, cemara), musim dingin panjang dan sangat dingin, tanah podsol yang asam, tersebar di lintang tinggi belahan bumi utara.' },
+  { kode_materi: 'E', depan: 'Sebutkan urutan 3 bentang alam karst dari ukuran terkecil ke terbesar!', belakang: 'Dolina (cekungan bulat kecil) → Uvala (gabungan beberapa dolina) → Polje (lembah karst sangat luas dengan dasar datar dan aliran sungai bawah tanah).' },
+  { kode_materi: 'E', depan: 'Apa perbedaan stalaktit, stalagmit, dan pilar (tiang kapur)?', belakang: 'Stalaktit: endapan kalsit menggantung di atap gua. Stalagmit: endapan kalsit tumbuh dari lantai gua. Pilar / kolom: penyatuan stalaktit dan stalagmit.' },
   { kode_materi: 'F', depan: 'Urutkan cincin penggunaan lahan Teori Von Thünen dari pusat pasar ke luar!', belakang: '1) Pasar pusat, 2) Pertanian intensif & peternakan perah (cepat busuk), 3) Hutan produksi (kayu bakar/bangunan berat), 4) Pertanian biji-bijian/gandum, 5) Peternakan ekstensif (ranching).' },
   { kode_materi: 'F', depan: 'Apa dampak negatif Revolusi Hijau terhadap ekosistem pertanian?', belakang: 'Penurunan keanekaragaman hayati (monokultur), resistensi hama akibat pestisida berlebih, eutrofikasi perairan dari pupuk kimia, dan ketergantungan petani pada bibit/pupuk pabrikan.' },
   { kode_materi: 'G', depan: 'Kapan suatu negara mengalami Bonus Demografi?', belakang: 'Ketika proporsi penduduk usia produktif (15–64 tahun) mencapai puncak (>65–70%) sehingga Rasio Ketergantungan (Dependency Ratio) berada di titik terendah (<50).' },
   { kode_materi: 'G', depan: 'Sebutkan 3 tipe Piramida Penduduk dan karakteristiknya!', belakang: '1) Ekspansif (muda): kelahiran tinggi, negara berkembang. 2) Stasioner (granat): kelahiran & kematian seimbang, negara maju. 3) Konstruktif (batu nisan): kelahiran sangat rendah, penduduk menua.' },
-  { kode_materi: 'H', depan: 'Dalam Teori Lokasi Industri Alfred Weber, kapan industri berorientasi pada bahan baku (Material Oriented)?', belakang: 'Ketika Indeks Material ($IM = \\text{Berat bahan baku lokal} / \\text{Berat produk jadi}$) bernilai $> 1$ (bahan baku menyusut drastis saat diolah, contoh: industri gula tebu atau semen).' },
+  { kode_materi: 'H', depan: 'Dalam Teori Lokasi Industri Alfred Weber, kapan industri berorientasi pada bahan baku (Material Oriented)?', belakang: 'Ketika Indeks Material (IM = Berat bahan baku lokal ÷ Berat produk jadi) bernilai > 1 (bahan baku menyusut drastis saat diolah, contoh: industri gula tebu atau semen).' },
   { kode_materi: 'H', depan: 'Apa perbedaan ekonomi aglomerasi lokalisasi dan urbanisasi?', belakang: 'Ekonomi lokalisasi: penghematan biaya karena berkumpulnya industri sejenis (misal klaster tekstil). Ekonomi urbanisasi: penghematan karena fasilitas perkotaan umum (pelabuhan, bank, universitas).' },
-  { kode_materi: 'I', depan: 'Apa yang diukur oleh Koefisien Gini (Gini Ratio)?', belakang: 'Tingkat ketimpangan distribusi pendapatan/kekayaan dalam suatu wilayah (rentang 0 hingga 1; makin mendekati 1 berarti ketimpangan makin tinggi).' },
+  { kode_materi: 'I', depan: 'Apa yang diukur oleh Koefisien Gini (Gini Ratio)?', belakang: 'Tingkat ketimpangan distribusi pendapatan / kekayaan dalam suatu wilayah (rentang 0 hingga 1; makin mendekati 1 berarti ketimpangan makin tinggi).' },
   { kode_materi: 'I', depan: 'Jelaskan konsep Backwash Effect dan Spread Effect menurut Gunnar Myrdal!', belakang: 'Backwash Effect: pusat pertumbuhan menyedot modal & tenaga kerja terampil dari pinggiran (memperlebar ketimpangan). Spread Effect: kemajuan pusat menetes dan memajukan wilayah sekitarnya.' },
   { kode_materi: 'J', depan: 'Sebutkan 3 teori klasik struktur ruang kota beserta pencetusnya!', belakang: '1) Teori Konsentris — Ernest W. Burgess. 2) Teori Sektoral — Homer Hoyt. 3) Teori Inti Ganda (Multiple Nuclei) — Chauncy Harris & Edward Ullman.' },
   { kode_materi: 'J', depan: 'Apa yang dimaksud dengan Urban Heat Island (Pulau Bahang Perkotaan)?', belakang: 'Fenomena suhu udara di pusat kota lebih hangat dibanding wilayah pedesaan sekitarnya akibat dominasi beton/aspal (albedo rendah), minim vegetasi, dan panas buangan kendaraan/AC.' },
@@ -89,8 +89,8 @@ const STARTER_FLASHCARDS = [
   { kode_materi: 'K', depan: 'Apa syarat utama suatu destinasi disebut Ekowisata (Ecotourism)?', belakang: 'Berbasis alam, mengedepankan konservasi lingkungan, memberikan edukasi ekologi kepada wisatawan, serta memberdayakan ekonomi dan budaya masyarakat lokal.' },
   { kode_materi: 'L', depan: 'Apa perbedaan Difusi Ekspansi dan Difusi Relokasi dalam geografi budaya?', belakang: 'Difusi Ekspansi: inovasi menyebar ke wilayah sekitar sementara di daerah asal tetap bertahan (menular/hierarkis). Difusi Relokasi: penyebaran melalui perpindahan fisik pembawa budaya (migrasi).' },
   { kode_materi: 'L', depan: 'Apa perbedaan konsep Nation (Bangsa) dan State (Negara)?', belakang: 'Nation: kelompok budaya dengan identitas, sejarah, bahasa, dan keterikatan wilayah bersama. State: entitas politik berdaulat dengan batas wilayah tegas dan pemerintahan yang diakui.' },
-  { kode_materi: 'M', depan: 'Bagaimana rumus mencari Contour Interval (CI) pada peta topografi standar Indonesia (RBI)?', belakang: '$CI = \\frac{1}{2000} \\times \\text{Penyebut Skala Peta}$ (dalam satuan meter). Contoh: peta skala $1:50.000$ memiliki $CI = 25\\text{ meter}$.' },
-  { kode_materi: 'M', depan: 'Bagaimana cara membedakan lembah sungai dan punggungan bukit pada garis kontur?', belakang: 'Garis kontur berbentuk huruf V atau U: jika ujung lancip V mengarah ke elevasi lebih TINGGI (hulu), itu adalah LEMBAH/SUNGAI. Jika ujung V mengarah ke elevasi lebih RENDAH, itu adalah PUNGGUNGAN.' },
+  { kode_materi: 'M', depan: 'Bagaimana rumus mencari Contour Interval (CI) pada peta topografi standar Indonesia (RBI)?', belakang: 'CI = (1 ÷ 2000) × Penyebut Skala Peta (dalam satuan meter). Contoh: peta skala 1:50.000 memiliki CI = 25 meter.' },
+  { kode_materi: 'M', depan: 'Bagaimana cara membedakan lembah sungai dan punggungan bukit pada garis kontur?', belakang: 'Garis kontur berbentuk huruf V atau U: jika ujung lancip V mengarah ke elevasi lebih TINGGI (hulu), itu adalah LEMBAH / SUNGAI. Jika ujung V mengarah ke elevasi lebih RENDAH, itu adalah PUNGGUNGAN.' },
 ];
 
 const PANGKAT_LIST = [
@@ -135,8 +135,6 @@ function formatTanggalHariIni() {
   });
 }
 
-// Fungsi Perhitungan Algoritma Anki SM-2
-// quality: 1 = Lagi (ulang), 3 = Sulit, 4 = Baik, 5 = Mudah
 function calculateSM2(card, quality) {
   let repetitions = card.repetitions || 0;
   let interval = card.interval_days || 0;
@@ -275,7 +273,7 @@ export default function App() {
   // Data R2: Flashcard SM-2
   const [flashcards, setFlashcards] = useState([]);
   const [flashReviews, setFlashReviews] = useState([]);
-  const [flashSubTab, setFlashSubTab] = useState('review'); // 'review' | 'deck' | 'stats'
+  const [flashSubTab, setFlashSubTab] = useState('review');
   const [flashFilterKode, setFlashFilterKode] = useState('ALL');
   const [isFlipped, setIsFlipped] = useState(false);
   const [newCardKode, setNewCardKode] = useState('A');
@@ -302,7 +300,7 @@ export default function App() {
   const [refleksi, setRefleksi] = useState('');
   const startTimeRef = useRef(null);
 
-  // Daftar Tugas Sesi (Tasks)
+  // Daftar Tugas Sesi
   const [sessionTasks, setSessionTasks] = useState([
     { id: 1, text: 'Pahami konsep dasar & catatan sektor ini', done: false },
     { id: 2, text: 'Kerjakan minimal 5 soal latihan OSN terkait', done: false },
@@ -505,7 +503,6 @@ export default function App() {
     fetchOrInitMissions();
   }
 
-  // FUNGSI FLASHCARD R2 (Muat Starter, Tambah Kartu, Review SM-2)
   async function handleLoadStarterDeck() {
     setLoadingStarter(true);
     const today = getTodayWIB();
@@ -526,7 +523,7 @@ export default function App() {
       updateSyncTimestamp();
       showToast('26 Kartu Starter OSN Geografi (A–M) berhasil dimuat!');
     } else {
-      alert('Pastikan tabel flashcards sudah dibuat di Supabase: ' + error.message);
+      alert('Gagal memuat dek: ' + error.message);
     }
   }
 
@@ -823,7 +820,6 @@ export default function App() {
     return Math.ceil(diff / (1000 * 60 * 60 * 24));
   }
 
-  // Statistik & Filter Flashcards
   const todayWIB = getTodayWIB();
   const dueCards = flashcards.filter(c => {
     const matchDue = c.due_date <= todayWIB;
@@ -920,7 +916,7 @@ export default function App() {
 
   // APLIKASI UTAMA
   return (
-    <div className={`min-h-screen pb-28 relative transition-colors duration-500 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+    <div className={`min-h-screen pb-32 relative transition-colors duration-500 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
       <CeramicGeoBackdrop darkMode={darkMode} activeTheme={activeTheme} />
 
       {toastMsg && (
@@ -1488,7 +1484,6 @@ export default function App() {
         {/* TAB 4 (RILIS R2): FLASHCARD SPACED REPETITION ANKI SM-2 */}
         {activeTab === 'kartu' && (
           <div className="space-y-4">
-            {/* Header & Sub-Tab Flashcard (ala web21.pdf hal. 7–11) */}
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
@@ -1500,7 +1495,6 @@ export default function App() {
                   </p>
                 </div>
 
-                {/* Angka Ringkas: Baru | Belajar | Matang */}
                 <div className="flex items-center gap-2 font-mono text-xs font-extrabold">
                   <span className="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300" title="Kartu Baru">
                     {newCardsCount}
@@ -1514,7 +1508,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Sub-Navigasi 3 Tab: Belajar | Dek & Buat | Statistik */}
               <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-white/60 dark:border-white/10">
                 {[
                   { id: 'review', label: `Belajar (${dueCards.length})` },
@@ -1534,7 +1527,6 @@ export default function App() {
             {/* SUB-TAB 1: SESI REVIEW SM-2 */}
             {flashSubTab === 'review' && (
               <>
-                {/* Filter Sektor Materi */}
                 <div className="flex items-center justify-between gap-2">
                   <select value={flashFilterKode} onChange={e => { setFlashFilterKode(e.target.value); setIsFlipped(false); }}
                     className={`flex-1 px-3.5 py-2.5 rounded-2xl text-xs font-bold ${ceramicInput}`}>
@@ -1568,10 +1560,10 @@ export default function App() {
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-4">
-                    {/* Kartu Flip Ceramic Glass */}
+                  <div className="space-y-3 pb-6">
+                    {/* Kartu Flip Ceramic Glass + Tombol Nilai Terintegrasi di Bawahnya */}
                     <div onClick={() => setIsFlipped(!isFlipped)}
-                      className={`rounded-3xl p-6 sm:p-8 min-h-[260px] flex flex-col justify-between cursor-pointer transition-all hover:scale-[1.01] ${ceramicCard}`}>
+                      className={`rounded-3xl p-6 sm:p-7 min-h-[210px] flex flex-col justify-between cursor-pointer transition-all ${ceramicCard}`}>
                       <div className="flex items-center justify-between">
                         <span className="px-2.5 py-1 rounded-xl bg-emerald-600/15 border border-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-xs">
                           Sektor {activeCard.kode_materi} • EF {activeCard.ease_factor}
@@ -1581,14 +1573,14 @@ export default function App() {
                         </span>
                       </div>
 
-                      <div className="my-6 text-center">
+                      <div className="my-5 text-center">
                         {!isFlipped ? (
                           <p className="text-base sm:text-lg font-extrabold leading-relaxed">
                             {activeCard.depan}
                           </p>
                         ) : (
-                          <div className="space-y-3">
-                            <p className="text-xs opacity-60 font-semibold">{activeCard.depan}</p>
+                          <div className="space-y-2.5">
+                            <p className="text-xs opacity-65 font-semibold">{activeCard.depan}</p>
                             <div className="border-t border-slate-500/15 pt-3">
                               <p className="text-sm sm:text-base font-bold text-emerald-900 dark:text-emerald-300 leading-relaxed">
                                 {activeCard.belakang}
@@ -1599,32 +1591,34 @@ export default function App() {
                       </div>
 
                       <p className="text-center text-[11px] font-mono opacity-55">
-                        {isFlipped ? 'Pilih tingkat kemudahan di bawah untuk jadwal SM-2' : 'Ketuk kartu untuk membalik & melihat jawaban'}
+                        {isFlipped ? 'Ketuk kartu untuk menutup jawaban' : 'Ketuk kartu untuk membalik & melihat jawaban'}
                       </p>
                     </div>
 
-                    {/* 4 Tombol Penilaian SM-2 (Lagi / Sulit / Baik / Mudah) */}
-                    {!isFlipped ? (
-                      <button onClick={() => setIsFlipped(true)}
-                        className="w-full py-3.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm rounded-2xl shadow-lg cursor-pointer transition">
-                        Tampilkan Jawaban
-                      </button>
-                    ) : (
-                      <div className="grid grid-cols-4 gap-2">
-                        {[
-                          { q: 1, label: 'Lagi', sub: '1 hari', color: 'bg-rose-600/15 border-rose-600/30 text-rose-700 dark:text-rose-300' },
-                          { q: 3, label: 'Sulit', sub: `${calculateSM2(activeCard, 3).interval_days} hari`, color: 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-300' },
-                          { q: 4, label: 'Baik', sub: `${calculateSM2(activeCard, 4).interval_days} hari`, color: 'bg-sky-500/15 border-sky-500/30 text-sky-800 dark:text-sky-300' },
-                          { q: 5, label: 'Mudah', sub: `${calculateSM2(activeCard, 5).interval_days} hari`, color: 'bg-emerald-600/20 border-emerald-600/35 text-emerald-800 dark:text-emerald-300' },
-                        ].map(btn => (
-                          <button key={btn.q} onClick={() => handleRateFlashcard(activeCard, btn.q)}
-                            className={`p-3 rounded-2xl border backdrop-blur-xl flex flex-col items-center cursor-pointer transition hover:scale-105 ${btn.color}`}>
-                            <span className="font-extrabold text-xs sm:text-sm">{btn.label}</span>
-                            <span className="text-[10px] font-mono opacity-80 mt-0.5">{btn.sub}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                    {/* Tombol Aksi di dalam kartu glass yang jelas terlihat di atas navbar */}
+                    <div className={`rounded-3xl p-3 ${ceramicCard}`}>
+                      {!isFlipped ? (
+                        <button onClick={() => setIsFlipped(true)}
+                          className="w-full py-3.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm rounded-2xl shadow-md cursor-pointer transition">
+                          Tampilkan Jawaban
+                        </button>
+                      ) : (
+                        <div className="grid grid-cols-4 gap-2">
+                          {[
+                            { q: 1, label: 'Lagi', sub: '1 hari', color: 'bg-rose-600/15 hover:bg-rose-600/25 border-rose-600/35 text-rose-700 dark:text-rose-300' },
+                            { q: 3, label: 'Sulit', sub: `${calculateSM2(activeCard, 3).interval_days} hari`, color: 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-500/40 text-amber-900 dark:text-amber-300' },
+                            { q: 4, label: 'Baik', sub: `${calculateSM2(activeCard, 4).interval_days} hari`, color: 'bg-sky-500/20 hover:bg-sky-500/30 border-sky-500/40 text-sky-900 dark:text-sky-300' },
+                            { q: 5, label: 'Mudah', sub: `${calculateSM2(activeCard, 5).interval_days} hari`, color: 'bg-emerald-600/20 hover:bg-emerald-600/30 border-emerald-600/40 text-emerald-900 dark:text-emerald-300' },
+                          ].map(btn => (
+                            <button key={btn.q} onClick={() => handleRateFlashcard(activeCard, btn.q)}
+                              className={`py-2.5 px-2 rounded-2xl border flex flex-col items-center cursor-pointer transition active:scale-95 ${btn.color}`}>
+                              <span className="font-extrabold text-xs sm:text-sm">{btn.label}</span>
+                              <span className="text-[10px] font-mono opacity-85 mt-0.5">{btn.sub}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </>
@@ -1693,7 +1687,7 @@ export default function App() {
               </div>
             )}
 
-            {/* SUB-TAB 3: STATISTIK MEMORI SM-2 (ala web21.pdf hal. 8) */}
+            {/* SUB-TAB 3: STATISTIK MEMORI SM-2 */}
             {flashSubTab === 'stats' && (
               <div className="space-y-4">
                 <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -1714,7 +1708,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Grafik Batang 14 Hari Terakhir */}
                   <p className="text-xs font-bold mb-3">Jawaban per Hari (14 Hari Terakhir)</p>
                   <div className="grid grid-cols-14 gap-1.5 items-end h-28 pt-4">
                     {getFlash14DaysStats().map(d => {
