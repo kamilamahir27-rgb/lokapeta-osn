@@ -4,8 +4,8 @@ import {
   Compass, Clock, Calendar, Moon, Sun, Play, Pause, Square,
   LogOut, Plus, Trash2, MapPin, Award, BookOpen, Layers,
   Flame, Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
-  Pencil, Check, X, Navigation, Crosshair, SkipForward, Coffee,
-  Trophy, CloudCheck, RotateCw, BarChart3, Brain
+  Pencil, Check, X, SkipForward, Coffee,
+  Trophy, CloudCheck, RotateCw, BarChart3, Brain, Calculator, HelpCircle, ArrowRight
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -63,7 +63,7 @@ const SILABUS_LENGKAP = [
   },
 ];
 
-// 26 Kartu Starter OSN Geografi (Teks Unicode Bersih Tanpa Kode LaTeX Mentah)
+// 26 Kartu Starter OSN Geografi
 const STARTER_FLASHCARDS = [
   { kode_materi: 'A', depan: 'Apa perbedaan utama kondisi El Niño vs La Niña di wilayah Indonesia?', belakang: 'El Niño: Suhu muka laut Pasifik Timur menghangat, tekanan udara di Indonesia naik → kemarau panjang / kekeringan. La Niña: Pasifik Timur mendingin, uap air menumpuk di Indonesia → curah hujan tinggi / banjir.' },
   { kode_materi: 'A', depan: 'Sebutkan kriteria klasifikasi iklim Schmidt-Ferguson!', belakang: 'Berdasarkan rasio Q = (Rata-rata bulan kering ÷ Rata-rata bulan basah) × 100%. Bulan kering: CH < 60 mm; Bulan lembab: 60–100 mm; Bulan basah: CH > 100 mm.' },
@@ -91,6 +91,192 @@ const STARTER_FLASHCARDS = [
   { kode_materi: 'L', depan: 'Apa perbedaan konsep Nation (Bangsa) dan State (Negara)?', belakang: 'Nation: kelompok budaya dengan identitas, sejarah, bahasa, dan keterikatan wilayah bersama. State: entitas politik berdaulat dengan batas wilayah tegas dan pemerintahan yang diakui.' },
   { kode_materi: 'M', depan: 'Bagaimana rumus mencari Contour Interval (CI) pada peta topografi standar Indonesia (RBI)?', belakang: 'CI = (1 ÷ 2000) × Penyebut Skala Peta (dalam satuan meter). Contoh: peta skala 1:50.000 memiliki CI = 25 meter.' },
   { kode_materi: 'M', depan: 'Bagaimana cara membedakan lembah sungai dan punggungan bukit pada garis kontur?', belakang: 'Garis kontur berbentuk huruf V atau U: jika ujung lancip V mengarah ke elevasi lebih TINGGI (hulu), itu adalah LEMBAH / SUNGAI. Jika ujung V mengarah ke elevasi lebih RENDAH, itu adalah PUNGGUNGAN.' },
+];
+
+// 26 Soal Latihan OSN Geografi (2 per sektor A–M)
+const BANK_SOAL_OSN = [
+  {
+    id: 'A1', kode: 'A',
+    tanya: 'Ketika fenomena Indian Ocean Dipole (IOD) berada pada fase positif kuat bersamaan dengan El Niño, kondisi atmosfer apa yang paling mungkin terjadi di wilayah Indonesia bagian barat dan selatan?',
+    opsi: ['Peningkatan pembentukan awan konvektif dan curah hujan ekstrem', 'Penurunan suhu muka laut di barat Sumatra yang memicu kekeringan parah', 'Penguatan angin pasat tenggara yang membawa massa udara basah dari Australia', 'Bergesernya daerah konvergensi antartropis (ITCZ) tepat di atas Jawa'],
+    jawaban: 1,
+    bahas: 'IOD Positif mendinginkan suhu muka laut di Samudra Hindia bagian timur (barat Sumatra), mengurangi penguapan. Jika bergabung dengan El Niño, Indonesia mengalami kekeringan ekstrem dan risiko karhutla tinggi.'
+  },
+  {
+    id: 'A2', kode: 'A',
+    tanya: 'Suatu stasiun pengamat hujan mencatat rata-rata dalam 10 tahun terdapat 3 bulan kering (<60 mm), 2 bulan lembab (60–100 mm), dan 7 bulan basah (>100 mm). Menurut klasifikasi Schmidt-Ferguson, tipe iklim wilayah tersebut adalah...',
+    opsi: ['Tipe A (Sangat Basah)', 'Tipe B (Basah)', 'Tipe C (Agak Basah)', 'Tipe D (Sedang)'],
+    jawaban: 2,
+    bahas: 'Q = (Rata-rata Bulan Kering ÷ Rata-rata Bulan Basah) × 100% = (3 ÷ 7) × 100% = 42,86%. Nilai Q antara 33,3% – 60,0% termasuk golongan Tipe C (Agak Basah).'
+  },
+  {
+    id: 'B1', kode: 'B',
+    tanya: 'Zona subduksi di selatan Pulau Jawa (pertemuan Lempeng Indo-Australia dan Eurasia) berpotensi memicu gempa megathrust. Langkah mitigasi non-struktural yang paling efektif mengurangi korban jiwa tsunami adalah...',
+    opsi: ['Membangun pemecah gelombang (breakwater) beton setinggi 10 meter di seluruh pantai', 'Menanam vegetasi sabuk hijau mangrove di muara sungai', 'Menetapkan peta zonasi bahaya, jalur evakuasi vertikal, dan sistem peringatan dini (InaTEWS)', 'Mengeruk sedimen dasar laut di sekitar palung Jawa'],
+    jawaban: 2,
+    bahas: 'Mitigasi non-struktural berfokus pada tata ruang, edukasi, regulasi, dan sistem peringatan dini (EWS), sedangkan breakwater dan sabuk hijau termasuk mitigasi struktural/vegetatif.'
+  },
+  {
+    id: 'B2', kode: 'B',
+    tanya: 'Dua desa berada pada jarak yang sama dari puncak gunung api aktif (tingkat bahaya/hazard identik), namun Desa X memiliki banyak lansia dan rumah semi-permanen tanpa jalur evakuasi. Dalam persamaan risiko bencana, Desa X memiliki nilai tinggi pada komponen...',
+    opsi: ['Hazard (Bahaya)', 'Vulnerability (Kerentanan)', 'Capacity (Kapasitas)', 'Exposure (Keterpaparan)'],
+    jawaban: 1,
+    bahas: 'Kerentanan (Vulnerability) mencakup kondisi fisik bangunan, demografi kelompok rentan (lansia/anak), dan sosial-ekonomi yang memperbesar dampak kerusakan saat bencana terjadi.'
+  },
+  {
+    id: 'C1', kode: 'C',
+    tanya: 'Indonesia memiliki cadangan nikel laterit terbesar di dunia yang terbentuk dari pelapukan kimia intensif di daerah tropis basah pada batuan induk jenis...',
+    opsi: ['Batu gamping (karst) berumur Tersier', 'Batuan beku ultrabasa seperti peridotit dan dunit', 'Batuan sedimen klastik batu pasir kuarsa', 'Batuan metamorf marmer dan kuarsit'],
+    jawaban: 1,
+    bahas: 'Endapan nikel laterit di Sulawesi dan Maluku Utara berasal dari pelapukan batuan beku ultrabasa (kaya olivin/piroksen) pada iklim tropis dengan curah hujan tinggi.'
+  },
+  {
+    id: 'C2', kode: 'C',
+    tanya: 'Penerapan prinsip ekonomi sirkular pada industri pengolahan kelapa sawit ditunjukkan oleh praktik...',
+    opsi: ['Membuka lahan gambut baru untuk memperluas kebun inti', 'Mengolah limbah cair POME menjadi biogas pembangkit listrik dan cangkang sawit menjadi biomassa', 'Mengekspor seluruh minyak sawit mentah (CPO) tanpa pengolahan hilir', 'Menggunakan pupuk kimia dosis tinggi untuk mengejar panen jangka pendek'],
+    jawaban: 1,
+    bahas: 'Ekonomi sirkular mengubah limbah produksi (zero-waste) menjadi sumber energi atau bahan baku bernilai tambah kembali dalam siklus industri.'
+  },
+  {
+    id: 'D1', kode: 'D',
+    tanya: 'Fenomena eutrofikasi pada danau seperti Danau Rawa Pening atau Danau Maninjau ditandai oleh ledakan populasi eceng gondok dan alga yang dipicu oleh...',
+    opsi: ['Penurunan suhu air permukaan secara drastis akibat angin gunung', 'Akumulasi nutrien fosfat dan nitrat dari limbah pertanian serta pakan keramba jaring apung', 'Meningkatnya salinitas air danau akibat intrusi air laut', 'Berkurangnya intensitas penyinaran matahari sepanjang tahun'],
+    jawaban: 1,
+    bahas: 'Eutrofikasi adalah pengayaan unsur hara (N dan P) berlebih di perairan tawar dari limpasan pupuk dan sisa pakan ikan, menyebabkan blooming alga dan deplesi oksigen terlarut.'
+  },
+  {
+    id: 'D2', kode: 'D',
+    tanya: 'Ketika Jejak Ekologis (Ecological Footprint) suatu negara melampaui Biokapasitas (Biocapacity) wilayahnya sendiri, negara tersebut mengalami...',
+    opsi: ['Surplus ekologis dan netral karbon', 'Defisit ekologis yang memaksa impor sumber daya atau degradasi stok alam lokal', 'Keseimbangan daya dukung lingkungan (carrying capacity)', 'Peningkatan indeks keanekaragaman hayati endemik'],
+    jawaban: 1,
+    bahas: 'Defisit ekologis terjadi apabila permintaan konsumsi sumber daya dan penyerapan limbah populasi lebih besar daripada kemampuan regenerasi ekosistem di wilayah tersebut.'
+  },
+  {
+    id: 'E1', kode: 'E',
+    tanya: 'Pada kelokan sungai (meander), proses erosi lateral paling intensif dan pembentukan tebing curam (cut bank) terjadi pada bagian...',
+    opsi: ['Sisi dalam kelokan karena kecepatan arus paling lambat', 'Sisi luar kelokan karena kecepatan arus dan gaya sentrifugal paling besar', 'Bagian tengah dasar alur sungai yang lurus', 'Area dataran banjir di belakang tanggul alam (natural levee)'],
+    jawaban: 1,
+    bahas: 'Di sisi luar kelokan meander arus mengalir paling cepat sehingga mengikis tebing (cut bank), sedangkan di sisi dalam arus melambat dan mengendapkan sedimen (point bar).'
+  },
+  {
+    id: 'E2', kode: 'E',
+    tanya: 'Bentang alam karst Gunungsewu (Yogyakarta–Jawa Timur) memiliki ciri khas bukit-bukit kapur berbentuk kerucut membulat yang dipisahkan cekungan tertutup. Tipe morfologi karst ini dikenal sebagai...',
+    opsi: ['Tower Karst (Mogote)', 'Cone Karst (Kegelkarst / Sinoid)', 'Pinnacle Karst', 'Polje Karst'],
+    jawaban: 1,
+    bahas: 'Gunungsewu merupakan contoh klasik Cone Karst (Kegelkarst) dengan ribuan bukit kapur membulat/kerucut, berbeda dengan Tower Karst berdinding vertikal seperti di Maros-Pangkep atau Guilin.'
+  },
+  {
+    id: 'F1', kode: 'F',
+    tanya: 'Menurut model lokasi pertanian Johann Heinrich von Thünen, komoditas kayu bakar dan kayu bangunan ditempatkan pada cincin kedua (lebih dekat ke pusat kota dibanding gandum) karena...',
+    opsi: ['Pohon hanya dapat tumbuh subur di tanah dekat pusat kota', 'Volume kayu sangat berat dan ongkos angkutnya mahal per satuan jarak', 'Kayu lebih cepat membusuk dibandingkan susu segar dan sayuran', 'Harga jual kayu lebih tinggi daripada produk peternakan intensif'],
+    jawaban: 1,
+    bahas: 'Pada masa Von Thünen (abad ke-19), transportasi masih menggunakan kereta kuda sehingga kayu yang berat dan memakan ruang memiliki biaya transportasi sangat tinggi.'
+  },
+  {
+    id: 'F2', kode: 'F',
+    tanya: 'Sistem pertanian subak di Bali merupakan contoh pertanian berkelanjutan berbasis kearifan lokal yang mengelola distribusi air irigasi berlandaskan filosofi...',
+    opsi: ['Revolusi Hijau dan mekanisasi penuh', 'Tri Hita Karana (harmoni manusia, alam, dan Tuhan)', 'Pertanian ladang berpindah (shifting cultivation)', 'Monokultur perkebunan skala besar'],
+    jawaban: 1,
+    bahas: 'Subak diakui sebagai Warisan Budaya Dunia UNESCO karena tata kelola irigasi komunalnya berakar pada nilai Tri Hita Karana.'
+  },
+  {
+    id: 'G1', kode: 'G',
+    tanya: 'Suatu wilayah memiliki jumlah penduduk usia 0–14 tahun sebanyak 250.000 jiwa, usia 15–64 tahun sebanyak 650.000 jiwa, dan usia ≥65 tahun sebanyak 100.000 jiwa. Berapakah Rasio Ketergantungan (Dependency Ratio) wilayah tersebut?',
+    opsi: ['38,5', '53,8', '65,0', '185,7'],
+    jawaban: 1,
+    bahas: 'DR = [(Penduduk 0–14 + Penduduk ≥65) ÷ Penduduk 15–64] × 100 = [(250.000 + 100.000) ÷ 650.000] × 100 = (350.000 ÷ 650.000) × 100 = 53,85.'
+  },
+  {
+    id: 'G2', kode: 'G',
+    tanya: 'Pada Tahap 2 model Transisi Demografi klasik, pertumbuhan alami penduduk melonjak sangat cepat karena...',
+    opsi: ['Angka kelahiran meningkat tajam sementara angka kematian tetap tinggi', 'Angka kematian menurun drastis akibat perbaikan sanitasi & medis, sementara angka kelahiran masih tinggi', 'Angka kelahiran turun di bawah angka kematian', 'Terjadi gelombang imigrasi besar-besaran dari negara tetangga'],
+    jawaban: 1,
+    bahas: 'Tahap 2 ditandai penurunan tajam Crude Death Rate (CDR) berkat kemajuan kesehatan dan pangan, sedangkan Crude Birth Rate (CBR) belum turun sehingga terjadi ledakan penduduk.'
+  },
+  {
+    id: 'H1', kode: 'H',
+    tanya: 'Sebuah pabrik pengolahan tebu membutuhkan 8 ton tebu segar untuk menghasilkan 1 ton gula pasir. Berdasarkan Teori Lokasi Industri Alfred Weber, pabrik tersebut sebaiknya didirikan di dekat...',
+    opsi: ['Pasar konsumen utama karena Indeks Material < 1', 'Perkebunan tebu (sumber bahan baku) karena Indeks Material = 8 (> 1)', 'Titik tengah geometris antara kebun dan pelabuhan', 'Pusat kota besar untuk menekan upah tenaga kerja'],
+    jawaban: 1,
+    bahas: 'Indeks Material (IM) = Berat bahan baku terlokalisasi ÷ Berat produk jadi = 8 ÷ 1 = 8. Karena IM > 1 (weight-losing industry), lokasi optimal mendekati sumber bahan baku.'
+  },
+  {
+    id: 'H2', kode: 'H',
+    tanya: 'Pergeseran lokasi manufaktur padat karya dari negara-negara maju ke negara berkembang di Asia Tenggara dan Asia Selatan dikenal sebagai...',
+    opsi: ['Substitusi impor tertutup', 'New International Division of Labor (NIDL)', 'Deindustrialisasi primer', 'Autarki ekonomi regional'],
+    jawaban: 1,
+    bahas: 'NIDL menjelaskan relokasi rantai produksi global oleh perusahaan multinasional (MNC) ke negara berkembang untuk memanfaatkan biaya tenaga kerja kompetitif.'
+  },
+  {
+    id: 'I1', kode: 'I',
+    tanya: 'Dalam diagram Kurva Lorenz, semakin jauh garis kurva melengkung menjauhi garis diagonal pemerataan sempurna (garis 45°), maka...',
+    opsi: ['Koefisien Gini mendekati 0 dan distribusi pendapatan makin merata', 'Koefisien Gini mendekati 1 dan ketimpangan pendapatan makin tinggi', 'Pertumbuhan ekonomi wilayah mengalami resesi', 'Pendapatan per kapita penduduk meningkat merata'],
+    jawaban: 1,
+    bahas: 'Kurva Lorenz memetakan persentase kumulatif penduduk terhadap pendapatan. Makin besar luas area antara garis diagonal dan kurva Lorenz, makin tinggi Koefisien Gini (ketimpangan besar).'
+  },
+  {
+    id: 'I2', kode: 'I',
+    tanya: 'Menurut François Perroux, kota atau kawasan industri yang mampu mendorong pertumbuhan ekonomi wilayah sekitarnya melalui keterkaitan hulu-hilir disebut...',
+    opsi: ['Hinterland statis', 'Kutub Pertumbuhan (Growth Pole)', 'Zona penyangga (Buffer Zone)', 'Enklave agraris'],
+    jawaban: 1,
+    bahas: 'Teori Kutub Pertumbuhan (Growth Pole) menyatakan pembangunan tidak muncul merata di semua tempat, melainkan berawal dari titik pusat yang memiliki industri pendorong (propulsive industry).'
+  },
+  {
+    id: 'J1', kode: 'J',
+    tanya: 'Model struktur ruang kota Homer Hoyt (Teori Sektoral) menyatakan bahwa perkembangan zona permukiman kelas atas cenderung memanjang mengikuti...',
+    opsi: ['Lingkaran konsentris mengelilingi CBD di segala arah', 'Jalur transportasi utama, koridor sungai/pantai indah, atau dataran tinggi yang bebas polusi', 'Zona industri berat di pinggir pelabuhan', 'Area kumuh (slum) di sekitar stasiun kereta'],
+    jawaban: 1,
+    bahas: 'Homer Hoyt mengamati bahwa kota berkembang dalam bentuk sektor-sektor (irisan kue) yang mengikuti jalur transportasi utama atau koridor lingkungan yang nyaman bagi kelas atas.'
+  },
+  {
+    id: 'J2', kode: 'J',
+    tanya: 'Masuknya penduduk berpenghasilan menengah ke atas ke kawasan permukiman tua di pusat kota yang memicu renovasi bangunan sekaligus kenaikan harga sewa sehingga warga lama tergusur disebut...',
+    opsi: ['Suburbanisasi', 'Gentrifikasi (Gentrification)', 'Konurbasi', 'Segregasi vertikal'],
+    jawaban: 1,
+    bahas: 'Gentrifikasi meningkatkan nilai properti dan estetika kawasan kota lama, namun berdampak pada tersingkirnya penduduk berpenghasilan rendah asli setempat.'
+  },
+  {
+    id: 'K1', kode: 'K',
+    tanya: 'Pada tahap "Stagnation" dalam model Siklus Hidup Destinasi Wisata (TALC) Richard Butler, kondisi yang dialami destinasi wisata adalah...',
+    opsi: ['Wisatawan baru mulai datang dalam jumlah sangat kecil tanpa fasilitas khusus', 'Jumlah kunjungan mencapai puncak kapasitas dukung, fasilitas mulai jenuh, dan daya tarik alami menurun', 'Masyarakat lokal baru mulai membangun penginapan sederhana', 'Destinasi ditutup total untuk pemulihan ekosistem'],
+    jawaban: 1,
+    bahas: 'Pada fase Stagnation, angka kunjungan telah mencapai batas maksimum daya dukung lingkungan/sosial sehingga destinasi rentan mengalami penurunan (decline) jika tidak diremajakan (rejuvenation).'
+  },
+  {
+    id: 'K2', kode: 'K',
+    tanya: 'Konsep wisata minat khusus yang menekankan tanggung jawab konservasi alam, edukasi lingkungan, serta manfaat ekonomi langsung bagi masyarakat adat setempat adalah...',
+    opsi: ['Mass Tourism', 'Ekowisata (Ecotourism)', 'Dark Tourism', 'MICE Tourism'],
+    jawaban: 1,
+    bahas: 'Ekowisata bertumpu pada tiga pilar: konservasi ekologis, edukasi wisatawan, dan pemberdayaan ekonomi lokal.'
+  },
+  {
+    id: 'L1', kode: 'L',
+    tanya: 'Penyebaran tren budaya atau inovasi dari kota metropolitan besar (seperti Jakarta) ke kota provinsi, lalu ke kota kabupaten tanpa harus melewati desa-desa di antaranya merupakan contoh...',
+    opsi: ['Difusi Relokasi', 'Difusi Hierarkis (Hierarchical Diffusion)', 'Difusi Menular (Contagious Diffusion)', 'Akulturasi paksa'],
+    jawaban: 1,
+    bahas: 'Difusi hierarkis menyebar melompat mengikuti tingkatan hierarki pusat kekuasaan, ukuran kota, atau status sosial.'
+  },
+  {
+    id: 'L2', kode: 'L',
+    tanya: 'Negara yang memiliki bentuk wilayah memanjang dan sempit (seperti Chili atau Vietnam) dalam geografi politik diklasifikasikan sebagai...',
+    opsi: ['Compact State', 'Elongated State', 'Fragmented State', 'Perforated State'],
+    jawaban: 1,
+    bahas: 'Elongated state memiliki bentuk memanjang yang sering kali menghadapi tantangan integrasi transportasi dan komunikasi antara wilayah ujung utara dan selatan.'
+  },
+  {
+    id: 'M1', kode: 'M',
+    tanya: 'Pada peta topografi Rupa Bumi Indonesia (RBI) berskala 1 : 25.000, jarak titik P dan Q di peta adalah 4 cm. Titik P berada pada garis kontur ke-2 di atas pantai (0 mdpl), sedangkan Q berada pada garis kontur ke-6. Berapakah kemiringan lereng PQ dalam persen?',
+    opsi: ['2,5%', '5,0%', '10,0%', '12,5%'],
+    jawaban: 1,
+    bahas: 'CI = (1 ÷ 2000) × 25.000 = 12,5 m. Beda tinggi (Δh) = (6 - 2) × 12,5 m = 50 m. Jarak datar (d) = 4 cm × 25.000 = 100.000 cm = 1.000 m. Kemiringan lereng = (50 ÷ 1.000) × 100% = 5,0%.'
+  },
+  {
+    id: 'M2', kode: 'M',
+    tanya: 'Dalam interpretasi citra penginderaan jauh, perkebunan kelapa sawit dapat dibedakan dari hutan hujan tropis alami terutama berdasarkan unsur interpretasi...',
+    opsi: ['Rona yang selalu putih cerah', 'Pola yang teratur (jarak tanam seragam) dan tekstur yang seragam', 'Bayangan yang selalu menghadap ke timur', 'Situs yang selalu berada di puncak pegunungan'],
+    jawaban: 1,
+    bahas: 'Perkebunan memiliki pola tanam geometris/teratur dengan tinggi tajuk seragam, sedangkan hutan alami memiliki pola acak dan tekstur kasar tidak seragam.'
+  },
 ];
 
 const PANGKAT_LIST = [
@@ -281,6 +467,30 @@ export default function App() {
   const [newCardBack, setNewCardBack] = useState('');
   const [loadingStarter, setLoadingStarter] = useState(false);
 
+  // Data R3: Bank Soal OSN & 4 Kalkulator Geografi
+  const [latihSubTab, setLatihSubTab] = useState('kuis'); // 'kuis' | 'kalkulator'
+  const [quizFilterKode, setQuizFilterKode] = useState('ALL');
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [quizAttempts, setQuizAttempts] = useState([]);
+
+  // Kalkulator 1: Skala Peta
+  const [calcSkala, setCalcSkala] = useState('50000');
+  const [calcJarakPeta, setCalcJarakPeta] = useState('4');
+
+  // Kalkulator 2: Kontur (CI) & Kemiringan Lereng
+  const [calcKonturSkala, setCalcKonturSkala] = useState('25000');
+  const [calcBedaKontur, setCalcBedaKontur] = useState('4');
+  const [calcKonturJP, setCalcKonturJP] = useState('4');
+
+  // Kalkulator 3: Iklim Schmidt-Ferguson
+  const [sfBulanKering, setSfBulanKering] = useState('3');
+  const [sfBulanBasah, setSfBulanBasah] = useState('7');
+
+  // Kalkulator 4: Agroklimat Oldeman
+  const [oldemanBB, setOldemanBB] = useState('7');
+  const [oldemanBK, setOldemanBK] = useState('2');
+
   // State Tambah & Edit Countdown
   const [newEventName, setNewEventName] = useState('');
   const [newEventDate, setNewEventDate] = useState('');
@@ -338,6 +548,7 @@ export default function App() {
       fetchTopicProgress(),
       fetchFlashcards(),
       fetchFlashReviews(),
+      fetchQuizAttempts(),
     ]);
     updateSyncTimestamp();
   }
@@ -473,6 +684,11 @@ export default function App() {
     if (data) setFlashReviews(data);
   }
 
+  async function fetchQuizAttempts() {
+    const { data } = await supabase.from('quiz_attempts').select('*').order('dibuat', { ascending: false });
+    if (data) setQuizAttempts(data);
+  }
+
   async function fetchOrInitMissions() {
     const today = getTodayWIB();
     const { data } = await supabase.from('daily_missions').select('*').eq('tanggal_wib', today);
@@ -503,6 +719,7 @@ export default function App() {
     fetchOrInitMissions();
   }
 
+  // FUNGSI FLASHCARD R2
   async function handleLoadStarterDeck() {
     setLoadingStarter(true);
     const today = getTodayWIB();
@@ -573,6 +790,36 @@ export default function App() {
     await Promise.all([fetchFlashcards(), fetchFlashReviews()]);
     updateSyncTimestamp();
     showToast(`+10 XP • Dijadwalkan ulang ${updated.interval_days} hari lagi`);
+  }
+
+  // FUNGSI KUIS OSN R3
+  const filteredQuestions = BANK_SOAL_OSN.filter(q => quizFilterKode === 'ALL' || q.kode === quizFilterKode);
+  const currentQuestion = filteredQuestions[quizIndex % Math.max(1, filteredQuestions.length)] || BANK_SOAL_OSN[0];
+
+  async function handleAnswerQuiz(idx) {
+    if (selectedOption !== null) return;
+    setSelectedOption(idx);
+    const isCorrect = idx === currentQuestion.jawaban;
+
+    await supabase.from('quiz_attempts').insert([{
+      user_id: session.user.id,
+      kode_materi: currentQuestion.kode,
+      soal_id: currentQuestion.id,
+      benar: isCorrect,
+      tanggal_wib: getTodayWIB(),
+    }]);
+
+    if (isCorrect) {
+      await addXp(`Latihan Soal OSN [${currentQuestion.id}]`, 15);
+      showToast('Jawaban Tepat! +15 XP diperoleh!');
+    }
+    fetchQuizAttempts();
+    updateSyncTimestamp();
+  }
+
+  function handleNextQuestion() {
+    setSelectedOption(null);
+    setQuizIndex(prev => (prev + 1) % filteredQuestions.length);
   }
 
   function handleQuickStart5Min() {
@@ -848,6 +1095,55 @@ export default function App() {
     return arr;
   }
 
+  // Perhitungan 4 Kalkulator Geografi
+  const skalaVal = Math.max(1, Number(calcSkala) || 50000);
+  const jpVal = Math.max(0, Number(calcJarakPeta) || 0);
+  const jarakSebenarnyaKm = ((jpVal * skalaVal) / 100000).toFixed(2);
+
+  const konturSkalaVal = Math.max(1, Number(calcKonturSkala) || 25000);
+  const contourIntervalM = (konturSkalaVal / 2000).toFixed(1);
+  const bedaTinggiM = (Number(calcBedaKontur) || 0) * Number(contourIntervalM);
+  const jarakDatarM = ((Number(calcKonturJP) || 0) * konturSkalaVal) / 100;
+  const slopePct = jarakDatarM > 0 ? ((bedaTinggiM / jarakDatarM) * 100).toFixed(2) : '0.00';
+  const slopeDeg = jarakDatarM > 0 ? (Math.atan(bedaTinggiM / jarakDatarM) * (180 / Math.PI)).toFixed(2) : '0.00';
+
+  const sfBK = Math.max(0, Number(sfBulanKering) || 0);
+  const sfBB = Math.max(0.1, Number(sfBulanBasah) || 1);
+  const sfRatioQ = ((sfBK / sfBB) * 100).toFixed(1);
+  function getSchmidtFergusonType(q) {
+    if (q < 14.3) return { kode: 'Tipe A', ket: 'Sangat Basah (Hutan Hujan Tropis)' };
+    if (q < 33.3) return { kode: 'Tipe B', ket: 'Basah (Hutan Hujan Tropis)' };
+    if (q < 60.0) return { kode: 'Tipe C', ket: 'Agak Basah (Hutan Rimba / Gugur)' };
+    if (q < 100.0) return { kode: 'Tipe D', ket: 'Sedang (Hutan Musim)' };
+    if (q < 167.0) return { kode: 'Tipe E', ket: 'Agak Kering (Hutan Sabana)' };
+    if (q < 300.0) return { kode: 'Tipe F', ket: 'Kering (Sabana)' };
+    if (q < 700.0) return { kode: 'Tipe G', ket: 'Sangat Kering (Stepa / Padang Rumput)' };
+    return { kode: 'Tipe H', ket: 'Luar Biasa Kering (Gurun / Semi-Arid)' };
+  }
+  const sfResult = getSchmidtFergusonType(Number(sfRatioQ));
+
+  const oldBB = Math.max(0, Number(oldemanBB) || 0);
+  const oldBK = Math.max(0, Number(oldemanBK) || 0);
+  function getOldemanZone(bb, bk) {
+    let utama = 'Zona E';
+    let tanam = 'Hanya 1x palawija (terlalu kering untuk padi sawah tadah hujan)';
+    if (bb > 9) { utama = 'Zona A'; tanam = 'Padi terus-menerus sepanjang tahun (produksi rendah karena radiasi surya kurang)'; }
+    else if (bb >= 7) { utama = 'Zona B'; tanam = 'Padi 2x setahun dengan varietas umur pendek + 1x palawija'; }
+    else if (bb >= 5) { utama = 'Zona C'; tanam = 'Padi 1x setahun + palawija 2x setahun'; }
+    else if (bb >= 3) { utama = 'Zona D'; tanam = 'Padi 1x umur pendek + palawija 1x setahun'; }
+
+    let sub = 'Sub-zona 1 (BK < 2 bulan)';
+    if (bk >= 2 && bk <= 3) sub = 'Sub-zona 2 (BK 2–3 bulan)';
+    else if (bk >= 4 && bk <= 6) sub = 'Sub-zona 3 (BK 4–6 bulan)';
+    else if (bk > 6) sub = 'Sub-zona 4 (BK > 6 bulan)';
+
+    return { zona: `${utama} (${sub})`, tanam };
+  }
+  const oldemanResult = getOldemanZone(oldBB, oldBK);
+
+  const quizCorrectCount = quizAttempts.filter(q => q.benar).length;
+  const quizAccuracy = quizAttempts.length > 0 ? Math.round((quizCorrectCount / quizAttempts.length) * 100) : 0;
+
   const totalDetikSemua = sessions.reduce((acc, item) => acc + item.durasi_detik, 0);
   const totalJam = (totalDetikSemua / 3600).toFixed(1);
   const nearestEvent = events[0];
@@ -1045,7 +1341,7 @@ export default function App() {
                     <p className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-60">TARGET EKSPEDISI UTAMA</p>
                     <p className="text-sm font-extrabold">Medali Emas OSN Geografi</p>
                     <p className="text-xs opacity-70">
-                      Flashcard jatuh tempo hari ini: <strong>{flashcards.filter(c => c.due_date <= todayWIB).length} kartu</strong>
+                      Flashcard jatuh tempo: <strong>{flashcards.filter(c => c.due_date <= todayWIB).length}</strong> • Akurasi Latih: <strong>{quizAccuracy}%</strong>
                     </p>
                   </div>
                 </div>
@@ -1481,7 +1777,7 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 4 (RILIS R2): FLASHCARD SPACED REPETITION ANKI SM-2 */}
+        {/* TAB 4: FLASHCARD SPACED REPETITION ANKI SM-2 */}
         {activeTab === 'kartu' && (
           <div className="space-y-4">
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -1524,7 +1820,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* SUB-TAB 1: SESI REVIEW SM-2 */}
             {flashSubTab === 'review' && (
               <>
                 <div className="flex items-center justify-between gap-2">
@@ -1561,7 +1856,6 @@ export default function App() {
                   </div>
                 ) : (
                   <div className="space-y-3 pb-6">
-                    {/* Kartu Flip Ceramic Glass + Tombol Nilai Terintegrasi di Bawahnya */}
                     <div onClick={() => setIsFlipped(!isFlipped)}
                       className={`rounded-3xl p-6 sm:p-7 min-h-[210px] flex flex-col justify-between cursor-pointer transition-all ${ceramicCard}`}>
                       <div className="flex items-center justify-between">
@@ -1595,7 +1889,6 @@ export default function App() {
                       </p>
                     </div>
 
-                    {/* Tombol Aksi di dalam kartu glass yang jelas terlihat di atas navbar */}
                     <div className={`rounded-3xl p-3 ${ceramicCard}`}>
                       {!isFlipped ? (
                         <button onClick={() => setIsFlipped(true)}
@@ -1624,7 +1917,6 @@ export default function App() {
               </>
             )}
 
-            {/* SUB-TAB 2: BUAT KARTU BARU & DAFTAR DEK */}
             {flashSubTab === 'deck' && (
               <div className="space-y-4">
                 <form onSubmit={handleCreateFlashcard} className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
@@ -1687,7 +1979,6 @@ export default function App() {
               </div>
             )}
 
-            {/* SUB-TAB 3: STATISTIK MEMORI SM-2 */}
             {flashSubTab === 'stats' && (
               <div className="space-y-4">
                 <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -1732,14 +2023,226 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 5: LATIH (R3) */}
+        {/* TAB 5 (RILIS R3): BANK SOAL OSN GEOGRAFI & 4 KALKULATOR GEOGRAFI */}
         {activeTab === 'latih' && (
-          <div className={`rounded-3xl p-8 text-center ${ceramicCard}`}>
-            <MapPin className="w-12 h-12 text-amber-500 mx-auto mb-3" />
-            <h3 className="text-lg font-bold">Wilayah Latih (Rilis R3)</h3>
-            <p className="text-xs opacity-70 mt-1 max-w-sm mx-auto">
-              Segera dibuka pada Rilis R3: Bank Soal OSN Geografi interaktif + 4 Kalkulator Perpetaan & Iklim (Skala, Kontur CI, Schmidt-Ferguson, Oldeman).
-            </p>
+          <div className="space-y-4">
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 className="font-extrabold text-base flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-emerald-700 dark:text-emerald-400" /> Laboratorium Latih OSN
+                  </h2>
+                  <p className="text-xs opacity-65 mt-0.5">
+                    Simulasi Soal +15 XP • Akurasi Total: <strong>{quizAccuracy}%</strong> ({quizCorrectCount}/{quizAttempts.length})
+                  </p>
+                </div>
+              </div>
+
+              {/* Sub-Navigasi: Bank Soal vs 4 Kalkulator Geografi */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-white/60 dark:border-white/10">
+                <button onClick={() => setLatihSubTab('kuis')}
+                  className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    latihSubTab === 'kuis' ? 'bg-emerald-700 text-white shadow' : 'opacity-70 hover:opacity-100'
+                  }`}>
+                  <HelpCircle className="w-4 h-4" /> Bank Soal OSN (26)
+                </button>
+                <button onClick={() => setLatihSubTab('kalkulator')}
+                  className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    latihSubTab === 'kalkulator' ? 'bg-emerald-700 text-white shadow' : 'opacity-70 hover:opacity-100'
+                  }`}>
+                  <Calculator className="w-4 h-4" /> 4 Kalkulator Geografi
+                </button>
+              </div>
+            </div>
+
+            {/* SUB-TAB 1: BANK SOAL OSN */}
+            {latihSubTab === 'kuis' && (
+              <div className="space-y-4">
+                <select value={quizFilterKode}
+                  onChange={e => { setQuizFilterKode(e.target.value); setQuizIndex(0); setSelectedOption(null); }}
+                  className={`w-full px-3.5 py-2.5 rounded-2xl text-xs font-bold ${ceramicInput}`}>
+                  <option value="ALL" className={darkMode ? 'bg-slate-900' : 'bg-white'}>Semua Sektor Materi OSN (A–M)</option>
+                  {SILABUS_LENGKAP.map(m => (
+                    <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
+                      [{m.kode}] {m.nama}
+                    </option>
+                  ))}
+                </select>
+
+                <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${ceramicCard}`}>
+                  <div className="flex items-center justify-between">
+                    <span className="px-2.5 py-1 rounded-xl bg-emerald-600/15 border border-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-xs">
+                      Sektor {currentQuestion.kode} • Soal #{currentQuestion.id}
+                    </span>
+                    <span className="text-xs font-mono opacity-65">
+                      {(quizIndex % filteredQuestions.length) + 1} / {filteredQuestions.length}
+                    </span>
+                  </div>
+
+                  <p className="text-sm sm:text-base font-bold leading-relaxed">
+                    {currentQuestion.tanya}
+                  </p>
+
+                  <div className="space-y-2.5">
+                    {currentQuestion.opsi.map((teksOpsi, idx) => {
+                      const huruf = ['A', 'B', 'C', 'D'][idx];
+                      let styleClass = ceramicInner;
+                      if (selectedOption !== null) {
+                        if (idx === currentQuestion.jawaban) {
+                          styleClass = 'bg-emerald-500/25 border border-emerald-500 text-emerald-950 dark:text-emerald-200 font-bold';
+                        } else if (idx === selectedOption) {
+                          styleClass = 'bg-rose-500/25 border border-rose-500 text-rose-950 dark:text-rose-200';
+                        } else {
+                          styleClass = `${ceramicInner} opacity-55`;
+                        }
+                      }
+
+                      return (
+                        <button key={idx} onClick={() => handleAnswerQuiz(idx)}
+                          className={`w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm flex items-start gap-3 transition cursor-pointer ${styleClass}`}>
+                          <span className="w-6 h-6 rounded-lg bg-slate-900/10 dark:bg-white/10 font-mono font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                            {huruf}
+                          </span>
+                          <span className="leading-relaxed">{teksOpsi}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {selectedOption !== null && (
+                    <div className="p-4 rounded-2xl bg-sky-500/15 border border-sky-500/30 space-y-2">
+                      <p className="text-xs font-extrabold text-sky-900 dark:text-sky-300">
+                        {selectedOption === currentQuestion.jawaban ? '✓ Benar! (+15 XP)' : '✕ Kurang Tepat — Pembahasan:'}
+                      </p>
+                      <p className="text-xs leading-relaxed opacity-90">{currentQuestion.bahas}</p>
+                      <button onClick={handleNextQuestion}
+                        className="mt-2 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl inline-flex items-center gap-1.5 cursor-pointer transition">
+                        Soal Berikutnya <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* SUB-TAB 2: 4 KALKULATOR PERPETAAN & IKLIM */}
+            {latihSubTab === 'kalkulator' && (
+              <div className="space-y-4">
+                {/* 1. Kalkulator Skala Peta */}
+                <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
+                  <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                    1. Kalkulator Skala & Jarak Peta
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Penyebut Skala (1 : ...)</label>
+                      <input type="number" value={calcSkala} onChange={e => setCalcSkala(e.target.value)}
+                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Jarak pada Peta (cm)</label>
+                      <input type="number" step="0.1" value={calcJarakPeta} onChange={e => setCalcJarakPeta(e.target.value)}
+                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                  </div>
+                  <div className={`p-3.5 rounded-2xl flex items-center justify-between ${ceramicInner}`}>
+                    <span className="text-xs font-semibold">Jarak Sebenarnya di Lapangan:</span>
+                    <span className="font-mono font-black text-base text-emerald-700 dark:text-amber-300">
+                      {jarakSebenarnyaKm} km
+                    </span>
+                  </div>
+                </div>
+
+                {/* 2. Kalkulator Kontur (CI) & Kemiringan Lereng */}
+                <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
+                  <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                    2. Kalkulator Kontur (CI) & Kemiringan Lereng
+                  </h3>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Skala Peta</label>
+                      <input type="number" value={calcKonturSkala} onChange={e => setCalcKonturSkala(e.target.value)}
+                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Selisih Kontur</label>
+                      <input type="number" value={calcBedaKontur} onChange={e => setCalcBedaKontur(e.target.value)}
+                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Jarak Peta (cm)</label>
+                      <input type="number" step="0.1" value={calcKonturJP} onChange={e => setCalcKonturJP(e.target.value)}
+                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                  </div>
+                  <div className={`p-3.5 rounded-2xl grid grid-cols-3 gap-2 text-center ${ceramicInner}`}>
+                    <div>
+                      <p className="text-[10px] font-mono opacity-65">Contour Interval</p>
+                      <p className="font-mono font-black text-sm text-emerald-700 dark:text-emerald-300">{contourIntervalM} m</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono opacity-65">Lereng (%)</p>
+                      <p className="font-mono font-black text-sm text-sky-700 dark:text-sky-300">{slopePct}%</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono opacity-65">Sudut (°)</p>
+                      <p className="font-mono font-black text-sm text-amber-600 dark:text-amber-300">{slopeDeg}°</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Kalkulator Klasifikasi Iklim Schmidt-Ferguson */}
+                <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
+                  <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                    3. Kalkulator Klasifikasi Iklim Schmidt-Ferguson
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Rata-rata Bulan Kering (&lt;60mm)</label>
+                      <input type="number" step="0.1" value={sfBulanKering} onChange={e => setSfBulanKering(e.target.value)}
+                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Rata-rata Bulan Basah (&gt;100mm)</label>
+                      <input type="number" step="0.1" value={sfBulanBasah} onChange={e => setSfBulanBasah(e.target.value)}
+                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                  </div>
+                  <div className={`p-3.5 rounded-2xl flex items-center justify-between ${ceramicInner}`}>
+                    <div>
+                      <p className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">{sfResult.kode}</p>
+                      <p className="text-xs opacity-75">{sfResult.ket}</p>
+                    </div>
+                    <span className="font-mono font-black text-sm px-3 py-1 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300">
+                      Q = {sfRatioQ}%
+                    </span>
+                  </div>
+                </div>
+
+                {/* 4. Kalkulator Agroklimat Oldeman */}
+                <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
+                  <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                    4. Kalkulator Agroklimat Oldeman
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Bulan Basah Berturut (&gt;200mm)</label>
+                      <input type="number" max="12" min="0" value={oldemanBB} onChange={e => setOldemanBB(e.target.value)}
+                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Bulan Kering Berturut (&lt;100mm)</label>
+                      <input type="number" max="12" min="0" value={oldemanBK} onChange={e => setOldemanBK(e.target.value)}
+                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                  </div>
+                  <div className={`p-3.5 rounded-2xl space-y-1 ${ceramicInner}`}>
+                    <p className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">{oldemanResult.zona}</p>
+                    <p className="text-xs opacity-80">{oldemanResult.tanam}</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </main>
