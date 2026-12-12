@@ -566,3 +566,476 @@ export default function App() {
             {authMsg && <p className="text-sm text-amber-300 bg-amber-500/15 border border-amber-400/30 p-3 rounded-xl">{authMsg}</p>}
             <button type="submit" disabled={authLoading}
               className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold rounded-xl shadow-lg transition cursor-pointer">
+              {authLoading ? 'Menghubungkan Satelit...' : isSignUp ? 'Daftarkan Penjelajah' : 'Masuk ke Markas'}
+            </button>
+          </form>
+
+          <button onClick={() => { setIsSignUp(!isSignUp); setAuthMsg(''); }}
+            className="w-full mt-4 text-xs text-emerald-300 font-medium hover:underline cursor-pointer">
+            {isSignUp ? 'Sudah terdaftar? Masuk ke Markas' : 'Penjelajah baru? Buat akun ekspedisi'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // APLIKASI UTAMA (GLASSMORPHISM GEOSPATIAL)
+  return (
+    <div className={`min-h-screen pb-28 relative transition-colors duration-300 ${
+      darkMode ? 'bg-[#07111A] text-slate-100' : 'bg-[#EAE6DC] text-slate-800'
+    }`}>
+      <TopoBackdrop darkMode={darkMode} />
+
+      {/* Toast Notification */}
+      {toastMsg && (
+        <div className="fixed top-20 inset-x-0 z-50 flex justify-center px-4">
+          <div className="bg-emerald-950/90 backdrop-blur-xl text-amber-300 border border-amber-400/40 px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2">
+            <Sparkles className="w-4 h-4 shrink-0" /> {toastMsg}
+          </div>
+        </div>
+      )}
+
+      {/* Header Glassmorphism */}
+      <header className={`sticky top-0 z-20 backdrop-blur-xl border-b px-4 py-3 ${
+        darkMode ? 'bg-[#07111A]/75 border-white/10' : 'bg-[#F5F2EB]/75 border-emerald-950/10'
+      }`}>
+        <div className="max-w-2xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-gradient-to-br from-emerald-600 to-teal-800 text-amber-300 rounded-xl shadow-md border border-white/15">
+              <Compass className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="font-extrabold text-base tracking-tight leading-none">LokaPeta</h1>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border border-emerald-500/30">
+                  {currentRank.elevasi}
+                </span>
+              </div>
+              <span className="text-[11px] font-mono opacity-70">
+                Lvl {currentRank.lvl} • {totalXP.toLocaleString('id-ID')} XP
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 font-bold text-xs">
+              <Flame className="w-3.5 h-3.5 fill-current" /> {activeStreak}d
+            </div>
+            <button onClick={() => setDarkMode(!darkMode)}
+              className={`p-2 rounded-xl border backdrop-blur-md cursor-pointer transition ${
+                darkMode ? 'border-white/10 bg-white/5 text-amber-300 hover:bg-white/10' : 'border-emerald-900/10 bg-white/70 text-slate-700 hover:bg-white'
+              }`} title="Ganti Atmosfer">
+              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+            <button onClick={() => supabase.auth.signOut()}
+              className={`p-2 rounded-xl border backdrop-blur-md cursor-pointer transition ${
+                darkMode ? 'border-white/10 bg-white/5 text-rose-400 hover:bg-white/10' : 'border-emerald-900/10 bg-white/70 text-rose-600 hover:bg-white'
+              }`} title="Keluar Markas">
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-2xl mx-auto p-4 space-y-5 relative z-10">
+        {/* TAB 1: MARKAS */}
+        {activeTab === 'markas' && (
+          <>
+            {/* Kartu Utama Pangkat & Kartografi */}
+            <div className="rounded-3xl p-6 relative overflow-hidden bg-gradient-to-br from-emerald-900/90 via-teal-950/90 to-slate-950/95 backdrop-blur-2xl text-white border border-emerald-400/25 shadow-2xl">
+              {/* Kompas Mawar Angin Dekoratif */}
+              <Globe className="w-44 h-44 text-emerald-400/10 absolute -right-8 -bottom-8 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span className="px-3 py-1 bg-amber-400/20 border border-amber-300/30 text-amber-300 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
+                    <Navigation className="w-3 h-3" /> Tingkat {currentRank.lvl}: {currentRank.nama}
+                  </span>
+                  <span className="font-mono text-xs text-emerald-300/90">
+                    07°33'S 109°40'E
+                  </span>
+                </div>
+
+                {/* Progress Bar Elevasi XP */}
+                <div className="w-full h-2.5 bg-black/40 rounded-full overflow-hidden my-3 border border-white/10">
+                  <div className="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-500" style={{ width: `${rankProgressPct}%` }} />
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-emerald-200/90">
+                  <span>
+                    {nextRank
+                      ? `${(nextRank.min - totalXP).toLocaleString('id-ID')} XP menuju ${nextRank.nama}`
+                      : 'Puncak Kartografi Tercapai!'}
+                  </span>
+                  <span>Fokus: <strong className="text-white">{totalJam} Jam</strong></span>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                  <button onClick={handleQuickStart5Min}
+                    className="px-5 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm rounded-2xl inline-flex items-center gap-2 shadow-lg shadow-amber-500/20 transition cursor-pointer">
+                    <Zap className="w-4 h-4 fill-current" /> Mulai 5 Menit
+                  </button>
+                  <button onClick={handleUseStrategicPause}
+                    className="px-4 py-3 bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 text-white font-semibold text-xs rounded-2xl inline-flex items-center gap-1.5 transition cursor-pointer">
+                    <Shield className="w-4 h-4 text-amber-300" /> Jeda Strategis
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Hitung Mundur OSN (Bisa Edit Langsung!) */}
+            <div className={`rounded-3xl p-5 ${glassCard}`}>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-sm uppercase tracking-wider flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-amber-500" /> Target Ekspedisi OSN
+                </h3>
+                <span className="text-[11px] opacity-60">Klik pensil untuk ubah</span>
+              </div>
+
+              <div className="space-y-2.5">
+                {events.map(ev => {
+                  const days = getDaysLeft(ev.tanggal_target);
+                  const isEditing = editingEventId === ev.id;
+
+                  if (isEditing) {
+                    return (
+                      <div key={ev.id} className={`p-3.5 rounded-2xl space-y-2.5 ${glassSubCard} border-amber-400/50`}>
+                        <input
+                          type="text"
+                          value={editName}
+                          onChange={e => setEditName(e.target.value)}
+                          className={`w-full px-3 py-1.5 text-sm rounded-xl ${glassInput}`}
+                          placeholder="Nama tahap OSN"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <input
+                            type="date"
+                            value={editDate}
+                            onChange={e => setEditDate(e.target.value)}
+                            className={`flex-1 px-3 py-1.5 text-xs rounded-xl ${glassInput}`}
+                          />
+                          <select
+                            value={editStatus}
+                            onChange={e => setEditStatus(e.target.value)}
+                            className={`px-3 py-1.5 text-xs rounded-xl ${glassInput}`}
+                          >
+                            <option value="Perkiraan">Perkiraan</option>
+                            <option value="Resmi">Resmi</option>
+                            <option value="Target Pribadi">Target Pribadi</option>
+                          </select>
+                        </div>
+                        <div className="flex justify-end gap-2 pt-1">
+                          <button onClick={() => setEditingEventId(null)}
+                            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-500/20 hover:bg-slate-500/30 inline-flex items-center gap-1 cursor-pointer">
+                            <X className="w-3.5 h-3.5" /> Batal
+                          </button>
+                          <button onClick={() => handleSaveEditEvent(ev.id)}
+                            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1 cursor-pointer">
+                            <Check className="w-3.5 h-3.5" /> Simpan
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div key={ev.id} className={`flex items-center justify-between p-3.5 rounded-2xl transition ${glassSubCard}`}>
+                      <div>
+                        <p className="font-bold text-sm">{ev.nama_event}</p>
+                        <p className="text-xs font-mono opacity-65 mt-0.5">{ev.tanggal_target} • {ev.status}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-3 py-1 bg-emerald-600/25 border border-emerald-500/30 text-emerald-700 dark:text-amber-300 font-mono font-bold text-xs rounded-xl">
+                          {days > 0 ? `H-${days}` : days === 0 ? 'Hari H' : `H+${Math.abs(days)}`}
+                        </span>
+                        <button onClick={() => startEditingEvent(ev)}
+                          className="p-1.5 rounded-lg opacity-60 hover:opacity-100 hover:bg-amber-500/20 hover:text-amber-500 transition cursor-pointer"
+                          title="Edit Tanggal">
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button onClick={() => handleDeleteEvent(ev.id)}
+                          className="p-1.5 rounded-lg opacity-60 hover:opacity-100 hover:bg-rose-500/20 hover:text-rose-500 transition cursor-pointer"
+                          title="Hapus">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Form Tambah Target Baru */}
+              <form onSubmit={handleAddEvent} className="mt-4 pt-4 border-t border-slate-500/15 flex flex-col sm:flex-row gap-2">
+                <input type="text" placeholder="Tambah target baru (misal: Tryout Nasional)" value={newEventName}
+                  onChange={e => setNewEventName(e.target.value)}
+                  className={`flex-1 px-3.5 py-2 text-sm rounded-xl ${glassInput}`} />
+                <input type="date" value={newEventDate} onChange={e => setNewEventDate(e.target.value)}
+                  className={`px-3.5 py-2 text-sm rounded-xl ${glassInput}`} />
+                <button type="submit" className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-1 shadow-md cursor-pointer transition">
+                  <Plus className="w-4 h-4" /> Tambah
+                </button>
+              </form>
+            </div>
+
+            {/* 3 Misi Harian Otomatis */}
+            <div className={`rounded-3xl p-5 ${glassCard}`}>
+              <h3 className="font-bold text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Award className="w-4 h-4 text-emerald-500" /> Misi Ekspedisi Hari Ini
+              </h3>
+              <div className="space-y-2.5">
+                {missions.map(m => (
+                  <div key={m.id} className={`flex items-center justify-between p-3 rounded-2xl transition ${
+                    m.selesai
+                      ? 'bg-emerald-500/15 border border-emerald-500/30 opacity-75'
+                      : glassSubCard
+                  }`}>
+                    <div className="flex items-center gap-3">
+                      {m.selesai
+                        ? <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                        : <Circle className="w-5 h-5 opacity-40 shrink-0" />}
+                      <span className={`text-xs sm:text-sm font-medium ${m.selesai ? 'line-through' : ''}`}>{m.judul}</span>
+                    </div>
+                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-300 shrink-0">
+                      +{m.xp_reward} XP
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Heatmap Aktivitas 84 Hari */}
+            <div className={`rounded-3xl p-5 ${glassCard}`}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-bold text-sm uppercase tracking-wider flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-amber-500" /> Peta Konsistensi (84 Hari)
+                </h3>
+                <span className="text-[11px] font-mono opacity-60">≥20m = Streak</span>
+              </div>
+              <div className="grid grid-cols-14 gap-1.5">
+                {getHeatmapDays().map(day => {
+                  let color = darkMode ? 'bg-white/5 border border-white/5' : 'bg-emerald-950/10';
+                  if (day.mins >= 120) color = 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]';
+                  else if (day.mins >= 60) color = 'bg-emerald-500';
+                  else if (day.mins >= 20) color = 'bg-emerald-600';
+                  else if (day.mins > 0) color = 'bg-emerald-800/60';
+                  return (
+                    <div key={day.date} title={`${day.date}: ${day.mins} menit`}
+                      className={`aspect-square rounded-[4px] transition-transform hover:scale-125 ${color}`} />
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* TAB 2: EKSPEDISI (TIMER) */}
+        {activeTab === 'ekspedisi' && (
+          <>
+            <div className={`rounded-3xl p-6 text-center relative overflow-hidden ${glassCard}`}>
+              <div className="inline-flex p-1 rounded-2xl bg-black/15 dark:bg-white/5 border border-white/10 mb-5">
+                {[
+                  { id: 'stopwatch', label: 'Stopwatch' },
+                  { id: 'pomodoro', label: `Pomodoro (${pomodoroMins}m)` },
+                  { id: '5menit', label: '5 Menit' },
+                ].map(m => (
+                  <button key={m.id}
+                    onClick={() => { if (!isRunning) { setTimerMode(m.id); setAccumulatedSecs(0); } }}
+                    className={`px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      timerMode === m.id
+                        ? 'bg-emerald-600 text-white shadow'
+                        : 'opacity-70 hover:opacity-100'
+                    }`}>
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="max-w-md mx-auto mb-6 text-left">
+                <label className="block text-[11px] font-mono uppercase tracking-widest opacity-65 mb-1.5">
+                  Sektor Materi (Silabus A–M)
+                </label>
+                <select disabled={isRunning || accumulatedSecs > 0} value={selectedKode} onChange={e => setSelectedKode(e.target.value)}
+                  className={`w-full p-3 rounded-xl text-sm font-semibold ${glassInput}`}>
+                  {SILABUS_LENGKAP.map(item => (
+                    <option key={item.kode} value={item.kode} className="bg-slate-900 text-white">
+                      [{item.kode}] {item.nama}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Display Timer Glass */}
+              <div className={`max-w-sm mx-auto py-5 px-6 rounded-3xl my-5 border ${
+                darkMode ? 'bg-black/30 border-emerald-400/20' : 'bg-white/60 border-emerald-900/15'
+              }`}>
+                <div className="font-mono text-5xl sm:text-6xl font-black tracking-wider text-emerald-700 dark:text-amber-300">
+                  {formatTime(displaySecs)}
+                </div>
+                <p className="text-[11px] font-mono opacity-60 mt-2">
+                  {isRunning ? '● PENCATATAN SATELIT AKTIF' : 'SIAP BERANGKAT EKSPEDISI'}
+                </p>
+              </div>
+
+              <input type="text" placeholder="Catatan lapangan sesi ini (misal: Sirkulasi Walker & ENSO)" value={refleksi}
+                onChange={e => setRefleksi(e.target.value)}
+                className={`w-full max-w-md mx-auto mb-5 px-4 py-2.5 text-sm rounded-xl ${glassInput}`} />
+
+              <div className="flex items-center justify-center gap-3">
+                {!isRunning ? (
+                  <button onClick={handleStartTimer}
+                    className="px-7 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
+                    <Play className="w-5 h-5 fill-current" /> {accumulatedSecs > 0 ? 'Lanjut' : 'Mulai'}
+                  </button>
+                ) : (
+                  <button onClick={handlePauseTimer}
+                    className="px-7 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
+                    <Pause className="w-5 h-5 fill-current" /> Jeda
+                  </button>
+                )}
+
+                {(isRunning || accumulatedSecs > 0) && (
+                  <button onClick={() => handleStopTimer()}
+                    className="px-6 py-3.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
+                    <Square className="w-4 h-4 fill-current" /> Selesai & Simpan
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className={`rounded-3xl p-5 ${glassCard}`}>
+              <h3 className="font-bold text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-emerald-500" /> Log Ekspedisi Terbaru
+              </h3>
+              {sessions.length === 0 ? (
+                <p className="text-sm opacity-60 text-center py-6">Belum ada catatan belajar. Mulai timer pertamamu di atas!</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {sessions.slice(0, 15).map(s => (
+                    <div key={s.id} className={`p-3.5 rounded-2xl flex items-center justify-between ${glassSubCard}`}>
+                      <div>
+                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-600/25 text-emerald-700 dark:text-amber-300 mr-2">
+                          {s.kode_materi}
+                        </span>
+                        <span className="font-bold text-sm">{s.nama_materi}</span>
+                        <p className="text-xs opacity-65 mt-1">{s.refleksi}</p>
+                      </div>
+                      <span className="font-mono font-bold text-sm text-emerald-700 dark:text-amber-300">
+                        {formatTime(s.durasi_detik)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        {/* TAB 3: SILABUS */}
+        {activeTab === 'silabus' && (
+          <div className="space-y-3">
+            <div className={`rounded-3xl p-5 ${glassCard}`}>
+              <h2 className="font-bold text-base uppercase tracking-wider flex items-center gap-2">
+                <ListChecks className="w-5 h-5 text-emerald-500" /> Atlas Silabus OSN Geografi
+              </h2>
+              <p className="text-xs opacity-70 mt-1">
+                Ketuk label status di kanan submateri untuk memperbarui penguasaan (+40 XP Reviewing, +100 XP Mastered).
+              </p>
+            </div>
+
+            {SILABUS_LENGKAP.map(mat => {
+              const totalSub = mat.submateri.length;
+              const doneSub = mat.submateri.filter(sub => {
+                const p = topicProgress.find(t => t.kode_materi === mat.kode && t.nama_submateri === sub);
+                return p && (p.status === 'Reviewing' || p.status === 'Mastered');
+              }).length;
+              const isOpen = expandedMateri === mat.kode;
+
+              return (
+                <div key={mat.kode} className={`rounded-3xl overflow-hidden ${glassCard}`}>
+                  <button onClick={() => setExpandedMateri(isOpen ? '' : mat.kode)}
+                    className="w-full p-4 flex items-center justify-between text-left cursor-pointer">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-emerald-600/30 border border-emerald-500/30 text-emerald-700 dark:text-amber-300 font-mono font-bold text-xs">
+                          {mat.kode}
+                        </span>
+                        <span className="font-bold text-sm">{mat.nama}</span>
+                      </div>
+                      <p className="text-xs opacity-65 mt-1">{doneSub}/{totalSub} submateri dikuasai • Target: {mat.targetJam} jam</p>
+                    </div>
+                    <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-xl bg-white/10 border border-white/10">
+                      {Math.round((doneSub / totalSub) * 100)}%
+                    </span>
+                  </button>
+
+                  {isOpen && (
+                    <div className="px-4 pb-4 space-y-2 border-t border-white/10 pt-3">
+                      {mat.submateri.map(sub => {
+                        const prog = topicProgress.find(t => t.kode_materi === mat.kode && t.nama_submateri === sub);
+                        const status = prog ? prog.status : 'Not Started';
+                        const badgeColors = {
+                          'Not Started': 'bg-slate-500/20 text-slate-400 border-slate-500/20',
+                          'Learning': 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/30',
+                          'Reviewing': 'bg-sky-500/20 text-sky-600 dark:text-sky-300 border-sky-500/30',
+                          'Mastered': 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-500/30',
+                        };
+                        return (
+                          <div key={sub} className={`p-3 rounded-2xl flex items-center justify-between gap-2 ${glassSubCard}`}>
+                            <span className="text-xs font-medium">{sub}</span>
+                            <button onClick={() => handleCycleTopicStatus(mat.kode, sub)}
+                              className={`px-3 py-1 rounded-xl text-[11px] font-bold border shrink-0 cursor-pointer transition ${badgeColors[status]}`}>
+                              {status}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* TAB 4 & 5 */}
+        {(activeTab === 'kartu' || activeTab === 'latih') && (
+          <div className={`rounded-3xl p-8 text-center ${glassCard}`}>
+            <MapPin className="w-12 h-12 text-amber-400 mx-auto mb-3" />
+            <h3 className="text-lg font-bold capitalize">Wilayah {activeTab}</h3>
+            <p className="text-xs opacity-70 mt-1 max-w-sm mx-auto">
+              Segera dibuka pada Rilis R2 (Flashcard Spaced Repetition Anki SM-2) dan Rilis R3 (Bank Soal & Kalkulator Geografi).
+            </p>
+          </div>
+        )}
+      </main>
+
+      {/* Navigasi Bawah Floating Glass */}
+      <nav className="fixed bottom-3 inset-x-0 z-30 px-4">
+        <div className={`max-w-md mx-auto flex justify-around items-center p-2 rounded-3xl backdrop-blur-2xl border shadow-2xl ${
+          darkMode ? 'bg-slate-900/80 border-white/15' : 'bg-white/80 border-emerald-950/15'
+        }`}>
+          {[
+            { id: 'markas', label: 'Markas', icon: Compass },
+            { id: 'ekspedisi', label: 'Ekspedisi', icon: Clock },
+            { id: 'silabus', label: 'Silabus', icon: ListChecks },
+            { id: 'kartu', label: 'Kartu', icon: Layers },
+            { id: 'latih', label: 'Latih', icon: BookOpen },
+          ].map(tab => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+                className={`flex flex-col items-center gap-1 px-3.5 py-2 rounded-2xl transition cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-br from-emerald-600 to-teal-800 text-amber-300 font-bold shadow-md border border-white/15'
+                    : 'opacity-60 hover:opacity-100'
+                }`}>
+                <Icon className="w-4 h-4" />
+                <span className="text-[10px] tracking-wide">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
