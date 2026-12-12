@@ -5,7 +5,7 @@ import {
   LogOut, Plus, Trash2, MapPin, Award, BookOpen, Layers,
   Flame, Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
   Pencil, Check, X, Navigation, Crosshair, SkipForward, Coffee,
-  Trophy, CloudCheck
+  Trophy, CloudCheck, RotateCw, BarChart3, Brain
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -63,6 +63,36 @@ const SILABUS_LENGKAP = [
   },
 ];
 
+// 26 Kartu Starter OSN Geografi (2 per sektor A–M)
+const STARTER_FLASHCARDS = [
+  { kode_materi: 'A', depan: 'Apa perbedaan utama kondisi El Niño vs La Niña di wilayah Indonesia?', belakang: 'El Niño: Suhu muka laut Pasifik Timur menghangat, tekanan udara di Indonesia naik $\\rightarrow$ kemarau panjang/kekeringan. La Niña: Pasifik Timur mendingin, uap air menumpuk di Indonesia $\\rightarrow$ curah hujan tinggi/banjir.' },
+  { kode_materi: 'A', depan: 'Sebutkan kriteria klasifikasi iklim Schmidt-Ferguson!', belakang: 'Berdasarkan rasio $Q = (\\text{Rata-rata bulan kering} / \\text{Rata-rata bulan basah}) \\times 100\\%$. Bulan kering: CH < 60 mm; Bulan lembab: 60–100 mm; Bulan basah: CH > 100 mm.' },
+  { kode_materi: 'B', depan: 'Tuliskan persamaan dasar Risiko Bencana (Disaster Risk)!', belakang: '$R = (H \\times V) / C$ — Risiko berbanding lurus dengan Bahaya (Hazard) dan Kerentanan (Vulnerability), serta berbanding terbalik dengan Kapasitas (Capacity).' },
+  { kode_materi: 'B', depan: 'Apa perbedaan mitigasi struktural dan non-struktural?', belakang: 'Struktural: pembangunan fisik (tanggul, seawall, bangunan tahan gempa). Non-struktural: kebijakan tata ruang, sistem peringatan dini (EWS), dan edukasi masyarakat.' },
+  { kode_materi: 'C', depan: 'Apa yang dimaksud dengan Konsep 3R dan Ekonomi Sirkular dalam pengelolaan SDA?', belakang: 'Reduce, Reuse, Recycle yang diperluas menjadi siklus tertutup (closed-loop) agar limbah satu proses industri menjadi bahan baku industri lain sehingga ekstraksi SDA baru minimal.' },
+  { kode_materi: 'C', depan: 'Mengapa air tanah di wilayah pesisir rentan mengalami intrusi air laut?', belakang: 'Karena penyedotan air tanah berlebih menurunkan muka air tanah tawar (piezometrik), sehingga tekanan hidrostatik air laut mendorong air asin masuk ke akuifer daratan.' },
+  { kode_materi: 'D', depan: 'Apa perbedaan Daya Dukung Lingkungan (Carrying Capacity) dan Jejak Ekologis (Ecological Footprint)?', belakang: 'Carrying Capacity: batas maksimum populasi yang dapat ditopang lingkungan. Ecological Footprint: luas lahan & perairan produktif yang dibutuhkan untuk memenuhi konsumsi dan menyerap limbah populasi.' },
+  { kode_materi: 'D', depan: 'Sebutkan karakteristik utama Bioma Taiga (Hutan Boreal)!', belakang: 'Didominasi tumbuhan konifer/berdaun jarum (pinus, cemara), musim dingin panjang dan sangat dingin, tanah podsol yang asam, tersebar di lintang tinggi belahan bumi utara.' },
+  { kode_materi: 'E', depan: 'Sebutkan urutan 3 bentang alam karst dari ukuran terkecil ke terbesar!', belakang: 'Dolina (cekungan bulat kecil) $\\rightarrow$ Uvala (gabungan beberapa dolina) $\\rightarrow$ Polje (lembah karst sangat luas dengan dasar datar dan aliran sungai bawah tanah).' },
+  { kode_materi: 'E', depan: 'Apa perbedaan stalaktit, stalagmit, dan pilar (tiang kapur)?', belakang: 'Stalaktit: endapan kalsit menggantung di atap gua. Stalagmit: endapan kalsit tumbuh dari lantai gua. Pilar/kolom: penyatuan stalaktit dan stalagmit.' },
+  { kode_materi: 'F', depan: 'Urutkan cincin penggunaan lahan Teori Von Thünen dari pusat pasar ke luar!', belakang: '1) Pasar pusat, 2) Pertanian intensif & peternakan perah (cepat busuk), 3) Hutan produksi (kayu bakar/bangunan berat), 4) Pertanian biji-bijian/gandum, 5) Peternakan ekstensif (ranching).' },
+  { kode_materi: 'F', depan: 'Apa dampak negatif Revolusi Hijau terhadap ekosistem pertanian?', belakang: 'Penurunan keanekaragaman hayati (monokultur), resistensi hama akibat pestisida berlebih, eutrofikasi perairan dari pupuk kimia, dan ketergantungan petani pada bibit/pupuk pabrikan.' },
+  { kode_materi: 'G', depan: 'Kapan suatu negara mengalami Bonus Demografi?', belakang: 'Ketika proporsi penduduk usia produktif (15–64 tahun) mencapai puncak (>65–70%) sehingga Rasio Ketergantungan (Dependency Ratio) berada di titik terendah (<50).' },
+  { kode_materi: 'G', depan: 'Sebutkan 3 tipe Piramida Penduduk dan karakteristiknya!', belakang: '1) Ekspansif (muda): kelahiran tinggi, negara berkembang. 2) Stasioner (granat): kelahiran & kematian seimbang, negara maju. 3) Konstruktif (batu nisan): kelahiran sangat rendah, penduduk menua.' },
+  { kode_materi: 'H', depan: 'Dalam Teori Lokasi Industri Alfred Weber, kapan industri berorientasi pada bahan baku (Material Oriented)?', belakang: 'Ketika Indeks Material ($IM = \\text{Berat bahan baku lokal} / \\text{Berat produk jadi}$) bernilai $> 1$ (bahan baku menyusut drastis saat diolah, contoh: industri gula tebu atau semen).' },
+  { kode_materi: 'H', depan: 'Apa perbedaan ekonomi aglomerasi lokalisasi dan urbanisasi?', belakang: 'Ekonomi lokalisasi: penghematan biaya karena berkumpulnya industri sejenis (misal klaster tekstil). Ekonomi urbanisasi: penghematan karena fasilitas perkotaan umum (pelabuhan, bank, universitas).' },
+  { kode_materi: 'I', depan: 'Apa yang diukur oleh Koefisien Gini (Gini Ratio)?', belakang: 'Tingkat ketimpangan distribusi pendapatan/kekayaan dalam suatu wilayah (rentang 0 hingga 1; makin mendekati 1 berarti ketimpangan makin tinggi).' },
+  { kode_materi: 'I', depan: 'Jelaskan konsep Backwash Effect dan Spread Effect menurut Gunnar Myrdal!', belakang: 'Backwash Effect: pusat pertumbuhan menyedot modal & tenaga kerja terampil dari pinggiran (memperlebar ketimpangan). Spread Effect: kemajuan pusat menetes dan memajukan wilayah sekitarnya.' },
+  { kode_materi: 'J', depan: 'Sebutkan 3 teori klasik struktur ruang kota beserta pencetusnya!', belakang: '1) Teori Konsentris — Ernest W. Burgess. 2) Teori Sektoral — Homer Hoyt. 3) Teori Inti Ganda (Multiple Nuclei) — Chauncy Harris & Edward Ullman.' },
+  { kode_materi: 'J', depan: 'Apa yang dimaksud dengan Urban Heat Island (Pulau Bahang Perkotaan)?', belakang: 'Fenomena suhu udara di pusat kota lebih hangat dibanding wilayah pedesaan sekitarnya akibat dominasi beton/aspal (albedo rendah), minim vegetasi, dan panas buangan kendaraan/AC.' },
+  { kode_materi: 'K', depan: 'Urutkan 6 tahap Siklus Hidup Destinasi Wisata (TALC) menurut Richard Butler!', belakang: '1) Exploration, 2) Involvement, 3) Development, 4) Consolidation, 5) Stagnation, 6) Post-Stagnation (Decline atau Rejuvenation).' },
+  { kode_materi: 'K', depan: 'Apa syarat utama suatu destinasi disebut Ekowisata (Ecotourism)?', belakang: 'Berbasis alam, mengedepankan konservasi lingkungan, memberikan edukasi ekologi kepada wisatawan, serta memberdayakan ekonomi dan budaya masyarakat lokal.' },
+  { kode_materi: 'L', depan: 'Apa perbedaan Difusi Ekspansi dan Difusi Relokasi dalam geografi budaya?', belakang: 'Difusi Ekspansi: inovasi menyebar ke wilayah sekitar sementara di daerah asal tetap bertahan (menular/hierarkis). Difusi Relokasi: penyebaran melalui perpindahan fisik pembawa budaya (migrasi).' },
+  { kode_materi: 'L', depan: 'Apa perbedaan konsep Nation (Bangsa) dan State (Negara)?', belakang: 'Nation: kelompok budaya dengan identitas, sejarah, bahasa, dan keterikatan wilayah bersama. State: entitas politik berdaulat dengan batas wilayah tegas dan pemerintahan yang diakui.' },
+  { kode_materi: 'M', depan: 'Bagaimana rumus mencari Contour Interval (CI) pada peta topografi standar Indonesia (RBI)?', belakang: '$CI = \\frac{1}{2000} \\times \\text{Penyebut Skala Peta}$ (dalam satuan meter). Contoh: peta skala $1:50.000$ memiliki $CI = 25\\text{ meter}$.' },
+  { kode_materi: 'M', depan: 'Bagaimana cara membedakan lembah sungai dan punggungan bukit pada garis kontur?', belakang: 'Garis kontur berbentuk huruf V atau U: jika ujung lancip V mengarah ke elevasi lebih TINGGI (hulu), itu adalah LEMBAH/SUNGAI. Jika ujung V mengarah ke elevasi lebih RENDAH, itu adalah PUNGGUNGAN.' },
+];
+
 const PANGKAT_LIST = [
   { lvl: 1, nama: 'PENGAMAT CAKRAWALA', min: 0, max: 500, elevasi: '120 mdpl' },
   { lvl: 2, nama: 'KARTOGRAFER PEMULA', min: 501, max: 1500, elevasi: '450 mdpl' },
@@ -89,6 +119,12 @@ function getTodayWIB() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
 }
 
+function addDaysToWIB(days) {
+  const base = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+  base.setDate(base.getDate() + days);
+  return base.toLocaleDateString('en-CA');
+}
+
 function formatTanggalHariIni() {
   return new Date().toLocaleDateString('id-ID', {
     timeZone: 'Asia/Jakarta',
@@ -97,6 +133,35 @@ function formatTanggalHariIni() {
     month: 'short',
     year: 'numeric',
   });
+}
+
+// Fungsi Perhitungan Algoritma Anki SM-2
+// quality: 1 = Lagi (ulang), 3 = Sulit, 4 = Baik, 5 = Mudah
+function calculateSM2(card, quality) {
+  let repetitions = card.repetitions || 0;
+  let interval = card.interval_days || 0;
+  let ef = Number(card.ease_factor) || 2.5;
+
+  if (quality < 3) {
+    repetitions = 0;
+    interval = 1;
+  } else {
+    if (repetitions === 0) interval = 1;
+    else if (repetitions === 1) interval = 6;
+    else interval = Math.max(1, Math.round(interval * ef));
+    repetitions += 1;
+  }
+
+  ef = ef + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+  if (ef < 1.3) ef = 1.3;
+  ef = Math.round(ef * 100) / 100;
+
+  return {
+    repetitions,
+    interval_days: interval,
+    ease_factor: ef,
+    due_date: addDaysToWIB(interval),
+  };
 }
 
 function playChime() {
@@ -116,7 +181,6 @@ function playChime() {
   } catch (e) {}
 }
 
-// Latar Belakang Ceramic Atlas Topografi (Lembut, Berwarna Geospasial, dan Tembus di Balik Kartu Kaca)
 function CeramicGeoBackdrop({ darkMode, activeTheme }) {
   const getBgStyle = () => {
     if (activeTheme === 'focus') {
@@ -134,7 +198,6 @@ function CeramicGeoBackdrop({ darkMode, activeTheme }) {
         ? 'radial-gradient(circle at 18% 15%, rgba(59,130,246,0.28), transparent 50%), radial-gradient(circle at 82% 80%, rgba(99,102,241,0.22), transparent 50%), #0A1122'
         : 'radial-gradient(circle at 15% 15%, rgba(59,130,246,0.28), transparent 50%), radial-gradient(circle at 85% 25%, rgba(56,189,248,0.28), transparent 50%), radial-gradient(circle at 50% 85%, rgba(129,140,248,0.28), transparent 55%), #E3ECF8';
     }
-    // Tema Utama: Ceramic Atlas Kepulauan Indonesia (Biru Laut Dangkal, Hijau Dataran, & Pasir Terakota Lembut)
     return darkMode
       ? 'radial-gradient(circle at 15% 12%, rgba(16,185,129,0.24), transparent 45%), radial-gradient(circle at 85% 22%, rgba(14,165,233,0.24), transparent 48%), radial-gradient(circle at 50% 85%, rgba(245,158,11,0.16), transparent 50%), #08111A'
       : 'radial-gradient(circle at 12% 10%, rgba(52,211,153,0.34), transparent 45%), radial-gradient(circle at 88% 18%, rgba(56,189,248,0.34), transparent 48%), radial-gradient(circle at 75% 75%, rgba(251,191,36,0.24), transparent 50%), radial-gradient(circle at 20% 85%, rgba(45,212,191,0.30), transparent 48%), #E6EFEA';
@@ -148,8 +211,6 @@ function CeramicGeoBackdrop({ darkMode, activeTheme }) {
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
       <div className="absolute inset-0 transition-all duration-700" style={{ background: getBgStyle() }} />
-
-      {/* Kontur Topografi RBI + Gratikul Lintang-Bujur */}
       <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="ceramic-topo" width="260" height="260" patternUnits="userSpaceOnUse">
@@ -167,16 +228,12 @@ function CeramicGeoBackdrop({ darkMode, activeTheme }) {
         </defs>
         <rect width="100%" height="100%" fill="url(#ceramic-topo)" />
       </svg>
-
-      {/* Garis Khatulistiwa Tipis */}
       <div className={`absolute top-[48%] inset-x-0 border-t border-dashed flex justify-between px-4 text-[8.5px] font-mono tracking-widest ${
         darkMode ? 'border-emerald-400/20 text-emerald-300/35' : 'border-emerald-900/20 text-emerald-950/35'
       }`}>
         <span>0°00'00" EQUATOR • NUSANTARA</span>
         <span>PROYEKSI MERCATOR</span>
       </div>
-
-      {/* Mawar Angin Kartografi Halus */}
       <svg viewBox="0 0 200 200" className={`w-72 h-72 fixed -bottom-12 -right-12 ${
         darkMode ? 'text-emerald-300/10' : 'text-emerald-950/10'
       }`}>
@@ -214,6 +271,17 @@ export default function App() {
   const [missions, setMissions] = useState([]);
   const [topicProgress, setTopicProgress] = useState([]);
   const [expandedMateri, setExpandedMateri] = useState('A');
+
+  // Data R2: Flashcard SM-2
+  const [flashcards, setFlashcards] = useState([]);
+  const [flashReviews, setFlashReviews] = useState([]);
+  const [flashSubTab, setFlashSubTab] = useState('review'); // 'review' | 'deck' | 'stats'
+  const [flashFilterKode, setFlashFilterKode] = useState('ALL');
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [newCardKode, setNewCardKode] = useState('A');
+  const [newCardFront, setNewCardFront] = useState('');
+  const [newCardBack, setNewCardBack] = useState('');
+  const [loadingStarter, setLoadingStarter] = useState(false);
 
   // State Tambah & Edit Countdown
   const [newEventName, setNewEventName] = useState('');
@@ -270,6 +338,8 @@ export default function App() {
       fetchDailySummaries(),
       fetchOrInitMissions(),
       fetchTopicProgress(),
+      fetchFlashcards(),
+      fetchFlashReviews(),
     ]);
     updateSyncTimestamp();
   }
@@ -395,6 +465,16 @@ export default function App() {
     if (data) setTopicProgress(data);
   }
 
+  async function fetchFlashcards() {
+    const { data } = await supabase.from('flashcards').select('*').order('due_date', { ascending: true });
+    if (data) setFlashcards(data);
+  }
+
+  async function fetchFlashReviews() {
+    const { data } = await supabase.from('flashcard_reviews').select('*').order('dibuat', { ascending: false });
+    if (data) setFlashReviews(data);
+  }
+
   async function fetchOrInitMissions() {
     const today = getTodayWIB();
     const { data } = await supabase.from('daily_missions').select('*').eq('tanggal_wib', today);
@@ -423,6 +503,79 @@ export default function App() {
     await supabase.from('daily_missions').update({ selesai: true }).eq('id', targetMission.id);
     await addXp(`Misi Harian: ${targetMission.judul}`, targetMission.xp_reward);
     fetchOrInitMissions();
+  }
+
+  // FUNGSI FLASHCARD R2 (Muat Starter, Tambah Kartu, Review SM-2)
+  async function handleLoadStarterDeck() {
+    setLoadingStarter(true);
+    const today = getTodayWIB();
+    const payload = STARTER_FLASHCARDS.map(c => ({
+      user_id: session.user.id,
+      kode_materi: c.kode_materi,
+      depan: c.depan,
+      belakang: c.belakang,
+      repetitions: 0,
+      interval_days: 0,
+      ease_factor: 2.5,
+      due_date: today,
+    }));
+    const { error } = await supabase.from('flashcards').insert(payload);
+    setLoadingStarter(false);
+    if (!error) {
+      await fetchFlashcards();
+      updateSyncTimestamp();
+      showToast('26 Kartu Starter OSN Geografi (A–M) berhasil dimuat!');
+    } else {
+      alert('Pastikan tabel flashcards sudah dibuat di Supabase: ' + error.message);
+    }
+  }
+
+  async function handleCreateFlashcard(e) {
+    e.preventDefault();
+    if (!newCardFront.trim() || !newCardBack.trim()) return;
+    const today = getTodayWIB();
+    const { error } = await supabase.from('flashcards').insert([{
+      user_id: session.user.id,
+      kode_materi: newCardKode,
+      depan: newCardFront.trim(),
+      belakang: newCardBack.trim(),
+      repetitions: 0,
+      interval_days: 0,
+      ease_factor: 2.5,
+      due_date: today,
+    }]);
+    if (!error) {
+      setNewCardFront('');
+      setNewCardBack('');
+      await fetchFlashcards();
+      updateSyncTimestamp();
+      showToast('Kartu baru ditambahkan ke dek!');
+    }
+  }
+
+  async function handleDeleteFlashcard(id) {
+    await supabase.from('flashcards').delete().eq('id', id);
+    fetchFlashcards();
+    updateSyncTimestamp();
+  }
+
+  async function handleRateFlashcard(card, quality) {
+    const updated = calculateSM2(card, quality);
+    const today = getTodayWIB();
+
+    await supabase.from('flashcards').update(updated).eq('id', card.id);
+    await supabase.from('flashcard_reviews').insert([{
+      user_id: session.user.id,
+      card_id: card.id,
+      tanggal_wib: today,
+      rating: quality,
+    }]);
+
+    await addXp(`Review Flashcard [${card.kode_materi}]`, 10);
+    setIsFlipped(false);
+    await Promise.all([fetchFlashcards(), fetchFlashReviews()]);
+    updateSyncTimestamp();
+    showToast(`+10 XP • Dijadwalkan ulang ${updated.interval_days} hari lagi`);
   }
 
   function handleQuickStart5Min() {
@@ -670,6 +823,35 @@ export default function App() {
     return Math.ceil(diff / (1000 * 60 * 60 * 24));
   }
 
+  // Statistik & Filter Flashcards
+  const todayWIB = getTodayWIB();
+  const dueCards = flashcards.filter(c => {
+    const matchDue = c.due_date <= todayWIB;
+    const matchFilter = flashFilterKode === 'ALL' || c.kode_materi === flashFilterKode;
+    return matchDue && matchFilter;
+  });
+  const activeCard = dueCards[0] || null;
+  const newCardsCount = flashcards.filter(c => c.repetitions === 0).length;
+  const learningCardsCount = flashcards.filter(c => c.repetitions > 0 && c.interval_days < 21).length;
+  const matureCardsCount = flashcards.filter(c => c.interval_days >= 21).length;
+  const goodReviewsCount = flashReviews.filter(r => r.rating >= 3).length;
+  const retentionRate = flashReviews.length > 0 ? Math.round((goodReviewsCount / flashReviews.length) * 100) : 100;
+
+  function getFlash14DaysStats() {
+    const arr = [];
+    const base = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+    for (let i = 13; i >= 0; i--) {
+      const dt = new Date(base);
+      dt.setDate(base.getDate() - i);
+      const str = dt.toLocaleDateString('en-CA');
+      const dayRevs = flashReviews.filter(r => r.tanggal_wib === str);
+      const pass = dayRevs.filter(r => r.rating >= 3).length;
+      const fail = dayRevs.filter(r => r.rating < 3).length;
+      arr.push({ date: str, dayNum: dt.getDate(), pass, fail, total: pass + fail });
+    }
+    return arr;
+  }
+
   const totalDetikSemua = sessions.reduce((acc, item) => acc + item.durasi_detik, 0);
   const totalJam = (totalDetikSemua / 3600).toFixed(1);
   const nearestEvent = events[0];
@@ -679,7 +861,6 @@ export default function App() {
 
   const activeTheme = (activeTab === 'ekspedisi' && timerMode === 'pomodoro') ? pomoPhase : 'default';
 
-  // CERAMIC FROSTED GLASS STYLES (Persis referensi web21.pdf: kartu kaca putih susu mengilap dengan highlight putih)
   const ceramicCard = darkMode
     ? 'bg-slate-900/55 backdrop-blur-2xl border border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.45)] text-slate-100'
     : 'bg-white/65 backdrop-blur-2xl border border-white/95 shadow-[0_10px_30px_rgba(15,23,42,0.06)] ring-1 ring-emerald-950/5 text-slate-900';
@@ -750,7 +931,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Header Ceramic Glass dengan Tanggal Hari Ini */}
+      {/* Header */}
       <header className={`sticky top-0 z-20 backdrop-blur-2xl border-b px-4 py-3 ${
         darkMode ? 'bg-slate-950/60 border-white/10' : 'bg-white/60 border-white/90 shadow-[0_4px_20px_rgba(15,23,42,0.04)]'
       }`}>
@@ -794,12 +975,10 @@ export default function App() {
       </header>
 
       <main className="max-w-2xl mx-auto p-4 space-y-5 relative z-10">
-        {/* TAB 1: MARKAS (Gaya Ceramic Glass Dashboard ala web21.pdf hal. 21) */}
+        {/* TAB 1: MARKAS */}
         {activeTab === 'markas' && (
           <>
-            {/* Kartu Utama: Tanggal, 3 Pilar Statistik (Countdown, Streak, Total XP) & Pangkat Geografi */}
             <div className={`rounded-3xl p-5 sm:p-6 ${ceramicCard}`}>
-              {/* Baris Atas: Tanggal Hari Ini & Status Tersimpan */}
               <div className="flex items-center justify-between text-xs pb-3 mb-4 border-b border-slate-500/10">
                 <span className="font-bold flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
@@ -810,7 +989,6 @@ export default function App() {
                 </span>
               </div>
 
-              {/* 3 Pilar Statistik Besar (Countdown • Streak • Total XP) */}
               <div className="grid grid-cols-3 gap-2 text-center py-2">
                 <div className={`p-3 rounded-2xl ${ceramicInner}`}>
                   <p className="text-[11px] font-semibold opacity-65">Countdown</p>
@@ -839,7 +1017,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Kartu Pangkat & Progres Elevasi */}
               <div className={`mt-4 p-4 rounded-2xl ${ceramicInner}`}>
                 <div className="flex items-center justify-between text-xs mb-1.5">
                   <span className="font-extrabold tracking-wide text-emerald-800 dark:text-emerald-300">
@@ -863,7 +1040,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Kartu Target Ekspedisi Utama (Gaya Target Kampus Impian di PDF hal. 21) */}
               <div className="mt-4 pt-4 border-t border-slate-500/10 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300">
@@ -872,7 +1048,9 @@ export default function App() {
                   <div>
                     <p className="text-[10px] font-mono font-bold uppercase tracking-wider opacity-60">TARGET EKSPEDISI UTAMA</p>
                     <p className="text-sm font-extrabold">Medali Emas OSN Geografi</p>
-                    <p className="text-xs opacity-70">Pelatnas IESO • Selesaikan 13 Silabus (A–M)</p>
+                    <p className="text-xs opacity-70">
+                      Flashcard jatuh tempo hari ini: <strong>{flashcards.filter(c => c.due_date <= todayWIB).length} kartu</strong>
+                    </p>
                   </div>
                 </div>
 
@@ -889,13 +1067,11 @@ export default function App() {
               </div>
             </div>
 
-            {/* Target Hari Ini dengan Badge Persentase Selesai (ala web21.pdf hal. 2 & 20) */}
+            {/* Target Hari Ini */}
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h3 className="font-extrabold text-sm flex items-center gap-2">
-                    Target hari ini
-                  </h3>
+                  <h3 className="font-extrabold text-sm">Target hari ini</h3>
                   <p className="text-xs opacity-65 mt-0.5">
                     {completedMissionsCount} dari {missions.length} selesai
                   </p>
@@ -908,9 +1084,7 @@ export default function App() {
               <div className="space-y-2.5">
                 {missions.map(m => (
                   <div key={m.id} className={`flex items-center justify-between p-3.5 rounded-2xl transition ${
-                    m.selesai
-                      ? 'bg-emerald-500/15 border border-emerald-500/35'
-                      : ceramicInner
+                    m.selesai ? 'bg-emerald-500/15 border border-emerald-500/35' : ceramicInner
                   }`}>
                     <div className="flex items-center gap-3">
                       {m.selesai
@@ -928,7 +1102,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Hitung Mundur OSN (Bisa Edit Langsung) */}
+            {/* Jadwal Tahapan OSN */}
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-extrabold text-sm flex items-center gap-2">
@@ -1017,7 +1191,7 @@ export default function App() {
               </form>
             </div>
 
-            {/* Aktivitas Harian Heatmap (ala web21.pdf hal. 19) */}
+            {/* Aktivitas Harian Heatmap */}
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-extrabold text-sm flex items-center gap-2">
@@ -1042,7 +1216,7 @@ export default function App() {
           </>
         )}
 
-        {/* TAB 2: EKSPEDISI (TIMER POMODORO SIKLUS + STOPWATCH CERAMIC GLASS) */}
+        {/* TAB 2: EKSPEDISI (TIMER POMODORO SIKLUS) */}
         {activeTab === 'ekspedisi' && (
           <>
             <div className="flex justify-center">
@@ -1098,7 +1272,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Pill Sektor Materi ala Pilihan Subtes di web21.pdf hal. 16 */}
               <div className="max-w-md mx-auto mb-4 text-left">
                 <label className="block text-[10px] font-mono font-bold uppercase tracking-widest opacity-65 mb-1">
                   Sektor Wilayah Materi (Silabus A–M)
@@ -1113,7 +1286,6 @@ export default function App() {
                 </select>
               </div>
 
-              {/* Angka Timer Besar */}
               <div className="my-6">
                 <div className={`font-mono text-6xl sm:text-7xl font-black tracking-wider ${
                   timerMode === 'pomodoro'
@@ -1134,7 +1306,6 @@ export default function App() {
                 )}
               </div>
 
-              {/* Tombol Utama */}
               <div className="flex flex-wrap items-center justify-center gap-3">
                 {!isRunning ? (
                   <button onClick={handleStartTimer}
@@ -1174,7 +1345,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Tasks Sesi */}
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-extrabold text-sm">Target Tugas Sesi</h3>
@@ -1220,7 +1390,6 @@ export default function App() {
                 className={`w-full mt-3 px-3.5 py-2 text-xs rounded-xl ${ceramicInput}`} />
             </div>
 
-            {/* Riwayat Sesi */}
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <h3 className="font-extrabold text-sm mb-3 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Riwayat Sesi Terbaru
@@ -1316,19 +1485,273 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 4 & 5 */}
-        {(activeTab === 'kartu' || activeTab === 'latih') && (
+        {/* TAB 4 (RILIS R2): FLASHCARD SPACED REPETITION ANKI SM-2 */}
+        {activeTab === 'kartu' && (
+          <div className="space-y-4">
+            {/* Header & Sub-Tab Flashcard (ala web21.pdf hal. 7–11) */}
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 className="font-extrabold text-base flex items-center gap-2">
+                    <Brain className="w-5 h-5 text-emerald-700 dark:text-emerald-400" /> Flashcard Geografi (SM-2)
+                  </h2>
+                  <p className="text-xs opacity-65 mt-0.5">
+                    Spaced Repetition • +10 XP setiap kartu yang di-review
+                  </p>
+                </div>
+
+                {/* Angka Ringkas: Baru | Belajar | Matang */}
+                <div className="flex items-center gap-2 font-mono text-xs font-extrabold">
+                  <span className="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300" title="Kartu Baru">
+                    {newCardsCount}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300" title="Sedang Dipelajari">
+                    {learningCardsCount}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" title="Matang (≥21 hari)">
+                    {matureCardsCount}
+                  </span>
+                </div>
+              </div>
+
+              {/* Sub-Navigasi 3 Tab: Belajar | Dek & Buat | Statistik */}
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-white/60 dark:border-white/10">
+                {[
+                  { id: 'review', label: `Belajar (${dueCards.length})` },
+                  { id: 'deck', label: `Dek (${flashcards.length})` },
+                  { id: 'stats', label: 'Statistik' },
+                ].map(st => (
+                  <button key={st.id} onClick={() => { setFlashSubTab(st.id); setIsFlipped(false); }}
+                    className={`py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      flashSubTab === st.id ? 'bg-emerald-700 text-white shadow' : 'opacity-70 hover:opacity-100'
+                    }`}>
+                    {st.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* SUB-TAB 1: SESI REVIEW SM-2 */}
+            {flashSubTab === 'review' && (
+              <>
+                {/* Filter Sektor Materi */}
+                <div className="flex items-center justify-between gap-2">
+                  <select value={flashFilterKode} onChange={e => { setFlashFilterKode(e.target.value); setIsFlipped(false); }}
+                    className={`flex-1 px-3.5 py-2.5 rounded-2xl text-xs font-bold ${ceramicInput}`}>
+                    <option value="ALL" className={darkMode ? 'bg-slate-900' : 'bg-white'}>Semua Sektor Materi (A–M)</option>
+                    {SILABUS_LENGKAP.map(m => (
+                      <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
+                        [{m.kode}] {m.nama}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {flashcards.length === 0 ? (
+                  <div className={`rounded-3xl p-8 text-center ${ceramicCard}`}>
+                    <Layers className="w-12 h-12 text-emerald-600 mx-auto mb-3" />
+                    <h3 className="font-extrabold text-base">Dek Flashcard Masih Kosong</h3>
+                    <p className="text-xs opacity-70 mt-1 max-w-sm mx-auto">
+                      Muat 26 kartu konsep inti OSN Geografi (mencakup semua bab A–M) atau buat kartu catatanmu sendiri.
+                    </p>
+                    <button onClick={handleLoadStarterDeck} disabled={loadingStarter}
+                      className="mt-5 px-6 py-3 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs rounded-2xl shadow-lg cursor-pointer transition">
+                      {loadingStarter ? 'Memuat Dek...' : 'Muat 26 Kartu Starter OSN (A–M)'}
+                    </button>
+                  </div>
+                ) : !activeCard ? (
+                  <div className={`rounded-3xl p-8 text-center ${ceramicCard}`}>
+                    <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto mb-3" />
+                    <h3 className="font-extrabold text-base">Semua Kartu Jatuh Tempo Selesai!</h3>
+                    <p className="text-xs opacity-70 mt-1 max-w-sm mx-auto">
+                      Mantap! Tidak ada kartu yang perlu di-review lagi hari ini. Kamu bisa menambah kartu baru di tab <strong>Dek</strong>.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* Kartu Flip Ceramic Glass */}
+                    <div onClick={() => setIsFlipped(!isFlipped)}
+                      className={`rounded-3xl p-6 sm:p-8 min-h-[260px] flex flex-col justify-between cursor-pointer transition-all hover:scale-[1.01] ${ceramicCard}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="px-2.5 py-1 rounded-xl bg-emerald-600/15 border border-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-xs">
+                          Sektor {activeCard.kode_materi} • EF {activeCard.ease_factor}
+                        </span>
+                        <span className="text-[11px] font-mono opacity-60 flex items-center gap-1">
+                          <RotateCw className="w-3 h-3" /> {isFlipped ? 'JAWABAN' : 'PERTANYAAN'}
+                        </span>
+                      </div>
+
+                      <div className="my-6 text-center">
+                        {!isFlipped ? (
+                          <p className="text-base sm:text-lg font-extrabold leading-relaxed">
+                            {activeCard.depan}
+                          </p>
+                        ) : (
+                          <div className="space-y-3">
+                            <p className="text-xs opacity-60 font-semibold">{activeCard.depan}</p>
+                            <div className="border-t border-slate-500/15 pt-3">
+                              <p className="text-sm sm:text-base font-bold text-emerald-900 dark:text-emerald-300 leading-relaxed">
+                                {activeCard.belakang}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <p className="text-center text-[11px] font-mono opacity-55">
+                        {isFlipped ? 'Pilih tingkat kemudahan di bawah untuk jadwal SM-2' : 'Ketuk kartu untuk membalik & melihat jawaban'}
+                      </p>
+                    </div>
+
+                    {/* 4 Tombol Penilaian SM-2 (Lagi / Sulit / Baik / Mudah) */}
+                    {!isFlipped ? (
+                      <button onClick={() => setIsFlipped(true)}
+                        className="w-full py-3.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm rounded-2xl shadow-lg cursor-pointer transition">
+                        Tampilkan Jawaban
+                      </button>
+                    ) : (
+                      <div className="grid grid-cols-4 gap-2">
+                        {[
+                          { q: 1, label: 'Lagi', sub: '1 hari', color: 'bg-rose-600/15 border-rose-600/30 text-rose-700 dark:text-rose-300' },
+                          { q: 3, label: 'Sulit', sub: `${calculateSM2(activeCard, 3).interval_days} hari`, color: 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-300' },
+                          { q: 4, label: 'Baik', sub: `${calculateSM2(activeCard, 4).interval_days} hari`, color: 'bg-sky-500/15 border-sky-500/30 text-sky-800 dark:text-sky-300' },
+                          { q: 5, label: 'Mudah', sub: `${calculateSM2(activeCard, 5).interval_days} hari`, color: 'bg-emerald-600/20 border-emerald-600/35 text-emerald-800 dark:text-emerald-300' },
+                        ].map(btn => (
+                          <button key={btn.q} onClick={() => handleRateFlashcard(activeCard, btn.q)}
+                            className={`p-3 rounded-2xl border backdrop-blur-xl flex flex-col items-center cursor-pointer transition hover:scale-105 ${btn.color}`}>
+                            <span className="font-extrabold text-xs sm:text-sm">{btn.label}</span>
+                            <span className="text-[10px] font-mono opacity-80 mt-0.5">{btn.sub}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* SUB-TAB 2: BUAT KARTU BARU & DAFTAR DEK */}
+            {flashSubTab === 'deck' && (
+              <div className="space-y-4">
+                <form onSubmit={handleCreateFlashcard} className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-extrabold text-sm">Buat Flashcard Baru</h3>
+                    {flashcards.length === 0 && (
+                      <button type="button" onClick={handleLoadStarterDeck}
+                        className="text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer">
+                        + Muat 26 Kartu Starter
+                      </button>
+                    )}
+                  </div>
+
+                  <select value={newCardKode} onChange={e => setNewCardKode(e.target.value)}
+                    className={`w-full p-2.5 rounded-xl text-xs font-bold ${ceramicInput}`}>
+                    {SILABUS_LENGKAP.map(m => (
+                      <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
+                        [{m.kode}] {m.nama}
+                      </option>
+                    ))}
+                  </select>
+
+                  <input type="text" required placeholder="Sisi Depan (Pertanyaan / Istilah Geografi)..."
+                    value={newCardFront} onChange={e => setNewCardFront(e.target.value)}
+                    className={`w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl ${ceramicInput}`} />
+
+                  <textarea rows="3" required placeholder="Sisi Belakang (Jawaban / Penjelasan Konsep)..."
+                    value={newCardBack} onChange={e => setNewCardBack(e.target.value)}
+                    className={`w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl ${ceramicInput}`} />
+
+                  <button type="submit"
+                    className="w-full py-3 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-2xl shadow cursor-pointer transition">
+                    + Simpan ke Dek Flashcard
+                  </button>
+                </form>
+
+                <div className={`rounded-3xl p-5 space-y-2.5 ${ceramicCard}`}>
+                  <h3 className="font-extrabold text-sm mb-2">Semua Kartu di Dek ({flashcards.length})</h3>
+                  {flashcards.map(c => (
+                    <div key={c.id} className={`p-3.5 rounded-2xl flex items-start justify-between gap-3 ${ceramicInner}`}>
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="px-2 py-0.5 rounded-lg bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-[10px]">
+                            {c.kode_materi}
+                          </span>
+                          <span className="text-[10px] font-mono opacity-60">
+                            Jatuh tempo: {c.due_date} • Interval {c.interval_days}h
+                          </span>
+                        </div>
+                        <p className="font-bold text-xs sm:text-sm">{c.depan}</p>
+                        <p className="text-xs opacity-70 mt-1">{c.belakang}</p>
+                      </div>
+                      <button onClick={() => handleDeleteFlashcard(c.id)}
+                        className="p-1.5 rounded-lg opacity-55 hover:opacity-100 hover:text-rose-500 cursor-pointer shrink-0">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* SUB-TAB 3: STATISTIK MEMORI SM-2 (ala web21.pdf hal. 8) */}
+            {flashSubTab === 'stats' && (
+              <div className="space-y-4">
+                <div className={`rounded-3xl p-5 ${ceramicCard}`}>
+                  <h3 className="font-extrabold text-sm mb-3 flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Retensi & Status Memori
+                  </h3>
+
+                  <div className="grid grid-cols-2 gap-3 mb-5">
+                    <div className={`p-4 rounded-2xl ${ceramicInner}`}>
+                      <p className="text-[11px] font-semibold opacity-65">TINGKAT RETENSI</p>
+                      <p className="text-3xl font-black text-emerald-700 dark:text-emerald-400 mt-1">{retentionRate}%</p>
+                      <p className="text-[10px] font-mono opacity-60 mt-1">{goodReviewsCount}/{flashReviews.length} review berhasil</p>
+                    </div>
+                    <div className={`p-4 rounded-2xl ${ceramicInner}`}>
+                      <p className="text-[11px] font-semibold opacity-65">TOTAL DEK KARTU</p>
+                      <p className="text-3xl font-black text-sky-700 dark:text-sky-300 mt-1">{flashcards.length}</p>
+                      <p className="text-[10px] font-mono opacity-60 mt-1">{matureCardsCount} matang • {learningCardsCount} proses</p>
+                    </div>
+                  </div>
+
+                  {/* Grafik Batang 14 Hari Terakhir */}
+                  <p className="text-xs font-bold mb-3">Jawaban per Hari (14 Hari Terakhir)</p>
+                  <div className="grid grid-cols-14 gap-1.5 items-end h-28 pt-4">
+                    {getFlash14DaysStats().map(d => {
+                      const heightPct = d.total > 0 ? Math.min(100, Math.max(18, d.total * 12)) : 6;
+                      return (
+                        <div key={d.date} className="flex flex-col items-center gap-1 h-full justify-end" title={`${d.date}: ${d.total} review`}>
+                          <span className="text-[9px] font-mono opacity-65">{d.total > 0 ? d.total : ''}</span>
+                          <div className="w-full rounded-t-md overflow-hidden flex flex-col justify-end transition-all"
+                            style={{ height: `${heightPct}%` }}>
+                            {d.fail > 0 && <div className="w-full bg-rose-500" style={{ height: `${(d.fail / d.total) * 100}%` }} />}
+                            <div className={`w-full ${d.total > 0 ? 'bg-emerald-600' : 'bg-slate-500/15'}`}
+                              style={{ height: d.total > 0 ? `${(d.pass / d.total) * 100}%` : '100%' }} />
+                          </div>
+                          <span className="text-[9px] font-mono opacity-60">{d.dayNum}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 5: LATIH (R3) */}
+        {activeTab === 'latih' && (
           <div className={`rounded-3xl p-8 text-center ${ceramicCard}`}>
             <MapPin className="w-12 h-12 text-amber-500 mx-auto mb-3" />
-            <h3 className="text-lg font-bold capitalize">Wilayah {activeTab}</h3>
+            <h3 className="text-lg font-bold">Wilayah Latih (Rilis R3)</h3>
             <p className="text-xs opacity-70 mt-1 max-w-sm mx-auto">
-              Segera dibuka pada Rilis R2 (Flashcard Spaced Repetition Anki SM-2) dan Rilis R3 (Bank Soal & Kalkulator Geografi).
+              Segera dibuka pada Rilis R3: Bank Soal OSN Geografi interaktif + 4 Kalkulator Perpetaan & Iklim (Skala, Kontur CI, Schmidt-Ferguson, Oldeman).
             </p>
           </div>
         )}
       </main>
 
-      {/* Floating Pill Navbar ala web21.pdf dengan Tombol Aktif Bulat Bercahaya */}
+      {/* Floating Pill Navbar */}
       <nav className="fixed bottom-3 inset-x-0 z-30 px-4">
         <div className={`max-w-md mx-auto flex justify-around items-center px-2 py-2 rounded-full backdrop-blur-2xl border shadow-[0_10px_35px_rgba(15,23,42,0.12)] ${
           darkMode
