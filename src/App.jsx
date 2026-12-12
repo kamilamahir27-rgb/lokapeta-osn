@@ -2,10 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from './supabaseClient';
 import {
   Compass, Clock, Calendar, Moon, Sun, Play, Pause, Square,
-  LogOut, Plus, Trash2, MapPin, Award, BookOpen, Layers,
+  LogOut, Plus, Trash2, BookOpen, Layers,
   Flame, Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
   Pencil, Check, X, SkipForward, Coffee,
-  Trophy, CloudCheck, RotateCw, BarChart3, Brain, Calculator, HelpCircle, ArrowRight
+  Trophy, CloudCheck, RotateCw, BarChart3, Brain, Calculator, HelpCircle, ArrowRight,
+  Sliders, Link2, FileText, Medal, Shuffle, ChevronDown, ChevronUp
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -63,7 +64,6 @@ const SILABUS_LENGKAP = [
   },
 ];
 
-// 26 Kartu Starter OSN Geografi
 const STARTER_FLASHCARDS = [
   { kode_materi: 'A', depan: 'Apa perbedaan utama kondisi El Niño vs La Niña di wilayah Indonesia?', belakang: 'El Niño: Suhu muka laut Pasifik Timur menghangat, tekanan udara di Indonesia naik → kemarau panjang / kekeringan. La Niña: Pasifik Timur mendingin, uap air menumpuk di Indonesia → curah hujan tinggi / banjir.' },
   { kode_materi: 'A', depan: 'Sebutkan kriteria klasifikasi iklim Schmidt-Ferguson!', belakang: 'Berdasarkan rasio Q = (Rata-rata bulan kering ÷ Rata-rata bulan basah) × 100%. Bulan kering: CH < 60 mm; Bulan lembab: 60–100 mm; Bulan basah: CH > 100 mm.' },
@@ -93,7 +93,6 @@ const STARTER_FLASHCARDS = [
   { kode_materi: 'M', depan: 'Bagaimana cara membedakan lembah sungai dan punggungan bukit pada garis kontur?', belakang: 'Garis kontur berbentuk huruf V atau U: jika ujung lancip V mengarah ke elevasi lebih TINGGI (hulu), itu adalah LEMBAH / SUNGAI. Jika ujung V mengarah ke elevasi lebih RENDAH, itu adalah PUNGGUNGAN.' },
 ];
 
-// 26 Soal Latihan OSN Geografi (2 per sektor A–M)
 const BANK_SOAL_OSN = [
   {
     id: 'A1', kode: 'A',
@@ -456,7 +455,15 @@ export default function App() {
   const [topicProgress, setTopicProgress] = useState([]);
   const [expandedMateri, setExpandedMateri] = useState('A');
 
-  // Data R2: Flashcard SM-2
+  // R4-A Poin 1: Modal 12 Jenjang Pangkat & Log Mutasi XP
+  const [showRankModal, setShowRankModal] = useState(false);
+
+  // R4-A Poin 3: Catatan & Tautan per Submateri Silabus
+  const [editingSubKey, setEditingSubKey] = useState(null);
+  const [subCatatanInput, setSubCatatanInput] = useState('');
+  const [subTautanInput, setSubTautanInput] = useState('');
+
+  // Data R2 + R4-A Poin 4: Flashcard SM-2, Edit Kartu & Cram Mode
   const [flashcards, setFlashcards] = useState([]);
   const [flashReviews, setFlashReviews] = useState([]);
   const [flashSubTab, setFlashSubTab] = useState('review');
@@ -467,27 +474,28 @@ export default function App() {
   const [newCardBack, setNewCardBack] = useState('');
   const [loadingStarter, setLoadingStarter] = useState(false);
 
+  const [isCramMode, setIsCramMode] = useState(false);
+  const [cramIndex, setCramIndex] = useState(0);
+  const [editingCardId, setEditingCardId] = useState(null);
+  const [editCardKode, setEditCardKode] = useState('A');
+  const [editCardFront, setEditCardFront] = useState('');
+  const [editCardBack, setEditCardBack] = useState('');
+
   // Data R3: Bank Soal OSN & 4 Kalkulator Geografi
-  const [latihSubTab, setLatihSubTab] = useState('kuis'); // 'kuis' | 'kalkulator'
+  const [latihSubTab, setLatihSubTab] = useState('kuis');
   const [quizFilterKode, setQuizFilterKode] = useState('ALL');
   const [quizIndex, setQuizIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [quizAttempts, setQuizAttempts] = useState([]);
 
-  // Kalkulator 1: Skala Peta
+  // Kalkulator Geografi
   const [calcSkala, setCalcSkala] = useState('50000');
   const [calcJarakPeta, setCalcJarakPeta] = useState('4');
-
-  // Kalkulator 2: Kontur (CI) & Kemiringan Lereng
   const [calcKonturSkala, setCalcKonturSkala] = useState('25000');
   const [calcBedaKontur, setCalcBedaKontur] = useState('4');
   const [calcKonturJP, setCalcKonturJP] = useState('4');
-
-  // Kalkulator 3: Iklim Schmidt-Ferguson
   const [sfBulanKering, setSfBulanKering] = useState('3');
   const [sfBulanBasah, setSfBulanBasah] = useState('7');
-
-  // Kalkulator 4: Agroklimat Oldeman
   const [oldemanBB, setOldemanBB] = useState('7');
   const [oldemanBK, setOldemanBK] = useState('2');
 
@@ -499,10 +507,16 @@ export default function App() {
   const [editDate, setEditDate] = useState('');
   const [editStatus, setEditStatus] = useState('');
 
-  // Timer & Siklus Pomodoro
+  // Timer & Siklus Pomodoro + R4-A Poin 2: Kustomisasi Durasi & Auto-Start
   const [timerMode, setTimerMode] = useState('pomodoro');
   const [pomoPhase, setPomoPhase] = useState('focus');
   const [pomoCycleCount, setPomoCycleCount] = useState(1);
+  const [customFocusMins, setCustomFocusMins] = useState(25);
+  const [customShortMins, setCustomShortMins] = useState(5);
+  const [customLongMins, setCustomLongMins] = useState(15);
+  const [autoStartNext, setAutoStartNext] = useState(false);
+  const [showTimerSettings, setShowTimerSettings] = useState(false);
+
   const [selectedKode, setSelectedKode] = useState('A');
   const [isRunning, setIsRunning] = useState(false);
   const [accumulatedSecs, setAccumulatedSecs] = useState(0);
@@ -555,9 +569,9 @@ export default function App() {
 
   function getTargetSeconds() {
     if (timerMode === '5menit') return 5 * 60;
-    if (pomoPhase === 'focus') return 25 * 60;
-    if (pomoPhase === 'shortBreak') return 5 * 60;
-    return 15 * 60;
+    if (pomoPhase === 'focus') return Math.max(1, customFocusMins) * 60;
+    if (pomoPhase === 'shortBreak') return Math.max(1, customShortMins) * 60;
+    return Math.max(1, customLongMins) * 60;
   }
 
   useEffect(() => {
@@ -585,7 +599,7 @@ export default function App() {
       }
     }
     return () => clearInterval(interval);
-  }, [isRunning, accumulatedSecs, timerMode, pomoPhase, pomoCycleCount]);
+  }, [isRunning, accumulatedSecs, timerMode, pomoPhase, pomoCycleCount, customFocusMins, customShortMins, customLongMins]);
 
   async function handlePhaseComplete(targetSecs) {
     setIsRunning(false);
@@ -603,19 +617,27 @@ export default function App() {
       await saveFocusSession(targetSecs);
       if (pomoCycleCount % 4 === 0) {
         setPomoPhase('longBreak');
-        setDisplaySecs(15 * 60);
-        showToast(`Siklus #${pomoCycleCount} selesai! Istirahat Panjang 15 menit.`);
+        setDisplaySecs(customLongMins * 60);
+        showToast(`Siklus #${pomoCycleCount} selesai! Istirahat Panjang ${customLongMins} menit.`);
       } else {
         setPomoPhase('shortBreak');
-        setDisplaySecs(5 * 60);
-        showToast(`Siklus #${pomoCycleCount} selesai! Istirahat Pendek 5 menit.`);
+        setDisplaySecs(customShortMins * 60);
+        showToast(`Siklus #${pomoCycleCount} selesai! Istirahat Pendek ${customShortMins} menit.`);
+      }
+      if (autoStartNext) {
+        startTimeRef.current = Date.now();
+        setIsRunning(true);
       }
     } else {
       const nextCycle = pomoPhase === 'longBreak' ? 1 : pomoCycleCount + 1;
       setPomoCycleCount(nextCycle);
       setPomoPhase('focus');
-      setDisplaySecs(25 * 60);
+      setDisplaySecs(customFocusMins * 60);
       showToast(`Istirahat selesai! Siap masuk Siklus Fokus #${nextCycle}.`);
+      if (autoStartNext) {
+        startTimeRef.current = Date.now();
+        setIsRunning(true);
+      }
     }
   }
 
@@ -623,9 +645,9 @@ export default function App() {
     if (isRunning) return;
     setAccumulatedSecs(0);
     setPomoPhase(phase);
-    if (phase === 'focus') setDisplaySecs(25 * 60);
-    else if (phase === 'shortBreak') setDisplaySecs(5 * 60);
-    else setDisplaySecs(15 * 60);
+    if (phase === 'focus') setDisplaySecs(customFocusMins * 60);
+    else if (phase === 'shortBreak') setDisplaySecs(customShortMins * 60);
+    else setDisplaySecs(customLongMins * 60);
   }
 
   async function handleAuth(e) {
@@ -697,7 +719,7 @@ export default function App() {
     } else if (session) {
       const defaultMissions = [
         { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_5m', judul: 'Pemanasan ekspedisi minimal 5 menit', xp_reward: 50, selesai: false },
-        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_25m', judul: 'Selesaikan 1 siklus Pomodoro fokus (25 menit)', xp_reward: 100, selesai: false },
+        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_25m', judul: 'Selesaikan 1 siklus Pomodoro fokus', xp_reward: 100, selesai: false },
         { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_silabus', judul: 'Petakan progres 1 submateri di Silabus', xp_reward: 75, selesai: false },
       ];
       const { data: inserted } = await supabase.from('daily_missions').insert(defaultMissions).select();
@@ -719,7 +741,7 @@ export default function App() {
     fetchOrInitMissions();
   }
 
-  // FUNGSI FLASHCARD R2
+  // FUNGSI FLASHCARD R2 + R4-A (Edit & Cram Mode)
   async function handleLoadStarterDeck() {
     setLoadingStarter(true);
     const today = getTodayWIB();
@@ -767,6 +789,28 @@ export default function App() {
     }
   }
 
+  function startEditingCard(c) {
+    setEditingCardId(c.id);
+    setEditCardKode(c.kode_materi);
+    setEditCardFront(c.depan);
+    setEditCardBack(c.belakang);
+  }
+
+  async function handleSaveEditCard(id) {
+    if (!editCardFront.trim() || !editCardBack.trim()) return;
+    const { error } = await supabase.from('flashcards').update({
+      kode_materi: editCardKode,
+      depan: editCardFront.trim(),
+      belakang: editCardBack.trim(),
+    }).eq('id', id);
+    if (!error) {
+      setEditingCardId(null);
+      await fetchFlashcards();
+      updateSyncTimestamp();
+      showToast('Kartu berhasil diperbarui!');
+    }
+  }
+
   async function handleDeleteFlashcard(id) {
     await supabase.from('flashcards').delete().eq('id', id);
     fetchFlashcards();
@@ -774,6 +818,13 @@ export default function App() {
   }
 
   async function handleRateFlashcard(card, quality) {
+    if (isCramMode) {
+      setIsFlipped(false);
+      setCramIndex(prev => prev + 1);
+      showToast('Latihan Bebas: Lanjut ke kartu berikutnya');
+      return;
+    }
+
     const updated = calculateSM2(card, quality);
     const today = getTodayWIB();
 
@@ -914,6 +965,14 @@ export default function App() {
     if (xp) showToast(`Tersimpan! +${xp} XP diperoleh!`);
   }
 
+  // R4-A Poin 2: Hapus Riwayat Sesi Belajar
+  async function handleDeleteSession(id) {
+    await supabase.from('study_sessions').delete().eq('id', id);
+    fetchSessions();
+    updateSyncTimestamp();
+    showToast('Riwayat sesi dihapus.');
+  }
+
   async function handleUseStrategicPause() {
     const today = getTodayWIB();
     const todaySum = dailySummaries.find(d => d.tanggal_wib === today);
@@ -945,6 +1004,8 @@ export default function App() {
       nama_submateri: namaSubmateri,
       status: nextStatus,
       pemahaman: pemahamanMap[nextStatus],
+      catatan: existing?.catatan || '',
+      tautan: existing?.tautan || '',
       updated_at: new Date().toISOString()
     }, { onConflict: 'user_id,kode_materi,nama_submateri' });
 
@@ -959,6 +1020,57 @@ export default function App() {
     await completeMission('misi_silabus');
     fetchTopicProgress();
     updateSyncTimestamp();
+  }
+
+  // R4-A Poin 3: Simpan Catatan & Tautan Referensi per Subbab
+  function openSubNoteEditor(kodeMateri, namaSubmateri) {
+    const key = `${kodeMateri}::${namaSubmateri}`;
+    if (editingSubKey === key) {
+      setEditingSubKey(null);
+      return;
+    }
+    const existing = topicProgress.find(t => t.kode_materi === kodeMateri && t.nama_submateri === namaSubmateri);
+    setEditingSubKey(key);
+    setSubCatatanInput(existing?.catatan || '');
+    setSubTautanInput(existing?.tautan || '');
+  }
+
+  async function handleSaveSubNote(kodeMateri, namaSubmateri) {
+    const existing = topicProgress.find(t => t.kode_materi === kodeMateri && t.nama_submateri === namaSubmateri);
+    await supabase.from('topic_progress').upsert({
+      user_id: session.user.id,
+      kode_materi: kodeMateri,
+      nama_submateri: namaSubmateri,
+      status: existing?.status || 'Learning',
+      pemahaman: existing?.pemahaman || 35,
+      catatan: subCatatanInput.trim(),
+      tautan: subTautanInput.trim(),
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id,kode_materi,nama_submateri' });
+
+    setEditingSubKey(null);
+    await fetchTopicProgress();
+    updateSyncTimestamp();
+    showToast('Catatan & tautan materi disimpan!');
+  }
+
+  // R4-A Poin 3: Tombol Pintas "Belajar Bab Ini"
+  function jumpToSectorTool(kode, targetTab) {
+    if (targetTab === 'ekspedisi') {
+      if (!isRunning && accumulatedSecs === 0) setSelectedKode(kode);
+      setActiveTab('ekspedisi');
+    } else if (targetTab === 'kartu') {
+      setFlashFilterKode(kode);
+      setFlashSubTab('review');
+      setIsFlipped(false);
+      setActiveTab('kartu');
+    } else if (targetTab === 'latih') {
+      setQuizFilterKode(kode);
+      setQuizIndex(0);
+      setSelectedOption(null);
+      setLatihSubTab('kuis');
+      setActiveTab('latih');
+    }
   }
 
   async function handleAddEvent(e) {
@@ -1067,13 +1179,14 @@ export default function App() {
     return Math.ceil(diff / (1000 * 60 * 60 * 24));
   }
 
+  // Flashcard Filtering (Due Mode vs Cram Mode)
   const todayWIB = getTodayWIB();
-  const dueCards = flashcards.filter(c => {
-    const matchDue = c.due_date <= todayWIB;
-    const matchFilter = flashFilterKode === 'ALL' || c.kode_materi === flashFilterKode;
-    return matchDue && matchFilter;
-  });
-  const activeCard = dueCards[0] || null;
+  const filteredAllCards = flashcards.filter(c => flashFilterKode === 'ALL' || c.kode_materi === flashFilterKode);
+  const dueCards = filteredAllCards.filter(c => c.due_date <= todayWIB);
+  const activeCard = isCramMode
+    ? (filteredAllCards[cramIndex % Math.max(1, filteredAllCards.length)] || null)
+    : (dueCards[0] || null);
+
   const newCardsCount = flashcards.filter(c => c.repetitions === 0).length;
   const learningCardsCount = flashcards.filter(c => c.repetitions > 0 && c.interval_days < 21).length;
   const matureCardsCount = flashcards.filter(c => c.interval_days >= 21).length;
@@ -1095,7 +1208,7 @@ export default function App() {
     return arr;
   }
 
-  // Perhitungan 4 Kalkulator Geografi
+  // Kalkulator Geografi
   const skalaVal = Math.max(1, Number(calcSkala) || 50000);
   const jpVal = Math.max(0, Number(calcJarakPeta) || 0);
   const jarakSebenarnyaKm = ((jpVal * skalaVal) / 100000).toFixed(2);
@@ -1144,8 +1257,29 @@ export default function App() {
   const quizCorrectCount = quizAttempts.filter(q => q.benar).length;
   const quizAccuracy = quizAttempts.length > 0 ? Math.round((quizCorrectCount / quizAttempts.length) * 100) : 0;
 
+  // R4-A Poin 1: Data Lencana Pencapaian & Distribusi Jam per Sektor A–M
   const totalDetikSemua = sessions.reduce((acc, item) => acc + item.durasi_detik, 0);
-  const totalJam = (totalDetikSemua / 3600).toFixed(1);
+  const totalJamNum = totalDetikSemua / 3600;
+  const totalJam = totalJamNum.toFixed(1);
+  const masteredCount = topicProgress.filter(t => t.status === 'Mastered').length;
+
+  const BADGES_LIST = [
+    { id: 'b1', nama: 'Langkah Pertama', syarat: 'Selesaikan 1 sesi belajar', unlocked: sessions.length >= 1 },
+    { id: 'b2', nama: 'Api Konsisten', syarat: 'Capai Streak 3 hari', unlocked: activeStreak >= 3 },
+    { id: 'b3', nama: 'Ekspedisi 5 Jam', syarat: 'Total 5 jam fokus', unlocked: totalJamNum >= 5 },
+    { id: 'b4', nama: 'Kolektor Dek', syarat: 'Miliki ≥25 flashcard', unlocked: flashcards.length >= 25 },
+    { id: 'b5', nama: 'Memori Baja', syarat: 'Review ≥20 flashcard', unlocked: flashReviews.length >= 20 },
+    { id: 'b6', nama: 'Kartografer Tajam', syarat: 'Jawab benar ≥10 soal', unlocked: quizCorrectCount >= 10 },
+    { id: 'b7', nama: 'Penguasa Bab', syarat: 'Mastered ≥5 submateri', unlocked: masteredCount >= 5 },
+    { id: 'b8', nama: 'Surveyor Lapangan', syarat: 'Capai 1.500 XP', unlocked: totalXP >= 1500 },
+  ];
+
+  const sectorHoursData = SILABUS_LENGKAP.map(m => {
+    const secs = sessions.filter(s => s.kode_materi === m.kode).reduce((a, b) => a + b.durasi_detik, 0);
+    return { kode: m.kode, nama: m.nama, hours: +(secs / 3600).toFixed(2), target: m.targetJam };
+  });
+  const maxSectorHours = Math.max(1, ...sectorHoursData.map(d => d.hours));
+
   const nearestEvent = events[0];
   const nearestDaysLeft = nearestEvent ? Math.max(0, getDaysLeft(nearestEvent.tanggal_target)) : 0;
   const completedMissionsCount = missions.filter(m => m.selesai).length;
@@ -1223,6 +1357,64 @@ export default function App() {
         </div>
       )}
 
+      {/* MODAL 12 JENJANG PANGKAT & LOG MUTASI XP (R4-A Poin 1) */}
+      {showRankModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
+          <div className={`max-w-lg w-full max-h-[85vh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-5 ${ceramicCard}`}>
+            <div className="flex items-center justify-between border-b border-slate-500/15 pb-3">
+              <div>
+                <h3 className="font-extrabold text-base">12 Jenjang Pangkat & Log XP</h3>
+                <p className="text-xs opacity-65">Total XP saat ini: {totalXP.toLocaleString('id-ID')} XP</p>
+              </div>
+              <button onClick={() => setShowRankModal(false)}
+                className="p-2 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wider opacity-70 mb-2">Tangga Elevasi Ekspedisi</p>
+              <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                {PANGKAT_LIST.map(p => {
+                  const isCurrent = p.lvl === currentRank.lvl;
+                  const unlocked = totalXP >= p.min;
+                  return (
+                    <div key={p.lvl} className={`p-2.5 rounded-2xl flex items-center justify-between text-xs ${
+                      isCurrent ? 'bg-emerald-600/20 border border-emerald-500 font-bold' : unlocked ? ceramicInner : `${ceramicInner} opacity-50`
+                    }`}>
+                      <div>
+                        <span className="font-mono mr-2">#{p.lvl}</span>
+                        <span>{p.nama}</span>
+                      </div>
+                      <div className="text-right font-mono text-[11px]">
+                        <span className="text-emerald-700 dark:text-emerald-300 font-bold mr-2">{p.elevasi}</span>
+                        <span className="opacity-70">{p.min.toLocaleString('id-ID')} XP</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wider opacity-70 mb-2">Log Mutasi XP Terbaru ({xpEvents.length})</p>
+              {xpEvents.length === 0 ? (
+                <p className="text-xs opacity-60 text-center py-4">Belum ada catatan XP masuk.</p>
+              ) : (
+                <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                  {xpEvents.slice(0, 25).map(ev => (
+                    <div key={ev.id} className={`p-2.5 rounded-xl flex items-center justify-between text-xs ${ceramicInner}`}>
+                      <span className="truncate pr-2">{ev.sumber}</span>
+                      <span className="font-mono font-bold text-amber-700 dark:text-amber-300 shrink-0">+{ev.jumlah} XP</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <header className={`sticky top-0 z-20 backdrop-blur-2xl border-b px-4 py-3 ${
         darkMode ? 'bg-slate-950/60 border-white/10' : 'bg-white/60 border-white/90 shadow-[0_4px_20px_rgba(15,23,42,0.04)]'
@@ -1235,9 +1427,10 @@ export default function App() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-base tracking-tight leading-none">LokaPeta</h1>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25">
+                <button onClick={() => setShowRankModal(true)}
+                  className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25 cursor-pointer hover:bg-emerald-500/25">
                   {currentRank.elevasi}
-                </span>
+                </button>
               </div>
               <p className="text-[11px] font-medium opacity-70 mt-0.5">
                 {formatTanggalHariIni()}
@@ -1300,16 +1493,17 @@ export default function App() {
                   <p className="text-[10px] font-mono opacity-60 mt-0.5">≥20m / hari</p>
                 </div>
 
-                <div className={`p-3 rounded-2xl ${ceramicInner}`}>
+                <div onClick={() => setShowRankModal(true)} className={`p-3 rounded-2xl cursor-pointer ${ceramicInner}`}>
                   <p className="text-[11px] font-semibold opacity-65">Total XP</p>
                   <p className="text-xl sm:text-2xl font-black text-sky-700 dark:text-sky-300 mt-0.5">
                     {totalXP.toLocaleString('id-ID')}
                   </p>
-                  <p className="text-[10px] font-mono opacity-60 mt-0.5">{totalJam} Jam Fokus</p>
+                  <p className="text-[10px] font-mono opacity-60 mt-0.5">Klik Log XP ↗</p>
                 </div>
               </div>
 
-              <div className={`mt-4 p-4 rounded-2xl ${ceramicInner}`}>
+              {/* Kartu Pangkat (Klik untuk buka 12 Jenjang Pangkat & Log XP) */}
+              <div onClick={() => setShowRankModal(true)} className={`mt-4 p-4 rounded-2xl cursor-pointer transition ${ceramicInner}`}>
                 <div className="flex items-center justify-between text-xs mb-1.5">
                   <span className="font-extrabold tracking-wide text-emerald-800 dark:text-emerald-300">
                     TINGKAT {currentRank.lvl}: {currentRank.nama}
@@ -1325,7 +1519,7 @@ export default function App() {
                   />
                 </div>
                 <div className="flex items-center justify-between text-[11px] opacity-70 mt-2">
-                  <span>Elevasi: <strong>{currentRank.elevasi}</strong></span>
+                  <span>Elevasi: <strong>{currentRank.elevasi}</strong> (Lihat 12 Pangkat)</span>
                   <span>
                     {nextRank ? `${(nextRank.min - totalXP).toLocaleString('id-ID')} XP menuju ${nextRank.nama}` : 'Puncak Tertinggi!'}
                   </span>
@@ -1391,6 +1585,54 @@ export default function App() {
                     </span>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            {/* Koleksi Lencana Pencapaian (R4-A Poin 1) */}
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-extrabold text-sm flex items-center gap-2">
+                  <Medal className="w-4 h-4 text-amber-600 dark:text-amber-400" /> Koleksi Lencana Ekspedisi
+                </h3>
+                <span className="text-xs font-mono opacity-65">
+                  {BADGES_LIST.filter(b => b.unlocked).length}/{BADGES_LIST.length} Terbuka
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {BADGES_LIST.map(b => (
+                  <div key={b.id} className={`p-3 rounded-2xl text-center transition ${
+                    b.unlocked ? 'bg-amber-500/15 border border-amber-500/35' : `${ceramicInner} opacity-45 grayscale`
+                  }`}>
+                    <Medal className={`w-6 h-6 mx-auto mb-1 ${b.unlocked ? 'text-amber-600 dark:text-amber-300' : 'opacity-50'}`} />
+                    <p className="font-extrabold text-[11px] leading-tight">{b.nama}</p>
+                    <p className="text-[9.5px] opacity-70 mt-1 leading-tight">{b.syarat}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Distribusi Jam Belajar per Sektor A–M (R4-A Poin 1) */}
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-extrabold text-sm flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Distribusi Jam per Sektor (A–M)
+                </h3>
+                <span className="text-[11px] font-mono opacity-65">Total {totalJam} Jam</span>
+              </div>
+              <div className="space-y-2">
+                {sectorHoursData.map(sec => {
+                  const pct = Math.min(100, Math.round((sec.hours / maxSectorHours) * 100));
+                  return (
+                    <div key={sec.kode} className="flex items-center gap-2 text-xs">
+                      <span className="w-6 font-mono font-bold text-emerald-800 dark:text-emerald-300">{sec.kode}</span>
+                      <div className="flex-1 h-2.5 rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-emerald-600 to-teal-500 rounded-full"
+                          style={{ width: `${sec.hours > 0 ? Math.max(6, pct) : 0}%` }} />
+                      </div>
+                      <span className="w-16 text-right font-mono text-[11px] opacity-75">{sec.hours}j</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -1508,10 +1750,10 @@ export default function App() {
           </>
         )}
 
-        {/* TAB 2: EKSPEDISI (TIMER POMODORO SIKLUS) */}
+        {/* TAB 2: EKSPEDISI (TIMER POMODORO SIKLUS + KUSTOM DURASI) */}
         {activeTab === 'ekspedisi' && (
           <>
-            <div className="flex justify-center">
+            <div className="flex items-center justify-center gap-2">
               <div className={`inline-flex p-1 rounded-2xl backdrop-blur-2xl border ${
                 darkMode ? 'bg-white/5 border-white/15' : 'bg-white/70 border-white shadow-sm'
               }`}>
@@ -1535,7 +1777,47 @@ export default function App() {
                   </button>
                 ))}
               </div>
+
+              {/* Tombol Pengaturan Durasi Pomodoro (R4-A Poin 2) */}
+              {timerMode === 'pomodoro' && (
+                <button onClick={() => setShowTimerSettings(!showTimerSettings)}
+                  title="Atur Durasi Pomodoro"
+                  className={`p-2 rounded-2xl cursor-pointer transition ${ceramicInner}`}>
+                  <Sliders className="w-4 h-4" />
+                </button>
+              )}
             </div>
+
+            {/* Panel Pengaturan Durasi Kustom Pomodoro */}
+            {timerMode === 'pomodoro' && showTimerSettings && (
+              <div className={`rounded-3xl p-4 space-y-3 ${ceramicCard}`}>
+                <p className="text-xs font-extrabold">Kustomisasi Durasi Siklus (Menit)</p>
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="block text-[10px] font-mono opacity-70 mb-1">Fokus</label>
+                    <input type="number" min="1" max="120" value={customFocusMins}
+                      onChange={e => { const v = Math.max(1, Number(e.target.value)); setCustomFocusMins(v); if (!isRunning && pomoPhase === 'focus') setDisplaySecs(v * 60); }}
+                      className={`w-full px-3 py-1.5 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono opacity-70 mb-1">Short Break</label>
+                    <input type="number" min="1" max="60" value={customShortMins}
+                      onChange={e => { const v = Math.max(1, Number(e.target.value)); setCustomShortMins(v); if (!isRunning && pomoPhase === 'shortBreak') setDisplaySecs(v * 60); }}
+                      className={`w-full px-3 py-1.5 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono opacity-70 mb-1">Long Break</label>
+                    <input type="number" min="1" max="60" value={customLongMins}
+                      onChange={e => { const v = Math.max(1, Number(e.target.value)); setCustomLongMins(v); if (!isRunning && pomoPhase === 'longBreak') setDisplaySecs(v * 60); }}
+                      className={`w-full px-3 py-1.5 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <input type="checkbox" checked={autoStartNext} onChange={e => setAutoStartNext(e.target.checked)} />
+                  Otomatis mulai fase berikutnya setelah bel berbunyi
+                </label>
+              </div>
+            )}
 
             <div className={`rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden ${ceramicCard}`}>
               {timerMode === 'pomodoro' && (
@@ -1543,9 +1825,9 @@ export default function App() {
                   darkMode ? 'bg-white/5 border-white/10' : 'bg-slate-900/5 border-white'
                 }`}>
                   {[
-                    { id: 'focus', label: 'Fokus (25m)' },
-                    { id: 'shortBreak', label: 'Short Break (5m)' },
-                    { id: 'longBreak', label: 'Long Break (15m)' },
+                    { id: 'focus', label: `Fokus (${customFocusMins}m)` },
+                    { id: 'shortBreak', label: `Short (${customShortMins}m)` },
+                    { id: 'longBreak', label: `Long (${customLongMins}m)` },
                   ].map(ph => (
                     <button key={ph.id}
                       onClick={() => switchPomoPhase(ph.id)}
@@ -1593,7 +1875,7 @@ export default function App() {
                 {timerMode === 'pomodoro' && (
                   <p className="text-xs font-mono font-bold opacity-70 mt-2">
                     Siklus #{pomoCycleCount} dari 4 •{' '}
-                    {pomoPhase === 'focus' ? 'Waktunya fokus!' : pomoPhase === 'shortBreak' ? 'Istirahat pendek 5 menit' : 'Istirahat panjang 15 menit'}
+                    {pomoPhase === 'focus' ? 'Waktunya fokus!' : pomoPhase === 'shortBreak' ? `Istirahat pendek ${customShortMins} menit` : `Istirahat panjang ${customLongMins} menit`}
                   </p>
                 )}
               </div>
@@ -1682,6 +1964,7 @@ export default function App() {
                 className={`w-full mt-3 px-3.5 py-2 text-xs rounded-xl ${ceramicInput}`} />
             </div>
 
+            {/* Riwayat Sesi Terbaru + Tombol Hapus (R4-A Poin 2) */}
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <h3 className="font-extrabold text-sm mb-3 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Riwayat Sesi Terbaru
@@ -1691,7 +1974,7 @@ export default function App() {
               ) : (
                 <div className="space-y-2.5">
                   {sessions.slice(0, 15).map(s => (
-                    <div key={s.id} className={`p-3.5 rounded-2xl flex items-center justify-between ${ceramicInner}`}>
+                    <div key={s.id} className={`p-3.5 rounded-2xl flex items-center justify-between gap-2 ${ceramicInner}`}>
                       <div>
                         <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 mr-2">
                           {s.kode_materi}
@@ -1699,9 +1982,16 @@ export default function App() {
                         <span className="font-bold text-sm">{s.nama_materi}</span>
                         <p className="text-xs opacity-65 mt-1">{s.refleksi}</p>
                       </div>
-                      <span className="font-mono font-bold text-sm text-emerald-700 dark:text-amber-300">
-                        {formatTime(s.durasi_detik)}
-                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-mono font-bold text-sm text-emerald-700 dark:text-amber-300">
+                          {formatTime(s.durasi_detik)}
+                        </span>
+                        <button onClick={() => handleDeleteSession(s.id)}
+                          title="Hapus sesi"
+                          className="p-1.5 rounded-lg opacity-50 hover:opacity-100 hover:bg-rose-500/20 hover:text-rose-500 cursor-pointer transition">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1710,7 +2000,7 @@ export default function App() {
           </>
         )}
 
-        {/* TAB 3: SILABUS */}
+        {/* TAB 3: SILABUS (DENGAN CATATAN PER SUBBAB & TOMBOL PINTAS BELAJAR BAB INI) */}
         {activeTab === 'silabus' && (
           <div className="space-y-3">
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -1718,7 +2008,7 @@ export default function App() {
                 <ListChecks className="w-5 h-5 text-emerald-700 dark:text-emerald-400" /> Atlas Silabus OSN Geografi
               </h2>
               <p className="text-xs opacity-70 mt-1">
-                Ketuk label status di kanan submateri untuk memperbarui penguasaan (+40 XP Reviewing, +100 XP Mastered).
+                Ketuk status untuk update progres (+40 XP Reviewing, +100 XP Mastered), atau ikon catatan untuk menyimpan ringkasan & link referensi.
               </p>
             </div>
 
@@ -1749,23 +2039,89 @@ export default function App() {
                   </button>
 
                   {isOpen && (
-                    <div className="px-4 pb-4 space-y-2 border-t border-slate-500/10 pt-3">
+                    <div className="px-4 pb-4 space-y-2.5 border-t border-slate-500/10 pt-3">
+                      {/* Tombol Pintas "Belajar Bab Ini" (R4-A Poin 3) */}
+                      <div className="flex flex-wrap gap-1.5 pb-1">
+                        <button onClick={() => jumpToSectorTool(mat.kode, 'ekspedisi')}
+                          className="px-3 py-1.5 rounded-xl bg-emerald-700/15 hover:bg-emerald-700/25 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer">
+                          <Clock className="w-3 h-3" /> Timer Bab {mat.kode}
+                        </button>
+                        <button onClick={() => jumpToSectorTool(mat.kode, 'kartu')}
+                          className="px-3 py-1.5 rounded-xl bg-sky-600/15 hover:bg-sky-600/25 text-sky-800 dark:text-sky-300 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer">
+                          <Layers className="w-3 h-3" /> Flashcard Bab {mat.kode}
+                        </button>
+                        <button onClick={() => jumpToSectorTool(mat.kode, 'latih')}
+                          className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-300 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer">
+                          <HelpCircle className="w-3 h-3" /> Soal Bab {mat.kode}
+                        </button>
+                      </div>
+
                       {mat.submateri.map(sub => {
                         const prog = topicProgress.find(t => t.kode_materi === mat.kode && t.nama_submateri === sub);
                         const status = prog ? prog.status : 'Not Started';
+                        const hasNote = Boolean(prog?.catatan || prog?.tautan);
+                        const subKey = `${mat.kode}::${sub}`;
+                        const isEditingNote = editingSubKey === subKey;
+
                         const badgeColors = {
                           'Not Started': 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20',
                           'Learning': 'bg-amber-500/20 text-amber-900 dark:text-amber-300 border-amber-500/35',
                           'Reviewing': 'bg-sky-500/20 text-sky-900 dark:text-sky-300 border-sky-500/35',
                           'Mastered': 'bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 border-emerald-500/35',
                         };
+
                         return (
-                          <div key={sub} className={`p-3 rounded-2xl flex items-center justify-between gap-2 ${ceramicInner}`}>
-                            <span className="text-xs font-semibold">{sub}</span>
-                            <button onClick={() => handleCycleTopicStatus(mat.kode, sub)}
-                              className={`px-3 py-1 rounded-xl text-[11px] font-bold border shrink-0 cursor-pointer transition ${badgeColors[status]}`}>
-                              {status}
-                            </button>
+                          <div key={sub} className={`p-3 rounded-2xl space-y-2 ${ceramicInner}`}>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold">{sub}</span>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button onClick={() => openSubNoteEditor(mat.kode, sub)}
+                                  title="Catatan & Tautan Referensi"
+                                  className={`p-1.5 rounded-lg cursor-pointer transition ${
+                                    hasNote ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'opacity-55 hover:opacity-100'
+                                  }`}>
+                                  <FileText className="w-3.5 h-3.5" />
+                                </button>
+                                <button onClick={() => handleCycleTopicStatus(mat.kode, sub)}
+                                  className={`px-3 py-1 rounded-xl text-[11px] font-bold border cursor-pointer transition ${badgeColors[status]}`}>
+                                  {status}
+                                </button>
+                              </div>
+                            </div>
+
+                            {hasNote && !isEditingNote && (
+                              <div className="text-[11px] opacity-80 pt-1 border-t border-slate-500/10 space-y-1">
+                                {prog.catatan && <p>{prog.catatan}</p>}
+                                {prog.tautan && (
+                                  <a href={prog.tautan.startsWith('http') ? prog.tautan : `https://${prog.tautan}`}
+                                    target="_blank" rel="noreferrer"
+                                    className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-300 font-semibold hover:underline">
+                                    <Link2 className="w-3 h-3" /> Buka Referensi Modul
+                                  </a>
+                                )}
+                              </div>
+                            )}
+
+                            {isEditingNote && (
+                              <div className="pt-2 border-t border-slate-500/15 space-y-2">
+                                <textarea rows="2" placeholder="Catatan ringkas rumus / konsep subbab ini..."
+                                  value={subCatatanInput} onChange={e => setSubCatatanInput(e.target.value)}
+                                  className={`w-full px-3 py-2 text-xs rounded-xl ${ceramicInput}`} />
+                                <input type="text" placeholder="Tautan PDF / Google Drive / Web referensi (opsional)..."
+                                  value={subTautanInput} onChange={e => setSubTautanInput(e.target.value)}
+                                  className={`w-full px-3 py-1.5 text-xs rounded-xl ${ceramicInput}`} />
+                                <div className="flex justify-end gap-1.5">
+                                  <button onClick={() => setEditingSubKey(null)}
+                                    className="px-3 py-1 rounded-lg text-xs bg-slate-500/15 cursor-pointer">
+                                    Batal
+                                  </button>
+                                  <button onClick={() => handleSaveSubNote(mat.kode, sub)}
+                                    className="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-700 text-white cursor-pointer">
+                                    Simpan Catatan
+                                  </button>
+                                </div>
+                              </div>
+                            )}
                           </div>
                         );
                       })}
@@ -1777,7 +2133,7 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 4: FLASHCARD SPACED REPETITION ANKI SM-2 */}
+        {/* TAB 4: FLASHCARD SPACED REPETITION ANKI SM-2 (+ CRAM MODE & EDIT KARTU) */}
         {activeTab === 'kartu' && (
           <div className="space-y-4">
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -1787,7 +2143,7 @@ export default function App() {
                     <Brain className="w-5 h-5 text-emerald-700 dark:text-emerald-400" /> Flashcard Geografi (SM-2)
                   </h2>
                   <p className="text-xs opacity-65 mt-0.5">
-                    Spaced Repetition • +10 XP setiap kartu yang di-review
+                    Spaced Repetition • +10 XP setiap review jatuh tempo
                   </p>
                 </div>
 
@@ -1822,8 +2178,8 @@ export default function App() {
 
             {flashSubTab === 'review' && (
               <>
-                <div className="flex items-center justify-between gap-2">
-                  <select value={flashFilterKode} onChange={e => { setFlashFilterKode(e.target.value); setIsFlipped(false); }}
+                <div className="flex items-center gap-2">
+                  <select value={flashFilterKode} onChange={e => { setFlashFilterKode(e.target.value); setIsFlipped(false); setCramIndex(0); }}
                     className={`flex-1 px-3.5 py-2.5 rounded-2xl text-xs font-bold ${ceramicInput}`}>
                     <option value="ALL" className={darkMode ? 'bg-slate-900' : 'bg-white'}>Semua Sektor Materi (A–M)</option>
                     {SILABUS_LENGKAP.map(m => (
@@ -1832,6 +2188,16 @@ export default function App() {
                       </option>
                     ))}
                   </select>
+
+                  {/* Toggle Mode Latihan Bebas / Cram Mode (R4-A Poin 4) */}
+                  {flashcards.length > 0 && (
+                    <button onClick={() => { setIsCramMode(!isCramMode); setIsFlipped(false); setCramIndex(0); }}
+                      className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition shrink-0 ${
+                        isCramMode ? 'bg-amber-500 text-slate-950 shadow' : ceramicInner
+                      }`}>
+                      <Shuffle className="w-3.5 h-3.5" /> {isCramMode ? 'Mode Bebas Aktif' : 'Latihan Bebas'}
+                    </button>
+                  )}
                 </div>
 
                 {flashcards.length === 0 ? (
@@ -1851,7 +2217,7 @@ export default function App() {
                     <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto mb-3" />
                     <h3 className="font-extrabold text-base">Semua Kartu Jatuh Tempo Selesai!</h3>
                     <p className="text-xs opacity-70 mt-1 max-w-sm mx-auto">
-                      Mantap! Tidak ada kartu yang perlu di-review lagi hari ini. Kamu bisa menambah kartu baru di tab <strong>Dek</strong>.
+                      Mantap! Tidak ada kartu jatuh tempo lagi hari ini. Klik tombol <strong>Latihan Bebas</strong> di kanan atas jika ingin mengulang semua kartu tanpa mengubah jadwal SM-2.
                     </p>
                   </div>
                 ) : (
@@ -1860,7 +2226,7 @@ export default function App() {
                       className={`rounded-3xl p-6 sm:p-7 min-h-[210px] flex flex-col justify-between cursor-pointer transition-all ${ceramicCard}`}>
                       <div className="flex items-center justify-between">
                         <span className="px-2.5 py-1 rounded-xl bg-emerald-600/15 border border-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-xs">
-                          Sektor {activeCard.kode_materi} • EF {activeCard.ease_factor}
+                          Sektor {activeCard.kode_materi} • {isCramMode ? `Cram ${(cramIndex % filteredAllCards.length) + 1}/${filteredAllCards.length}` : `EF ${activeCard.ease_factor}`}
                         </span>
                         <span className="text-[11px] font-mono opacity-60 flex items-center gap-1">
                           <RotateCw className="w-3 h-3" /> {isFlipped ? 'JAWABAN' : 'PERTANYAAN'}
@@ -1894,6 +2260,11 @@ export default function App() {
                         <button onClick={() => setIsFlipped(true)}
                           className="w-full py-3.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm rounded-2xl shadow-md cursor-pointer transition">
                           Tampilkan Jawaban
+                        </button>
+                      ) : isCramMode ? (
+                        <button onClick={() => handleRateFlashcard(activeCard, 4)}
+                          className="w-full py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm rounded-2xl shadow-md cursor-pointer transition">
+                          Kartu Berikutnya (Latihan Bebas)
                         </button>
                       ) : (
                         <div className="grid grid-cols-4 gap-2">
@@ -1953,28 +2324,69 @@ export default function App() {
                   </button>
                 </form>
 
+                {/* Daftar Semua Kartu + Edit Kartu (R4-A Poin 4) */}
                 <div className={`rounded-3xl p-5 space-y-2.5 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm mb-2">Semua Kartu di Dek ({flashcards.length})</h3>
-                  {flashcards.map(c => (
-                    <div key={c.id} className={`p-3.5 rounded-2xl flex items-start justify-between gap-3 ${ceramicInner}`}>
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="px-2 py-0.5 rounded-lg bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-[10px]">
-                            {c.kode_materi}
-                          </span>
-                          <span className="text-[10px] font-mono opacity-60">
-                            Jatuh tempo: {c.due_date} • Interval {c.interval_days}h
-                          </span>
+                  {flashcards.map(c => {
+                    const isEditing = editingCardId === c.id;
+                    if (isEditing) {
+                      return (
+                        <div key={c.id} className={`p-3.5 rounded-2xl space-y-2 ${ceramicInner} border-amber-500/60`}>
+                          <select value={editCardKode} onChange={e => setEditCardKode(e.target.value)}
+                            className={`w-full p-2 rounded-xl text-xs font-bold ${ceramicInput}`}>
+                            {SILABUS_LENGKAP.map(m => (
+                              <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
+                                [{m.kode}] {m.nama}
+                              </option>
+                            ))}
+                          </select>
+                          <input type="text" value={editCardFront} onChange={e => setEditCardFront(e.target.value)}
+                            className={`w-full px-3 py-2 text-xs rounded-xl ${ceramicInput}`} />
+                          <textarea rows="3" value={editCardBack} onChange={e => setEditCardBack(e.target.value)}
+                            className={`w-full px-3 py-2 text-xs rounded-xl ${ceramicInput}`} />
+                          <div className="flex justify-end gap-2">
+                            <button onClick={() => setEditingCardId(null)}
+                              className="px-3 py-1.5 rounded-xl text-xs bg-slate-500/15 cursor-pointer">
+                              Batal
+                            </button>
+                            <button onClick={() => handleSaveEditCard(c.id)}
+                              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 text-white cursor-pointer">
+                              Simpan Perubahan
+                            </button>
+                          </div>
                         </div>
-                        <p className="font-bold text-xs sm:text-sm">{c.depan}</p>
-                        <p className="text-xs opacity-70 mt-1">{c.belakang}</p>
+                      );
+                    }
+
+                    return (
+                      <div key={c.id} className={`p-3.5 rounded-2xl flex items-start justify-between gap-3 ${ceramicInner}`}>
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="px-2 py-0.5 rounded-lg bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-[10px]">
+                              {c.kode_materi}
+                            </span>
+                            <span className="text-[10px] font-mono opacity-60">
+                              Jatuh tempo: {c.due_date} • Interval {c.interval_days}h
+                            </span>
+                          </div>
+                          <p className="font-bold text-xs sm:text-sm">{c.depan}</p>
+                          <p className="text-xs opacity-70 mt-1">{c.belakang}</p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button onClick={() => startEditingCard(c)}
+                            title="Edit kartu"
+                            className="p-1.5 rounded-lg opacity-55 hover:opacity-100 hover:bg-amber-500/20 hover:text-amber-600 cursor-pointer">
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button onClick={() => handleDeleteFlashcard(c.id)}
+                            title="Hapus kartu"
+                            className="p-1.5 rounded-lg opacity-55 hover:opacity-100 hover:text-rose-500 cursor-pointer">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
-                      <button onClick={() => handleDeleteFlashcard(c.id)}
-                        className="p-1.5 rounded-lg opacity-55 hover:opacity-100 hover:text-rose-500 cursor-pointer shrink-0">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -2023,7 +2435,7 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 5 (RILIS R3): BANK SOAL OSN GEOGRAFI & 4 KALKULATOR GEOGRAFI */}
+        {/* TAB 5: BANK SOAL OSN GEOGRAFI & 4 KALKULATOR GEOGRAFI */}
         {activeTab === 'latih' && (
           <div className="space-y-4">
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -2038,7 +2450,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Sub-Navigasi: Bank Soal vs 4 Kalkulator Geografi */}
               <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-white/60 dark:border-white/10">
                 <button onClick={() => setLatihSubTab('kuis')}
                   className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
@@ -2050,12 +2461,11 @@ export default function App() {
                   className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                     latihSubTab === 'kalkulator' ? 'bg-emerald-700 text-white shadow' : 'opacity-70 hover:opacity-100'
                   }`}>
-                  <Calculator className="w-4 h-4" /> 4 Kalkulator Geografi
+                  <Calculator className="w-4 h-4" /> Kalkulator Geografi
                 </button>
               </div>
             </div>
 
-            {/* SUB-TAB 1: BANK SOAL OSN */}
             {latihSubTab === 'kuis' && (
               <div className="space-y-4">
                 <select value={quizFilterKode}
@@ -2125,10 +2535,8 @@ export default function App() {
               </div>
             )}
 
-            {/* SUB-TAB 2: 4 KALKULATOR PERPETAAN & IKLIM */}
             {latihSubTab === 'kalkulator' && (
               <div className="space-y-4">
-                {/* 1. Kalkulator Skala Peta */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     1. Kalkulator Skala & Jarak Peta
@@ -2153,7 +2561,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 2. Kalkulator Kontur (CI) & Kemiringan Lereng */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     2. Kalkulator Kontur (CI) & Kemiringan Lereng
@@ -2191,7 +2598,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 3. Kalkulator Klasifikasi Iklim Schmidt-Ferguson */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     3. Kalkulator Klasifikasi Iklim Schmidt-Ferguson
@@ -2219,7 +2625,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 4. Kalkulator Agroklimat Oldeman */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     4. Kalkulator Agroklimat Oldeman
