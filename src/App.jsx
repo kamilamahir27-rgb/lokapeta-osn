@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from './supabaseClient';
 import {
   Compass, Clock, Calendar, Moon, Sun, Play, Pause, Square,
-  LogOut, Plus, Trash2, MapPin, Award, BookOpen, Layers, Map,
+  LogOut, Plus, Trash2, MapPin, Award, BookOpen, Layers,
   Flame, Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
-  Pencil, Check, X, Navigation, Globe
+  Pencil, Check, X, Navigation, Crosshair
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -88,29 +88,74 @@ function getTodayWIB() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
 }
 
-// Komponen Latar Belakang Garis Kontur Topografi & Grid Koordinat
-function TopoBackdrop({ darkMode }) {
-  const strokeColor = darkMode ? 'rgba(52, 211, 153, 0.08)' : 'rgba(6, 95, 70, 0.08)';
-  const gridColor = darkMode ? 'rgba(148, 163, 184, 0.04)' : 'rgba(15, 23, 42, 0.04)';
+// Latar Belakang Peta Topografi Hipsometrik + Mawar Angin + Grid Lintang Bujur
+function CartographyBackdrop({ darkMode }) {
+  const contourMajor = darkMode ? 'rgba(52, 211, 153, 0.22)' : 'rgba(6, 95, 70, 0.22)';
+  const contourMinor = darkMode ? 'rgba(56, 189, 248, 0.12)' : 'rgba(180, 83, 9, 0.16)';
+  const gridLine = darkMode ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 23, 42, 0.08)';
+  const textFill = darkMode ? 'rgba(167, 243, 208, 0.28)' : 'rgba(6, 78, 59, 0.35)';
+
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {/* Glow Cahaya Ambient untuk Efek Glass */}
-      <div className={`absolute -top-32 -left-32 w-96 h-96 rounded-full blur-3xl ${darkMode ? 'bg-emerald-500/15' : 'bg-emerald-400/25'}`} />
-      <div className={`absolute top-1/3 -right-32 w-96 h-96 rounded-full blur-3xl ${darkMode ? 'bg-cyan-500/15' : 'bg-amber-300/25'}`} />
-      <div className={`absolute -bottom-32 left-1/4 w-96 h-96 rounded-full blur-3xl ${darkMode ? 'bg-indigo-500/15' : 'bg-teal-300/25'}`} />
+      {/* Gradasi Warna Peta Hipsometrik (Lautan - Dataran Rendah - Pegunungan) */}
+      <div
+        className="absolute inset-0 transition-opacity duration-500"
+        style={{
+          background: darkMode
+            ? 'radial-gradient(circle at 15% 15%, rgba(16,185,129,0.22), transparent 45%), radial-gradient(circle at 85% 30%, rgba(14,165,233,0.22), transparent 50%), radial-gradient(circle at 45% 85%, rgba(245,158,11,0.14), transparent 50%), #061018'
+            : 'radial-gradient(circle at 12% 12%, rgba(16,185,129,0.32), transparent 45%), radial-gradient(circle at 88% 22%, rgba(14,165,233,0.28), transparent 48%), radial-gradient(circle at 50% 60%, rgba(217,119,6,0.20), transparent 52%), radial-gradient(circle at 20% 90%, rgba(20,184,166,0.28), transparent 45%), #DCE5DF'
+        }}
+      />
 
-      {/* Pola Peta Topografi & Grid Lintang-Bujur */}
+      {/* Garis Kontur Topografi & Grid Koordinat Geografis */}
       <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <pattern id="topo-grid" width="160" height="160" patternUnits="userSpaceOnUse">
-            <path d="M 160 0 L 0 0 0 160" fill="none" stroke={gridColor} strokeWidth="1" />
-            <path d="M0,40 Q40,10 80,40 T160,40" fill="none" stroke={strokeColor} strokeWidth="1.2" />
-            <path d="M0,80 Q50,50 90,85 T160,80" fill="none" stroke={strokeColor} strokeWidth="1.2" />
-            <path d="M0,125 Q35,100 85,125 T160,125" fill="none" stroke={strokeColor} strokeWidth="1.2" />
-            <ellipse cx="80" cy="80" rx="28" ry="16" fill="none" stroke={strokeColor} strokeWidth="1" strokeDasharray="3 3" />
+          <pattern id="rbi-map" width="240" height="240" patternUnits="userSpaceOnUse">
+            {/* Grid Gratikul Lintang-Bujur */}
+            <path d="M 240 0 L 0 0 0 240" fill="none" stroke={gridLine} strokeWidth="1" />
+            <path d="M 120 0 L 120 240 M 0 120 L 240 120" fill="none" stroke={gridLine} strokeWidth="0.7" strokeDasharray="4 4" />
+
+            {/* Kontur Bukit & Lembah */}
+            <path d="M-20,50 C40,10 110,95 170,45 C205,15 230,45 260,35" fill="none" stroke={contourMajor} strokeWidth="1.5" />
+            <path d="M-20,75 C45,35 105,115 170,70 C205,40 230,70 260,60" fill="none" stroke={contourMinor} strokeWidth="1.1" />
+            <path d="M-20,165 C55,125 120,210 185,155 C215,130 235,155 260,145" fill="none" stroke={contourMajor} strokeWidth="1.5" />
+            <path d="M-20,190 C55,150 120,235 185,180 C215,155 235,180 260,170" fill="none" stroke={contourMinor} strokeWidth="1.1" />
+
+            {/* Puncak Kontur Tertutup + Titik Triangulasi */}
+            <ellipse cx="120" cy="115" rx="46" ry="26" transform="rotate(-14 120 115)" fill="none" stroke={contourMajor} strokeWidth="1.4" />
+            <ellipse cx="120" cy="115" rx="26" ry="13" transform="rotate(-14 120 115)" fill="none" stroke={contourMinor} strokeWidth="1.1" />
+            <polygon points="120,110 116,118 124,118" fill={contourMajor} />
+
+            {/* Label Koordinat & Elevasi */}
+            <text x="8" y="14" fill={textFill} fontSize="9" fontFamily="monospace">07°30'S 110°00'E</text>
+            <text x="148" y="106" fill={textFill} fontSize="8" fontFamily="monospace">▲ 2.930m</text>
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#topo-grid)" />
+        <rect width="100%" height="100%" fill="url(#rbi-map)" />
+      </svg>
+
+      {/* Garis Khatulistiwa (Equator) Melintang */}
+      <div className={`absolute top-1/2 inset-x-0 border-t border-dashed flex justify-between px-4 text-[9px] font-mono tracking-widest ${
+        darkMode ? 'border-amber-400/25 text-amber-300/40' : 'border-emerald-900/25 text-emerald-950/45'
+      }`}>
+        <span>0°00'00" EQUATOR</span>
+        <span>WGS 84 • MERCATOR</span>
+      </div>
+
+      {/* Mawar Angin (Compass Rose) Besar di Sudut Kanan Bawah */}
+      <svg
+        viewBox="0 0 200 200"
+        className={`w-80 h-80 fixed -bottom-16 -right-16 ${
+          darkMode ? 'text-emerald-300/10' : 'text-emerald-950/12'
+        }`}
+      >
+        <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" />
+        <circle cx="100" cy="100" r="68" fill="none" stroke="currentColor" strokeWidth="1" />
+        <polygon points="100,8 112,88 100,100 88,88" fill="currentColor" />
+        <polygon points="100,192 112,112 100,100 88,112" fill="currentColor" opacity="0.5" />
+        <polygon points="8,100 88,88 100,100 88,112" fill="currentColor" opacity="0.5" />
+        <polygon points="192,100 112,88 100,100 112,112" fill="currentColor" opacity="0.5" />
+        <text x="95" y="24" fontSize="12" fontWeight="bold" fill="currentColor">U</text>
       </svg>
     </div>
   );
@@ -124,8 +169,8 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(false);
   const [authMsg, setAuthMsg] = useState('');
 
-  // UI & Navigasi
-  const [darkMode, setDarkMode] = useState(true); // Default mode Samudra Malam agar glass makin menonjol
+  // UI & Navigasi (Default Light Mode sesuai permintaan)
+  const [darkMode, setDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState('markas');
   const [toastMsg, setToastMsg] = useState('');
 
@@ -424,7 +469,6 @@ export default function App() {
     fetchTopicProgress();
   }
 
-  // CRUD Countdown (Tambah, Edit Inline, Hapus)
   async function handleAddEvent(e) {
     e.preventDefault();
     if (!newEventName || !newEventDate) return;
@@ -521,57 +565,57 @@ export default function App() {
   const totalDetikSemua = sessions.reduce((acc, item) => acc + item.durasi_detik, 0);
   const totalJam = (totalDetikSemua / 3600).toFixed(1);
 
-  // Class Helper Glassmorphism
+  // KACA BENING DI LIGHT MODE MAUPUN DARK MODE
   const glassCard = darkMode
-    ? 'bg-slate-900/55 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.35)]'
-    : 'bg-white/65 backdrop-blur-xl border border-emerald-950/10 shadow-[0_8px_32px_rgba(6,78,59,0.08)]';
+    ? 'bg-slate-900/45 backdrop-blur-2xl border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.4)]'
+    : 'bg-white/35 backdrop-blur-2xl border border-white/75 shadow-[0_8px_32px_rgba(6,78,59,0.12)] ring-1 ring-emerald-950/5';
 
   const glassSubCard = darkMode
-    ? 'bg-white/5 backdrop-blur-md border border-white/10 hover:border-emerald-400/30'
-    : 'bg-white/75 backdrop-blur-md border border-emerald-900/10 hover:border-emerald-600/30';
+    ? 'bg-white/5 backdrop-blur-lg border border-white/10 hover:border-emerald-400/40'
+    : 'bg-white/45 backdrop-blur-lg border border-white/80 hover:border-emerald-600/40 shadow-sm';
 
   const glassInput = darkMode
-    ? 'bg-slate-950/60 border border-white/15 text-slate-100 placeholder-slate-400 focus:border-emerald-400 focus:outline-none'
-    : 'bg-white/80 border border-emerald-900/15 text-slate-800 placeholder-slate-400 focus:border-emerald-700 focus:outline-none';
+    ? 'bg-slate-950/50 border border-white/15 text-slate-100 placeholder-slate-400 focus:border-emerald-400 focus:outline-none backdrop-blur-md'
+    : 'bg-white/55 border border-white/85 text-slate-900 placeholder-slate-500 focus:border-emerald-700 focus:outline-none backdrop-blur-md';
 
-  // HALAMAN LOGIN GLASSMORPHISM
+  // HALAMAN LOGIN
   if (!session) {
     return (
-      <div className="min-h-screen bg-[#071318] text-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
-        <TopoBackdrop darkMode={true} />
-        <div className="max-w-md w-full bg-slate-900/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/15 p-8 relative z-10">
+      <div className="min-h-screen text-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
+        <CartographyBackdrop darkMode={false} />
+        <div className="max-w-md w-full bg-white/40 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/80 p-8 relative z-10">
           <div className="flex items-center justify-center gap-3 mb-2">
-            <div className="p-3.5 bg-gradient-to-br from-emerald-600 to-teal-800 text-amber-300 rounded-2xl shadow-lg border border-white/15">
+            <div className="p-3.5 bg-gradient-to-br from-emerald-700 to-teal-900 text-amber-300 rounded-2xl shadow-lg border border-white/30">
               <Compass className="w-8 h-8" />
             </div>
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-white">LokaPeta</h1>
-              <p className="text-xs text-emerald-300 font-mono">06°12'S 106°49'E • OSN GEOGRAFI</p>
+              <h1 className="text-2xl font-extrabold tracking-tight text-emerald-950">LokaPeta</h1>
+              <p className="text-xs text-emerald-800 font-mono">07°33'S 109°40'E • ATLAS OSN</p>
             </div>
           </div>
 
           <form onSubmit={handleAuth} className="space-y-4 mt-6">
             <div>
-              <label className="block text-[11px] font-mono uppercase tracking-widest text-emerald-300/80 mb-1.5">Koordinat Email</label>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-widest text-emerald-900 mb-1.5">Koordinat Email</label>
               <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
                 placeholder="penjelajah@email.com"
-                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-emerald-400" />
+                className="w-full px-4 py-3 rounded-xl bg-white/60 border border-white/90 text-slate-900 focus:outline-none focus:border-emerald-700" />
             </div>
             <div>
-              <label className="block text-[11px] font-mono uppercase tracking-widest text-emerald-300/80 mb-1.5">Kata Sandi</label>
+              <label className="block text-[11px] font-mono font-bold uppercase tracking-widest text-emerald-900 mb-1.5">Kata Sandi</label>
               <input type="password" required value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-emerald-400" />
+                className="w-full px-4 py-3 rounded-xl bg-white/60 border border-white/90 text-slate-900 focus:outline-none focus:border-emerald-700" />
             </div>
-            {authMsg && <p className="text-sm text-amber-300 bg-amber-500/15 border border-amber-400/30 p-3 rounded-xl">{authMsg}</p>}
+            {authMsg && <p className="text-sm text-amber-900 bg-amber-400/30 border border-amber-500/40 p-3 rounded-xl">{authMsg}</p>}
             <button type="submit" disabled={authLoading}
-              className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold rounded-xl shadow-lg transition cursor-pointer">
+              className="w-full py-3.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-xl shadow-lg transition cursor-pointer">
               {authLoading ? 'Menghubungkan Satelit...' : isSignUp ? 'Daftarkan Penjelajah' : 'Masuk ke Markas'}
             </button>
           </form>
 
           <button onClick={() => { setIsSignUp(!isSignUp); setAuthMsg(''); }}
-            className="w-full mt-4 text-xs text-emerald-300 font-medium hover:underline cursor-pointer">
+            className="w-full mt-4 text-xs text-emerald-900 font-bold hover:underline cursor-pointer">
             {isSignUp ? 'Sudah terdaftar? Masuk ke Markas' : 'Penjelajah baru? Buat akun ekspedisi'}
           </button>
         </div>
@@ -579,12 +623,12 @@ export default function App() {
     );
   }
 
-  // APLIKASI UTAMA (GLASSMORPHISM GEOSPATIAL)
+  // APLIKASI UTAMA
   return (
     <div className={`min-h-screen pb-28 relative transition-colors duration-300 ${
-      darkMode ? 'bg-[#07111A] text-slate-100' : 'bg-[#EAE6DC] text-slate-800'
+      darkMode ? 'text-slate-100' : 'text-slate-900'
     }`}>
-      <TopoBackdrop darkMode={darkMode} />
+      <CartographyBackdrop darkMode={darkMode} />
 
       {/* Toast Notification */}
       {toastMsg && (
@@ -596,40 +640,40 @@ export default function App() {
       )}
 
       {/* Header Glassmorphism */}
-      <header className={`sticky top-0 z-20 backdrop-blur-xl border-b px-4 py-3 ${
-        darkMode ? 'bg-[#07111A]/75 border-white/10' : 'bg-[#F5F2EB]/75 border-emerald-950/10'
+      <header className={`sticky top-0 z-20 backdrop-blur-2xl border-b px-4 py-3 ${
+        darkMode ? 'bg-slate-950/50 border-white/10' : 'bg-white/40 border-white/70 shadow-sm'
       }`}>
         <div className="max-w-2xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-gradient-to-br from-emerald-600 to-teal-800 text-amber-300 rounded-xl shadow-md border border-white/15">
+            <div className="p-2.5 bg-gradient-to-br from-emerald-700 to-teal-900 text-amber-300 rounded-xl shadow-md border border-white/30">
               <Compass className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-base tracking-tight leading-none">LokaPeta</h1>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-500 dark:text-emerald-300 border border-emerald-500/30">
+                <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 border border-emerald-600/30">
                   {currentRank.elevasi}
                 </span>
               </div>
-              <span className="text-[11px] font-mono opacity-70">
+              <span className="text-[11px] font-mono opacity-75">
                 Lvl {currentRank.lvl} • {totalXP.toLocaleString('id-ID')} XP
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 font-bold text-xs">
+            <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/35 text-amber-800 dark:text-amber-300 font-bold text-xs backdrop-blur-md">
               <Flame className="w-3.5 h-3.5 fill-current" /> {activeStreak}d
             </div>
             <button onClick={() => setDarkMode(!darkMode)}
               className={`p-2 rounded-xl border backdrop-blur-md cursor-pointer transition ${
-                darkMode ? 'border-white/10 bg-white/5 text-amber-300 hover:bg-white/10' : 'border-emerald-900/10 bg-white/70 text-slate-700 hover:bg-white'
-              }`} title="Ganti Atmosfer">
+                darkMode ? 'border-white/15 bg-white/10 text-amber-300' : 'border-white/80 bg-white/50 text-slate-800 hover:bg-white/80'
+              }`} title="Ganti Atmosfer Peta">
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
             <button onClick={() => supabase.auth.signOut()}
               className={`p-2 rounded-xl border backdrop-blur-md cursor-pointer transition ${
-                darkMode ? 'border-white/10 bg-white/5 text-rose-400 hover:bg-white/10' : 'border-emerald-900/10 bg-white/70 text-rose-600 hover:bg-white'
+                darkMode ? 'border-white/15 bg-white/10 text-rose-400' : 'border-white/80 bg-white/50 text-rose-600 hover:bg-white/80'
               }`} title="Keluar Markas">
               <LogOut className="w-4 h-4" />
             </button>
@@ -641,26 +685,28 @@ export default function App() {
         {/* TAB 1: MARKAS */}
         {activeTab === 'markas' && (
           <>
-            {/* Kartu Utama Pangkat & Kartografi */}
-            <div className="rounded-3xl p-6 relative overflow-hidden bg-gradient-to-br from-emerald-900/90 via-teal-950/90 to-slate-950/95 backdrop-blur-2xl text-white border border-emerald-400/25 shadow-2xl">
-              {/* Kompas Mawar Angin Dekoratif */}
-              <Globe className="w-44 h-44 text-emerald-400/10 absolute -right-8 -bottom-8 pointer-events-none" />
+            {/* Kartu Utama Lembar Peta Ekspedisi */}
+            <div className={`rounded-3xl p-6 relative overflow-hidden ${
+              darkMode
+                ? 'bg-gradient-to-br from-emerald-900/75 via-teal-950/75 to-slate-950/80 backdrop-blur-2xl text-white border border-emerald-400/25 shadow-2xl'
+                : 'bg-gradient-to-br from-emerald-800/85 via-teal-900/85 to-emerald-950/90 backdrop-blur-2xl text-white border border-white/50 shadow-xl'
+            }`}>
               <div className="relative z-10">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span className="px-3 py-1 bg-amber-400/20 border border-amber-300/30 text-amber-300 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
+                  <span className="px-3 py-1 bg-amber-400/25 border border-amber-300/40 text-amber-200 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
                     <Navigation className="w-3 h-3" /> Tingkat {currentRank.lvl}: {currentRank.nama}
                   </span>
-                  <span className="font-mono text-xs text-emerald-300/90">
-                    07°33'S 109°40'E
+                  <span className="font-mono text-[11px] text-emerald-200 flex items-center gap-1">
+                    <Crosshair className="w-3 h-3" /> 07°33'S 109°40'E
                   </span>
                 </div>
 
                 {/* Progress Bar Elevasi XP */}
-                <div className="w-full h-2.5 bg-black/40 rounded-full overflow-hidden my-3 border border-white/10">
-                  <div className="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-500" style={{ width: `${rankProgressPct}%` }} />
+                <div className="w-full h-2.5 bg-black/35 rounded-full overflow-hidden my-3 border border-white/15">
+                  <div className="h-full bg-gradient-to-r from-emerald-300 to-amber-300 transition-all duration-500" style={{ width: `${rankProgressPct}%` }} />
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-emerald-200/90">
+                <div className="flex items-center justify-between text-xs text-emerald-100">
                   <span>
                     {nextRank
                       ? `${(nextRank.min - totalXP).toLocaleString('id-ID')} XP menuju ${nextRank.nama}`
@@ -669,15 +715,29 @@ export default function App() {
                   <span>Fokus: <strong className="text-white">{totalJam} Jam</strong></span>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  <button onClick={handleQuickStart5Min}
-                    className="px-5 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm rounded-2xl inline-flex items-center gap-2 shadow-lg shadow-amber-500/20 transition cursor-pointer">
-                    <Zap className="w-4 h-4 fill-current" /> Mulai 5 Menit
-                  </button>
-                  <button onClick={handleUseStrategicPause}
-                    className="px-4 py-3 bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 text-white font-semibold text-xs rounded-2xl inline-flex items-center gap-1.5 transition cursor-pointer">
-                    <Shield className="w-4 h-4 text-amber-300" /> Jeda Strategis
-                  </button>
+                {/* Skala Peta Grafis Khas Atlas */}
+                <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={handleQuickStart5Min}
+                      className="px-4 py-2.5 bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm rounded-2xl inline-flex items-center gap-1.5 shadow-lg transition cursor-pointer">
+                      <Zap className="w-4 h-4 fill-current" /> Mulai 5 Menit
+                    </button>
+                    <button onClick={handleUseStrategicPause}
+                      className="px-3.5 py-2.5 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold text-xs rounded-2xl inline-flex items-center gap-1.5 transition cursor-pointer">
+                      <Shield className="w-3.5 h-3.5 text-amber-300" /> Jeda Strategis
+                    </button>
+                  </div>
+
+                  {/* Bar Skala Kartografi */}
+                  <div className="hidden sm:flex flex-col items-end opacity-75">
+                    <div className="flex items-center text-[9px] font-mono gap-4 mb-0.5">
+                      <span>0</span><span>25</span><span>50 km</span>
+                    </div>
+                    <div className="w-24 h-1.5 flex border border-white/60">
+                      <div className="w-1/2 bg-white/80" />
+                      <div className="w-1/2 bg-transparent" />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -685,10 +745,10 @@ export default function App() {
             {/* Hitung Mundur OSN (Bisa Edit Langsung!) */}
             <div className={`rounded-3xl p-5 ${glassCard}`}>
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-sm uppercase tracking-wider flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-amber-500" /> Target Ekspedisi OSN
+                <h3 className="font-bold text-xs uppercase tracking-widest flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400" /> Koordinat Target OSN
                 </h3>
-                <span className="text-[11px] opacity-60">Klik pensil untuk ubah</span>
+                <span className="text-[11px] font-mono opacity-65">Klik pensil untuk ubah</span>
               </div>
 
               <div className="space-y-2.5">
@@ -698,7 +758,7 @@ export default function App() {
 
                   if (isEditing) {
                     return (
-                      <div key={ev.id} className={`p-3.5 rounded-2xl space-y-2.5 ${glassSubCard} border-amber-400/50`}>
+                      <div key={ev.id} className={`p-3.5 rounded-2xl space-y-2.5 ${glassSubCard} border-amber-500/60`}>
                         <input
                           type="text"
                           value={editName}
@@ -729,7 +789,7 @@ export default function App() {
                             <X className="w-3.5 h-3.5" /> Batal
                           </button>
                           <button onClick={() => handleSaveEditEvent(ev.id)}
-                            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center gap-1 cursor-pointer">
+                            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white inline-flex items-center gap-1 cursor-pointer">
                             <Check className="w-3.5 h-3.5" /> Simpan
                           </button>
                         </div>
@@ -741,19 +801,19 @@ export default function App() {
                     <div key={ev.id} className={`flex items-center justify-between p-3.5 rounded-2xl transition ${glassSubCard}`}>
                       <div>
                         <p className="font-bold text-sm">{ev.nama_event}</p>
-                        <p className="text-xs font-mono opacity-65 mt-0.5">{ev.tanggal_target} • {ev.status}</p>
+                        <p className="text-xs font-mono opacity-70 mt-0.5">{ev.tanggal_target} • {ev.status}</p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="px-3 py-1 bg-emerald-600/25 border border-emerald-500/30 text-emerald-700 dark:text-amber-300 font-mono font-bold text-xs rounded-xl">
+                        <span className="px-3 py-1 bg-emerald-700/20 border border-emerald-700/30 text-emerald-900 dark:text-amber-300 font-mono font-bold text-xs rounded-xl">
                           {days > 0 ? `H-${days}` : days === 0 ? 'Hari H' : `H+${Math.abs(days)}`}
                         </span>
                         <button onClick={() => startEditingEvent(ev)}
-                          className="p-1.5 rounded-lg opacity-60 hover:opacity-100 hover:bg-amber-500/20 hover:text-amber-500 transition cursor-pointer"
+                          className="p-1.5 rounded-lg opacity-65 hover:opacity-100 hover:bg-amber-500/20 hover:text-amber-600 transition cursor-pointer"
                           title="Edit Tanggal">
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                         <button onClick={() => handleDeleteEvent(ev.id)}
-                          className="p-1.5 rounded-lg opacity-60 hover:opacity-100 hover:bg-rose-500/20 hover:text-rose-500 transition cursor-pointer"
+                          className="p-1.5 rounded-lg opacity-65 hover:opacity-100 hover:bg-rose-500/20 hover:text-rose-600 transition cursor-pointer"
                           title="Hapus">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -763,38 +823,37 @@ export default function App() {
                 })}
               </div>
 
-              {/* Form Tambah Target Baru */}
               <form onSubmit={handleAddEvent} className="mt-4 pt-4 border-t border-slate-500/15 flex flex-col sm:flex-row gap-2">
                 <input type="text" placeholder="Tambah target baru (misal: Tryout Nasional)" value={newEventName}
                   onChange={e => setNewEventName(e.target.value)}
                   className={`flex-1 px-3.5 py-2 text-sm rounded-xl ${glassInput}`} />
                 <input type="date" value={newEventDate} onChange={e => setNewEventDate(e.target.value)}
                   className={`px-3.5 py-2 text-sm rounded-xl ${glassInput}`} />
-                <button type="submit" className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-1 shadow-md cursor-pointer transition">
+                <button type="submit" className="px-4 py-2 bg-emerald-800 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-1 shadow-md cursor-pointer transition">
                   <Plus className="w-4 h-4" /> Tambah
                 </button>
               </form>
             </div>
 
-            {/* 3 Misi Harian Otomatis */}
+            {/* 3 Misi Harian */}
             <div className={`rounded-3xl p-5 ${glassCard}`}>
-              <h3 className="font-bold text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
-                <Award className="w-4 h-4 text-emerald-500" /> Misi Ekspedisi Hari Ini
+              <h3 className="font-bold text-xs uppercase tracking-widest mb-3 flex items-center gap-2">
+                <Award className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Misi Ekspedisi Hari Ini
               </h3>
               <div className="space-y-2.5">
                 {missions.map(m => (
                   <div key={m.id} className={`flex items-center justify-between p-3 rounded-2xl transition ${
                     m.selesai
-                      ? 'bg-emerald-500/15 border border-emerald-500/30 opacity-75'
+                      ? 'bg-emerald-500/20 border border-emerald-500/40 opacity-75'
                       : glassSubCard
                   }`}>
                     <div className="flex items-center gap-3">
                       {m.selesai
-                        ? <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-                        : <Circle className="w-5 h-5 opacity-40 shrink-0" />}
-                      <span className={`text-xs sm:text-sm font-medium ${m.selesai ? 'line-through' : ''}`}>{m.judul}</span>
+                        ? <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        : <Circle className="w-5 h-5 opacity-45 shrink-0" />}
+                      <span className={`text-xs sm:text-sm font-semibold ${m.selesai ? 'line-through' : ''}`}>{m.judul}</span>
                     </div>
-                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-300 shrink-0">
+                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/35 text-amber-800 dark:text-amber-300 shrink-0">
                       +{m.xp_reward} XP
                     </span>
                   </div>
@@ -802,21 +861,21 @@ export default function App() {
               </div>
             </div>
 
-            {/* Heatmap Aktivitas 84 Hari */}
+            {/* Heatmap Aktivitas */}
             <div className={`rounded-3xl p-5 ${glassCard}`}>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-bold text-sm uppercase tracking-wider flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-amber-500" /> Peta Konsistensi (84 Hari)
+                <h3 className="font-bold text-xs uppercase tracking-widest flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" /> Peta Konsistensi (84 Hari)
                 </h3>
-                <span className="text-[11px] font-mono opacity-60">≥20m = Streak</span>
+                <span className="text-[11px] font-mono opacity-65">≥20m = Streak</span>
               </div>
               <div className="grid grid-cols-14 gap-1.5">
                 {getHeatmapDays().map(day => {
-                  let color = darkMode ? 'bg-white/5 border border-white/5' : 'bg-emerald-950/10';
-                  if (day.mins >= 120) color = 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]';
-                  else if (day.mins >= 60) color = 'bg-emerald-500';
-                  else if (day.mins >= 20) color = 'bg-emerald-600';
-                  else if (day.mins > 0) color = 'bg-emerald-800/60';
+                  let color = darkMode ? 'bg-white/10 border border-white/10' : 'bg-white/50 border border-white/80';
+                  if (day.mins >= 120) color = 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]';
+                  else if (day.mins >= 60) color = 'bg-emerald-600';
+                  else if (day.mins >= 20) color = 'bg-emerald-700';
+                  else if (day.mins > 0) color = 'bg-emerald-700/40';
                   return (
                     <div key={day.date} title={`${day.date}: ${day.mins} menit`}
                       className={`aspect-square rounded-[4px] transition-transform hover:scale-125 ${color}`} />
@@ -831,7 +890,7 @@ export default function App() {
         {activeTab === 'ekspedisi' && (
           <>
             <div className={`rounded-3xl p-6 text-center relative overflow-hidden ${glassCard}`}>
-              <div className="inline-flex p-1 rounded-2xl bg-black/15 dark:bg-white/5 border border-white/10 mb-5">
+              <div className="inline-flex p-1 rounded-2xl bg-black/10 dark:bg-white/10 border border-white/40 dark:border-white/10 mb-5">
                 {[
                   { id: 'stopwatch', label: 'Stopwatch' },
                   { id: 'pomodoro', label: `Pomodoro (${pomodoroMins}m)` },
@@ -841,8 +900,8 @@ export default function App() {
                     onClick={() => { if (!isRunning) { setTimerMode(m.id); setAccumulatedSecs(0); } }}
                     className={`px-4 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                       timerMode === m.id
-                        ? 'bg-emerald-600 text-white shadow'
-                        : 'opacity-70 hover:opacity-100'
+                        ? 'bg-emerald-800 text-white shadow'
+                        : 'opacity-75 hover:opacity-100'
                     }`}>
                     {m.label}
                   </button>
@@ -850,27 +909,26 @@ export default function App() {
               </div>
 
               <div className="max-w-md mx-auto mb-6 text-left">
-                <label className="block text-[11px] font-mono uppercase tracking-widest opacity-65 mb-1.5">
-                  Sektor Materi (Silabus A–M)
+                <label className="block text-[11px] font-mono font-bold uppercase tracking-widest opacity-70 mb-1.5">
+                  Sektor Wilayah Materi (Silabus A–M)
                 </label>
                 <select disabled={isRunning || accumulatedSecs > 0} value={selectedKode} onChange={e => setSelectedKode(e.target.value)}
-                  className={`w-full p-3 rounded-xl text-sm font-semibold ${glassInput}`}>
+                  className={`w-full p-3 rounded-xl text-sm font-bold ${glassInput}`}>
                   {SILABUS_LENGKAP.map(item => (
-                    <option key={item.kode} value={item.kode} className="bg-slate-900 text-white">
+                    <option key={item.kode} value={item.kode} className={darkMode ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'}>
                       [{item.kode}] {item.nama}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Display Timer Glass */}
-              <div className={`max-w-sm mx-auto py-5 px-6 rounded-3xl my-5 border ${
-                darkMode ? 'bg-black/30 border-emerald-400/20' : 'bg-white/60 border-emerald-900/15'
+              <div className={`max-w-sm mx-auto py-5 px-6 rounded-3xl my-5 border backdrop-blur-xl ${
+                darkMode ? 'bg-black/35 border-emerald-400/25' : 'bg-white/45 border-white/85 shadow-inner'
               }`}>
-                <div className="font-mono text-5xl sm:text-6xl font-black tracking-wider text-emerald-700 dark:text-amber-300">
+                <div className="font-mono text-5xl sm:text-6xl font-black tracking-wider text-emerald-900 dark:text-amber-300">
                   {formatTime(displaySecs)}
                 </div>
-                <p className="text-[11px] font-mono opacity-60 mt-2">
+                <p className="text-[11px] font-mono opacity-70 mt-2">
                   {isRunning ? '● PENCATATAN SATELIT AKTIF' : 'SIAP BERANGKAT EKSPEDISI'}
                 </p>
               </div>
@@ -882,12 +940,12 @@ export default function App() {
               <div className="flex items-center justify-center gap-3">
                 {!isRunning ? (
                   <button onClick={handleStartTimer}
-                    className="px-7 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
+                    className="px-7 py-3.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
                     <Play className="w-5 h-5 fill-current" /> {accumulatedSecs > 0 ? 'Lanjut' : 'Mulai'}
                   </button>
                 ) : (
                   <button onClick={handlePauseTimer}
-                    className="px-7 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
+                    className="px-7 py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-2xl inline-flex items-center gap-2 shadow-lg cursor-pointer transition">
                     <Pause className="w-5 h-5 fill-current" /> Jeda
                   </button>
                 )}
@@ -902,23 +960,23 @@ export default function App() {
             </div>
 
             <div className={`rounded-3xl p-5 ${glassCard}`}>
-              <h3 className="font-bold text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
-                <Clock className="w-4 h-4 text-emerald-500" /> Log Ekspedisi Terbaru
+              <h3 className="font-bold text-xs uppercase tracking-widest mb-3 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Log Ekspedisi Terbaru
               </h3>
               {sessions.length === 0 ? (
-                <p className="text-sm opacity-60 text-center py-6">Belum ada catatan belajar. Mulai timer pertamamu di atas!</p>
+                <p className="text-sm opacity-65 text-center py-6">Belum ada catatan belajar. Mulai timer pertamamu di atas!</p>
               ) : (
                 <div className="space-y-2.5">
                   {sessions.slice(0, 15).map(s => (
                     <div key={s.id} className={`p-3.5 rounded-2xl flex items-center justify-between ${glassSubCard}`}>
                       <div>
-                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-600/25 text-emerald-700 dark:text-amber-300 mr-2">
+                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-700/20 text-emerald-900 dark:text-amber-300 mr-2">
                           {s.kode_materi}
                         </span>
                         <span className="font-bold text-sm">{s.nama_materi}</span>
-                        <p className="text-xs opacity-65 mt-1">{s.refleksi}</p>
+                        <p className="text-xs opacity-70 mt-1">{s.refleksi}</p>
                       </div>
-                      <span className="font-mono font-bold text-sm text-emerald-700 dark:text-amber-300">
+                      <span className="font-mono font-bold text-sm text-emerald-800 dark:text-amber-300">
                         {formatTime(s.durasi_detik)}
                       </span>
                     </div>
@@ -933,10 +991,10 @@ export default function App() {
         {activeTab === 'silabus' && (
           <div className="space-y-3">
             <div className={`rounded-3xl p-5 ${glassCard}`}>
-              <h2 className="font-bold text-base uppercase tracking-wider flex items-center gap-2">
-                <ListChecks className="w-5 h-5 text-emerald-500" /> Atlas Silabus OSN Geografi
+              <h2 className="font-bold text-sm uppercase tracking-widest flex items-center gap-2">
+                <ListChecks className="w-5 h-5 text-emerald-700 dark:text-emerald-400" /> Atlas Silabus OSN Geografi
               </h2>
-              <p className="text-xs opacity-70 mt-1">
+              <p className="text-xs opacity-75 mt-1">
                 Ketuk label status di kanan submateri untuk memperbarui penguasaan (+40 XP Reviewing, +100 XP Mastered).
               </p>
             </div>
@@ -955,32 +1013,32 @@ export default function App() {
                     className="w-full p-4 flex items-center justify-between text-left cursor-pointer">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-emerald-600/30 border border-emerald-500/30 text-emerald-700 dark:text-amber-300 font-mono font-bold text-xs">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-emerald-700/20 border border-emerald-700/30 text-emerald-900 dark:text-amber-300 font-mono font-bold text-xs">
                           {mat.kode}
                         </span>
                         <span className="font-bold text-sm">{mat.nama}</span>
                       </div>
-                      <p className="text-xs opacity-65 mt-1">{doneSub}/{totalSub} submateri dikuasai • Target: {mat.targetJam} jam</p>
+                      <p className="text-xs opacity-70 mt-1">{doneSub}/{totalSub} submateri dikuasai • Target: {mat.targetJam} jam</p>
                     </div>
-                    <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-xl bg-white/10 border border-white/10">
+                    <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-xl bg-white/40 dark:bg-white/10 border border-white/60 dark:border-white/10">
                       {Math.round((doneSub / totalSub) * 100)}%
                     </span>
                   </button>
 
                   {isOpen && (
-                    <div className="px-4 pb-4 space-y-2 border-t border-white/10 pt-3">
+                    <div className="px-4 pb-4 space-y-2 border-t border-white/40 dark:border-white/10 pt-3">
                       {mat.submateri.map(sub => {
                         const prog = topicProgress.find(t => t.kode_materi === mat.kode && t.nama_submateri === sub);
                         const status = prog ? prog.status : 'Not Started';
                         const badgeColors = {
-                          'Not Started': 'bg-slate-500/20 text-slate-400 border-slate-500/20',
-                          'Learning': 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/30',
-                          'Reviewing': 'bg-sky-500/20 text-sky-600 dark:text-sky-300 border-sky-500/30',
-                          'Mastered': 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-500/30',
+                          'Not Started': 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/25',
+                          'Learning': 'bg-amber-500/25 text-amber-900 dark:text-amber-300 border-amber-500/40',
+                          'Reviewing': 'bg-sky-500/25 text-sky-900 dark:text-sky-300 border-sky-500/40',
+                          'Mastered': 'bg-emerald-500/25 text-emerald-900 dark:text-emerald-300 border-emerald-500/40',
                         };
                         return (
                           <div key={sub} className={`p-3 rounded-2xl flex items-center justify-between gap-2 ${glassSubCard}`}>
-                            <span className="text-xs font-medium">{sub}</span>
+                            <span className="text-xs font-semibold">{sub}</span>
                             <button onClick={() => handleCycleTopicStatus(mat.kode, sub)}
                               className={`px-3 py-1 rounded-xl text-[11px] font-bold border shrink-0 cursor-pointer transition ${badgeColors[status]}`}>
                               {status}
@@ -999,9 +1057,9 @@ export default function App() {
         {/* TAB 4 & 5 */}
         {(activeTab === 'kartu' || activeTab === 'latih') && (
           <div className={`rounded-3xl p-8 text-center ${glassCard}`}>
-            <MapPin className="w-12 h-12 text-amber-400 mx-auto mb-3" />
+            <MapPin className="w-12 h-12 text-amber-500 mx-auto mb-3" />
             <h3 className="text-lg font-bold capitalize">Wilayah {activeTab}</h3>
-            <p className="text-xs opacity-70 mt-1 max-w-sm mx-auto">
+            <p className="text-xs opacity-75 mt-1 max-w-sm mx-auto">
               Segera dibuka pada Rilis R2 (Flashcard Spaced Repetition Anki SM-2) dan Rilis R3 (Bank Soal & Kalkulator Geografi).
             </p>
           </div>
@@ -1011,7 +1069,7 @@ export default function App() {
       {/* Navigasi Bawah Floating Glass */}
       <nav className="fixed bottom-3 inset-x-0 z-30 px-4">
         <div className={`max-w-md mx-auto flex justify-around items-center p-2 rounded-3xl backdrop-blur-2xl border shadow-2xl ${
-          darkMode ? 'bg-slate-900/80 border-white/15' : 'bg-white/80 border-emerald-950/15'
+          darkMode ? 'bg-slate-900/65 border-white/15' : 'bg-white/45 border-white/80 ring-1 ring-emerald-950/5'
         }`}>
           {[
             { id: 'markas', label: 'Markas', icon: Compass },
@@ -1026,8 +1084,8 @@ export default function App() {
               <button key={tab.id} onClick={() => setActiveTab(tab.id)}
                 className={`flex flex-col items-center gap-1 px-3.5 py-2 rounded-2xl transition cursor-pointer ${
                   active
-                    ? 'bg-gradient-to-br from-emerald-600 to-teal-800 text-amber-300 font-bold shadow-md border border-white/15'
-                    : 'opacity-60 hover:opacity-100'
+                    ? 'bg-gradient-to-br from-emerald-700 to-teal-900 text-amber-300 font-bold shadow-md border border-white/30'
+                    : 'opacity-65 hover:opacity-100'
                 }`}>
                 <Icon className="w-4 h-4" />
                 <span className="text-[10px] tracking-wide">{tab.label}</span>
