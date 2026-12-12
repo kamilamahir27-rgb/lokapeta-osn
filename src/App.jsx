@@ -3,10 +3,10 @@ import { supabase } from './supabaseClient';
 import {
   Compass, Clock, Calendar, Moon, Sun, Play, Pause, Square,
   LogOut, Plus, Trash2, MapPin, Award, BookOpen, Layers, Map,
-  Flame, Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles
+  Flame, Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
+  Pencil, Check, X, Navigation, Globe
 } from 'lucide-react';
 
-// Data 13 Materi & Submateri Resmi OSN Geografi (Sesuai Master Blueprint)
 const SILABUS_LENGKAP = [
   {
     kode: 'A', nama: 'Iklim & Perubahan Iklim', targetJam: 10,
@@ -62,20 +62,19 @@ const SILABUS_LENGKAP = [
   },
 ];
 
-// 12 Jenjang Pangkat Geografi (Sesuai Master Blueprint Bagian 4.2)
 const PANGKAT_LIST = [
-  { lvl: 1, nama: 'Pengamat Cakrawala', min: 0, max: 500, hiasan: 'Peta dasar, kompas ekspedisi, maskot Tukik' },
-  { lvl: 2, nama: 'Kartografer Pemula', min: 501, max: 1500, hiasan: 'Grid lintang-bujur & skala peta' },
-  { lvl: 3, nama: 'Surveyor Lapangan', min: 1501, max: 3000, hiasan: 'Lapisan garis kontur topografi' },
-  { lvl: 4, nama: 'Analis Spasial', min: 3001, max: 5000, hiasan: 'Lapisan sebaran bioma dunia' },
-  { lvl: 5, nama: 'Penjelajah Geosfer', min: 5001, max: 8000, hiasan: 'Lapisan lempeng tektonik & angin global' },
-  { lvl: 6, nama: 'Ahli Klimatologi & Hidrosfer', min: 8001, max: 12000, hiasan: 'Lapisan zona Köppen & arus laut' },
-  { lvl: 7, nama: 'Geograf Regional', min: 12001, max: 17000, hiasan: 'Bingkai avatar perunggu' },
-  { lvl: 8, nama: 'Perencana Tata Ruang', min: 17001, max: 23000, hiasan: 'Lapisan citra lampu malam bumi' },
-  { lvl: 9, nama: 'Komandan Ekspedisi', min: 23001, max: 30000, hiasan: 'Mode studi kasus geopolitik & ekonomi' },
-  { lvl: 10, nama: 'Kandidat Elit OSN', min: 30001, max: 40000, hiasan: 'Bingkai avatar perak' },
-  { lvl: 11, nama: 'Calon Finalis Nasional', min: 40001, max: 55000, hiasan: 'Seluruh benua tanpa kabut' },
-  { lvl: 12, nama: 'Grand Geographer', min: 55001, max: 999999, hiasan: 'Mahkota kartografi emas & efek aurora' },
+  { lvl: 1, nama: 'Pengamat Cakrawala', min: 0, max: 500, elevasi: '120 mdpl' },
+  { lvl: 2, nama: 'Kartografer Pemula', min: 501, max: 1500, elevasi: '450 mdpl' },
+  { lvl: 3, nama: 'Surveyor Lapangan', min: 1501, max: 3000, elevasi: '890 mdpl' },
+  { lvl: 4, nama: 'Analis Spasial', min: 3001, max: 5000, elevasi: '1.350 mdpl' },
+  { lvl: 5, nama: 'Penjelajah Geosfer', min: 5001, max: 8000, elevasi: '1.920 mdpl' },
+  { lvl: 6, nama: 'Ahli Klimatologi & Hidrosfer', min: 8001, max: 12000, elevasi: '2.480 mdpl' },
+  { lvl: 7, nama: 'Geograf Regional', min: 12001, max: 17000, elevasi: '3.100 mdpl' },
+  { lvl: 8, nama: 'Perencana Tata Ruang', min: 17001, max: 23000, elevasi: '3.676 mdpl' },
+  { lvl: 9, nama: 'Komandan Ekspedisi', min: 23001, max: 30000, elevasi: '4.200 mdpl' },
+  { lvl: 10, nama: 'Kandidat Elit OSN', min: 30001, max: 40000, elevasi: '4.884 mdpl' },
+  { lvl: 11, nama: 'Calon Finalis Nasional', min: 40001, max: 55000, elevasi: '6.190 mdpl' },
+  { lvl: 12, nama: 'Grand Geographer', min: 55001, max: 999999, elevasi: '8.848 mdpl' },
 ];
 
 const DEFAULT_EVENTS = [
@@ -85,9 +84,36 @@ const DEFAULT_EVENTS = [
   { nama_event: 'OSN Nasional (Final)', tanggal_target: '2027-09-15', status: 'Perkiraan' },
 ];
 
-// Helper tanggal WIB (Asia/Jakarta)
 function getTodayWIB() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+}
+
+// Komponen Latar Belakang Garis Kontur Topografi & Grid Koordinat
+function TopoBackdrop({ darkMode }) {
+  const strokeColor = darkMode ? 'rgba(52, 211, 153, 0.08)' : 'rgba(6, 95, 70, 0.08)';
+  const gridColor = darkMode ? 'rgba(148, 163, 184, 0.04)' : 'rgba(15, 23, 42, 0.04)';
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {/* Glow Cahaya Ambient untuk Efek Glass */}
+      <div className={`absolute -top-32 -left-32 w-96 h-96 rounded-full blur-3xl ${darkMode ? 'bg-emerald-500/15' : 'bg-emerald-400/25'}`} />
+      <div className={`absolute top-1/3 -right-32 w-96 h-96 rounded-full blur-3xl ${darkMode ? 'bg-cyan-500/15' : 'bg-amber-300/25'}`} />
+      <div className={`absolute -bottom-32 left-1/4 w-96 h-96 rounded-full blur-3xl ${darkMode ? 'bg-indigo-500/15' : 'bg-teal-300/25'}`} />
+
+      {/* Pola Peta Topografi & Grid Lintang-Bujur */}
+      <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="topo-grid" width="160" height="160" patternUnits="userSpaceOnUse">
+            <path d="M 160 0 L 0 0 0 160" fill="none" stroke={gridColor} strokeWidth="1" />
+            <path d="M0,40 Q40,10 80,40 T160,40" fill="none" stroke={strokeColor} strokeWidth="1.2" />
+            <path d="M0,80 Q50,50 90,85 T160,80" fill="none" stroke={strokeColor} strokeWidth="1.2" />
+            <path d="M0,125 Q35,100 85,125 T160,125" fill="none" stroke={strokeColor} strokeWidth="1.2" />
+            <ellipse cx="80" cy="80" rx="28" ry="16" fill="none" stroke={strokeColor} strokeWidth="1" strokeDasharray="3 3" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#topo-grid)" />
+      </svg>
+    </div>
+  );
 }
 
 export default function App() {
@@ -99,11 +125,11 @@ export default function App() {
   const [authMsg, setAuthMsg] = useState('');
 
   // UI & Navigasi
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(true); // Default mode Samudra Malam agar glass makin menonjol
   const [activeTab, setActiveTab] = useState('markas');
   const [toastMsg, setToastMsg] = useState('');
 
-  // Data R0 & R1
+  // Data Aplikasi
   const [sessions, setSessions] = useState([]);
   const [events, setEvents] = useState([]);
   const [xpEvents, setXpEvents] = useState([]);
@@ -112,11 +138,16 @@ export default function App() {
   const [topicProgress, setTopicProgress] = useState([]);
   const [expandedMateri, setExpandedMateri] = useState('A');
 
+  // State Tambah & Edit Countdown
   const [newEventName, setNewEventName] = useState('');
   const [newEventDate, setNewEventDate] = useState('');
+  const [editingEventId, setEditingEventId] = useState(null);
+  const [editName, setEditName] = useState('');
+  const [editDate, setEditDate] = useState('');
+  const [editStatus, setEditStatus] = useState('');
 
   // Timer Ekspedisi
-  const [timerMode, setTimerMode] = useState('stopwatch'); // 'stopwatch' | 'pomodoro' | '5menit'
+  const [timerMode, setTimerMode] = useState('stopwatch');
   const [pomodoroMins, setPomodoroMins] = useState(25);
   const [selectedKode, setSelectedKode] = useState('A');
   const [isRunning, setIsRunning] = useState(false);
@@ -132,9 +163,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (session) {
-      loadAllData();
-    }
+    if (session) loadAllData();
   }, [session]);
 
   function showToast(msg) {
@@ -153,7 +182,6 @@ export default function App() {
     ]);
   }
 
-  // Interval Timer Akurat berbasis selisih jam
   useEffect(() => {
     let interval = null;
     if (isRunning) {
@@ -168,7 +196,6 @@ export default function App() {
           setDisplaySecs(remaining);
           if (remaining === 0) {
             if (timerMode === '5menit') {
-              // Tanyakan apakah mau lanjut ke mode stopwatch setelah pemanasan 5 menit
               setIsRunning(false);
               setAccumulatedSecs(300);
               setTimerMode('stopwatch');
@@ -242,11 +269,10 @@ export default function App() {
     if (data && data.length > 0) {
       setMissions(data);
     } else if (session) {
-      // Buat 3 Misi Harian otomatis setiap pagi
       const defaultMissions = [
-        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_5m', judul: 'Mulai pemanasan fokus minimal 5 menit', xp_reward: 50, selesai: false },
+        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_5m', judul: 'Pemanasan ekspedisi minimal 5 menit', xp_reward: 50, selesai: false },
         { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_25m', judul: 'Selesaikan 1 sesi fokus minimal 25 menit', xp_reward: 100, selesai: false },
-        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_silabus', judul: 'Perbarui progres 1 submateri di Silabus', xp_reward: 75, selesai: false },
+        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_silabus', judul: 'Petakan progres 1 submateri di Silabus', xp_reward: 75, selesai: false },
       ];
       const { data: inserted } = await supabase.from('daily_missions').insert(defaultMissions).select();
       if (inserted) setMissions(inserted);
@@ -268,7 +294,6 @@ export default function App() {
     showToast(`Misi selesai! +${targetMission.xp_reward} XP`);
   }
 
-  // Mulai Cepat 5 Menit dari Markas
   function handleQuickStart5Min() {
     setActiveTab('ekspedisi');
     setTimerMode('5menit');
@@ -307,7 +332,6 @@ export default function App() {
     const today = getTodayWIB();
     const menitSesi = Math.max(1, Math.round(totalSecs / 60));
 
-    // Cek apakah ini sesi comeback (tidak belajar >= 3 hari terakhir)
     const lastActive = dailySummaries.find(d => d.menit_fokus >= 20 && d.tanggal_wib < today);
     let isComeback = false;
     if (lastActive) {
@@ -315,7 +339,6 @@ export default function App() {
       if (diffDays >= 3) isComeback = true;
     }
 
-    // Simpan sesi ke study_sessions
     const { error } = await supabase.from('study_sessions').insert([{
       user_id: session.user.id,
       kode_materi: materiObj.kode,
@@ -330,7 +353,6 @@ export default function App() {
       return;
     }
 
-    // Hitung XP sesuai aturan Blueprint: 2 XP/menit untuk 4 jam (240 mnt) pertama hari ini, lalu 1 XP/menit
     const todaySum = dailySummaries.find(d => d.tanggal_wib === today);
     const menitSebelum = todaySum ? todaySum.menit_fokus : 0;
     const sisaKuota2x = Math.max(0, 240 - menitSebelum);
@@ -339,7 +361,6 @@ export default function App() {
     let xpEarned = (menitRate2 * 2) + (menitRate1 * 1);
     if (isComeback) xpEarned *= 2;
 
-    // Update daily_summary
     const menitBaru = menitSebelum + menitSesi;
     await supabase.from('daily_summary').upsert({
       user_id: session.user.id,
@@ -350,7 +371,6 @@ export default function App() {
 
     await addXp(`Fokus [${materiObj.kode}] ${menitSesi} mnt${isComeback ? ' (Bonus Comeback 2x!)' : ''}`, xpEarned);
 
-    // Cek penyelesaian Misi Harian otomatis
     if (menitSesi >= 5) await completeMission('misi_5m');
     if (menitSesi >= 25) await completeMission('misi_25m');
 
@@ -359,7 +379,6 @@ export default function App() {
     showToast(`Tersimpan! +${xpEarned} XP diperoleh!`);
   }
 
-  // Jeda Strategis (Token pelindung streak)
   async function handleUseStrategicPause() {
     const today = getTodayWIB();
     const todaySum = dailySummaries.find(d => d.tanggal_wib === today);
@@ -377,7 +396,6 @@ export default function App() {
     showToast('Jeda Strategis aktif! Streak-mu terlindungi hari ini.');
   }
 
-  // Ubah Status Submateri di Halaman Silabus
   async function handleCycleTopicStatus(kodeMateri, namaSubmateri) {
     const order = ['Not Started', 'Learning', 'Reviewing', 'Mastered'];
     const existing = topicProgress.find(t => t.kode_materi === kodeMateri && t.nama_submateri === namaSubmateri);
@@ -394,7 +412,6 @@ export default function App() {
       updated_at: new Date().toISOString()
     }, { onConflict: 'user_id,kode_materi,nama_submateri' });
 
-    // Bonus XP saat naik ke Reviewing (+40) atau Mastered (+100)
     if (nextStatus === 'Reviewing' && currentStatus !== 'Reviewing') {
       await addXp(`Submateri Reviewing: ${namaSubmateri}`, 40);
       showToast('Status Reviewing! +40 XP');
@@ -407,6 +424,7 @@ export default function App() {
     fetchTopicProgress();
   }
 
+  // CRUD Countdown (Tambah, Edit Inline, Hapus)
   async function handleAddEvent(e) {
     e.preventDefault();
     if (!newEventName || !newEventDate) return;
@@ -420,6 +438,26 @@ export default function App() {
       setNewEventName('');
       setNewEventDate('');
       fetchEvents();
+      showToast('Target ekspedisi ditambahkan!');
+    }
+  }
+
+  function startEditingEvent(ev) {
+    setEditingEventId(ev.id);
+    setEditName(ev.nama_event);
+    setEditDate(ev.tanggal_target);
+    setEditStatus(ev.status || 'Perkiraan');
+  }
+
+  async function handleSaveEditEvent(id) {
+    if (!editName || !editDate) return;
+    const { error } = await supabase.from('countdown_events')
+      .update({ nama_event: editName, tanggal_target: editDate, status: editStatus })
+      .eq('id', id);
+    if (!error) {
+      setEditingEventId(null);
+      fetchEvents();
+      showToast('Jadwal berhasil diperbarui!');
     }
   }
 
@@ -428,7 +466,6 @@ export default function App() {
     fetchEvents();
   }
 
-  // Kalkulasi Total XP & Pangkat Saat Ini
   const totalXP = xpEvents.reduce((acc, item) => acc + item.jumlah, 0);
   const currentRank = PANGKAT_LIST.find(p => totalXP >= p.min && totalXP <= p.max) || PANGKAT_LIST[PANGKAT_LIST.length - 1];
   const nextRank = PANGKAT_LIST.find(p => p.lvl === currentRank.lvl + 1);
@@ -436,21 +473,17 @@ export default function App() {
     ? Math.min(100, Math.round(((totalXP - currentRank.min) / (nextRank.min - currentRank.min)) * 100))
     : 100;
 
-  // Kalkulasi Streak Aktif (Syarat: >= 20 menit fokus ATAU pakai Jeda Strategis)
   function calculateStreak() {
     let streak = 0;
     const map = {};
     dailySummaries.forEach(d => { map[d.tanggal_wib] = d; });
     const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-
     for (let i = 0; i < 365; i++) {
       const dateStr = d.toLocaleDateString('en-CA');
       const entry = map[dateStr];
-      const isQualified = entry && (entry.menit_fokus >= 20 || entry.jeda_dipakai);
-      if (isQualified) {
+      if (entry && (entry.menit_fokus >= 20 || entry.jeda_dipakai)) {
         streak++;
       } else if (i > 0) {
-        // Hari ini belum 20 menit tidak memutus streak kemarin
         break;
       }
       d.setDate(d.getDate() - 1);
@@ -459,7 +492,6 @@ export default function App() {
   }
   const activeStreak = calculateStreak();
 
-  // Data Heatmap 84 Hari Terakhir (12 Minggu gaya GitHub)
   function getHeatmapDays() {
     const days = [];
     const map = {};
@@ -489,412 +521,48 @@ export default function App() {
   const totalDetikSemua = sessions.reduce((acc, item) => acc + item.durasi_detik, 0);
   const totalJam = (totalDetikSemua / 3600).toFixed(1);
 
-  // HALAMAN LOGIN
+  // Class Helper Glassmorphism
+  const glassCard = darkMode
+    ? 'bg-slate-900/55 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.35)]'
+    : 'bg-white/65 backdrop-blur-xl border border-emerald-950/10 shadow-[0_8px_32px_rgba(6,78,59,0.08)]';
+
+  const glassSubCard = darkMode
+    ? 'bg-white/5 backdrop-blur-md border border-white/10 hover:border-emerald-400/30'
+    : 'bg-white/75 backdrop-blur-md border border-emerald-900/10 hover:border-emerald-600/30';
+
+  const glassInput = darkMode
+    ? 'bg-slate-950/60 border border-white/15 text-slate-100 placeholder-slate-400 focus:border-emerald-400 focus:outline-none'
+    : 'bg-white/80 border border-emerald-900/15 text-slate-800 placeholder-slate-400 focus:border-emerald-700 focus:outline-none';
+
+  // HALAMAN LOGIN GLASSMORPHISM
   if (!session) {
     return (
-      <div className="min-h-screen bg-[#F5F2EB] text-slate-800 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-emerald-900/10 p-8">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="p-3 bg-emerald-800 text-amber-300 rounded-2xl">
+      <div className="min-h-screen bg-[#071318] text-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
+        <TopoBackdrop darkMode={true} />
+        <div className="max-w-md w-full bg-slate-900/60 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/15 p-8 relative z-10">
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <div className="p-3.5 bg-gradient-to-br from-emerald-600 to-teal-800 text-amber-300 rounded-2xl shadow-lg border border-white/15">
               <Compass className="w-8 h-8" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-emerald-950">LokaPeta</h1>
-              <p className="text-xs text-emerald-700 font-medium">Tracker Ekspedisi OSN Geografi</p>
+              <h1 className="text-2xl font-extrabold tracking-tight text-white">LokaPeta</h1>
+              <p className="text-xs text-emerald-300 font-mono">06°12'S 106°49'E • OSN GEOGRAFI</p>
             </div>
           </div>
 
           <form onSubmit={handleAuth} className="space-y-4 mt-6">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Email</label>
-              <input
-                type="email" required value={email} onChange={e => setEmail(e.target.value)}
+              <label className="block text-[11px] font-mono uppercase tracking-widest text-emerald-300/80 mb-1.5">Koordinat Email</label>
+              <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
                 placeholder="penjelajah@email.com"
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-700"
-              />
+                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-emerald-400" />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Password</label>
-              <input
-                type="password" required value={password} onChange={e => setPassword(e.target.value)}
+              <label className="block text-[11px] font-mono uppercase tracking-widest text-emerald-300/80 mb-1.5">Kata Sandi</label>
+              <input type="password" required value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-700"
-              />
+                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-emerald-400" />
             </div>
-            {authMsg && <p className="text-sm text-amber-700 bg-amber-50 p-3 rounded-xl">{authMsg}</p>}
+            {authMsg && <p className="text-sm text-amber-300 bg-amber-500/15 border border-amber-400/30 p-3 rounded-xl">{authMsg}</p>}
             <button type="submit" disabled={authLoading}
-              className="w-full py-3 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold rounded-xl transition cursor-pointer">
-              {authLoading ? 'Memproses...' : isSignUp ? 'Daftar Akun Baru' : 'Masuk ke Markas'}
-            </button>
-          </form>
-
-          <button onClick={() => { setIsSignUp(!isSignUp); setAuthMsg(''); }}
-            className="w-full mt-4 text-sm text-emerald-800 font-medium hover:underline cursor-pointer">
-            {isSignUp ? 'Sudah punya akun? Masuk di sini' : 'Belum punya akun? Buat akun dulu'}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // APLIKASI UTAMA (R1)
-  return (
-    <div className={`min-h-screen pb-24 transition-colors ${darkMode ? 'bg-[#0B132B] text-slate-100' : 'bg-[#F5F2EB] text-slate-800'}`}>
-      {/* Notifikasi Toast */}
-      {toastMsg && (
-        <div className="fixed top-16 inset-x-0 z-50 flex justify-center px-4">
-          <div className="bg-emerald-900 text-amber-300 border border-amber-400/30 px-4 py-2.5 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2">
-            <Sparkles className="w-4 h-4" /> {toastMsg}
-          </div>
-        </div>
-      )}
-
-      {/* Header Atas */}
-      <header className={`sticky top-0 z-10 backdrop-blur-md border-b px-4 py-3 ${darkMode ? 'bg-[#0B132B]/90 border-slate-800' : 'bg-[#F5F2EB]/90 border-emerald-900/10'}`}>
-        <div className="max-w-2xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-emerald-800 text-amber-300 rounded-xl">
-              <Compass className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="font-bold text-lg leading-none">LokaPeta</h1>
-              <span className="text-[11px] opacity-70">Lvl {currentRank.lvl} • {totalXP.toLocaleString('id-ID')} XP</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Indikator Streak */}
-            <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs">
-              <Flame className="w-4 h-4 fill-current" /> {activeStreak} Hari
-            </div>
-            <button onClick={() => setDarkMode(!darkMode)}
-              className={`p-2 rounded-xl border cursor-pointer ${darkMode ? 'border-slate-700 bg-slate-800 text-amber-300' : 'border-slate-200 bg-white text-slate-700'}`}>
-              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-            <button onClick={() => supabase.auth.signOut()}
-              className={`p-2 rounded-xl border cursor-pointer ${darkMode ? 'border-slate-700 bg-slate-800 text-rose-400' : 'border-slate-200 bg-white text-rose-600'}`}>
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-2xl mx-auto p-4 space-y-5">
-        {/* TAB 1: MARKAS */}
-        {activeTab === 'markas' && (
-          <>
-            {/* Kartu Pangkat & XP */}
-            <div className="bg-gradient-to-br from-emerald-900 to-teal-950 text-white rounded-3xl p-6 shadow-lg relative overflow-hidden">
-              <div className="relative z-10">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="px-3 py-1 bg-amber-400/20 text-amber-300 text-xs font-bold rounded-full">
-                    Tingkat {currentRank.lvl}: {currentRank.nama}
-                  </span>
-                  <span className="font-mono text-xs text-emerald-200">{totalXP.toLocaleString('id-ID')} XP</span>
-                </div>
-
-                {/* Progress Bar Menuju Pangkat Berikutnya */}
-                <div className="w-full h-2.5 bg-black/30 rounded-full overflow-hidden my-3">
-                  <div className="h-full bg-amber-400 transition-all duration-500" style={{ width: `${rankProgressPct}%` }} />
-                </div>
-                <p className="text-xs text-emerald-200">
-                  {nextRank
-                    ? `${(nextRank.min - totalXP).toLocaleString('id-ID')} XP lagi menuju ${nextRank.nama}`
-                    : 'Pangkat Tertinggi Tercapai!'} • Total Fokus: <strong className="text-white">{totalJam} Jam</strong>
-                </p>
-
-                {/* Tombol Anti-Menunda: Mulai 5 Menit */}
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  <button onClick={handleQuickStart5Min}
-                    className="px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm rounded-2xl inline-flex items-center gap-2 shadow-md transition cursor-pointer">
-                    <Zap className="w-4 h-4 fill-current" /> Mulai 5 Menit Sekarang
-                  </button>
-                  <button onClick={handleUseStrategicPause}
-                    className="px-4 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-2xl inline-flex items-center gap-1.5 transition cursor-pointer">
-                    <Shield className="w-4 h-4 text-amber-300" /> Jeda Strategis
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* 3 Misi Harian Otomatis */}
-            <div className={`rounded-3xl p-5 border ${darkMode ? 'bg-[#1C2541] border-slate-800' : 'bg-white border-emerald-900/10'}`}>
-              <h3 className="font-bold mb-3 flex items-center gap-2">
-                <Award className="w-5 h-5 text-emerald-600" /> Misi Ekspedisi Hari Ini
-              </h3>
-              <div className="space-y-2.5">
-                {missions.map(m => (
-                  <div key={m.id} className={`flex items-center justify-between p-3 rounded-2xl border ${
-                    m.selesai
-                      ? 'bg-emerald-500/10 border-emerald-500/30 opacity-75'
-                      : darkMode ? 'bg-slate-900/60 border-slate-800' : 'bg-[#F8F6F0] border-slate-200/70'
-                  }`}>
-                    <div className="flex items-center gap-3">
-                      {m.selesai
-                        ? <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
-                        : <Circle className="w-5 h-5 text-slate-400 shrink-0" />}
-                      <span className={`text-sm font-medium ${m.selesai ? 'line-through' : ''}`}>{m.judul}</span>
-                    </div>
-                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
-                      +{m.xp_reward} XP
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Heatmap Aktivitas 12 Minggu Terakhir */}
-            <div className={`rounded-3xl p-5 border ${darkMode ? 'bg-[#1C2541] border-slate-800' : 'bg-white border-emerald-900/10'}`}>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-bold text-sm flex items-center gap-2">
-                  <Flame className="w-4 h-4 text-amber-500" /> Jejak Aktivitas (84 Hari Terakhir)
-                </h3>
-                <span className="text-[11px] opacity-60">Min. 20m/hari = Streak</span>
-              </div>
-              <div className="grid grid-cols-14 gap-1.5">
-                {getHeatmapDays().map(day => {
-                  let color = darkMode ? 'bg-slate-800' : 'bg-slate-200/80';
-                  if (day.mins >= 120) color = 'bg-emerald-500';
-                  else if (day.mins >= 60) color = 'bg-emerald-600';
-                  else if (day.mins >= 20) color = 'bg-emerald-700';
-                  else if (day.mins > 0) color = 'bg-emerald-900/50';
-                  return (
-                    <div key={day.date} title={`${day.date}: ${day.mins} menit`}
-                      className={`aspect-square rounded-sm ${color}`} />
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Hitung Mundur OSN */}
-            <div className={`rounded-3xl p-5 border ${darkMode ? 'bg-[#1C2541] border-slate-800' : 'bg-white border-emerald-900/10'}`}>
-              <h3 className="font-bold mb-4 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-amber-500" /> Hitung Mundur OSN
-              </h3>
-              <div className="space-y-2.5">
-                {events.map(ev => {
-                  const days = getDaysLeft(ev.tanggal_target);
-                  return (
-                    <div key={ev.id} className={`flex items-center justify-between p-3.5 rounded-2xl border ${darkMode ? 'bg-slate-900/60 border-slate-800' : 'bg-[#F8F6F0] border-slate-200/70'}`}>
-                      <div>
-                        <p className="font-semibold text-sm">{ev.nama_event}</p>
-                        <p className="text-xs opacity-60">{ev.tanggal_target} • {ev.status}</p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="px-3 py-1 bg-emerald-800 text-amber-300 font-mono font-bold text-sm rounded-xl">
-                          {days > 0 ? `H-${days}` : 'Hari H'}
-                        </span>
-                        <button onClick={() => handleDeleteEvent(ev.id)} className="text-slate-400 hover:text-rose-500 cursor-pointer">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <form onSubmit={handleAddEvent} className="mt-4 pt-4 border-t border-slate-200/20 flex flex-col sm:flex-row gap-2">
-                <input type="text" placeholder="Nama target baru..." value={newEventName}
-                  onChange={e => setNewEventName(e.target.value)}
-                  className={`flex-1 px-3 py-2 text-sm rounded-xl border ${darkMode ? 'bg-slate-900 border-slate-700' : 'bg-slate-50 border-slate-200'}`} />
-                <input type="date" value={newEventDate} onChange={e => setNewEventDate(e.target.value)}
-                  className={`px-3 py-2 text-sm rounded-xl border ${darkMode ? 'bg-slate-900 border-slate-700' : 'bg-slate-50 border-slate-200'}`} />
-                <button type="submit" className="px-4 py-2 bg-emerald-800 text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-1 cursor-pointer">
-                  <Plus className="w-4 h-4" /> Tambah
-                </button>
-              </form>
-            </div>
-          </>
-        )}
-
-        {/* TAB 2: EKSPEDISI (TIMER) */}
-        {activeTab === 'ekspedisi' && (
-          <>
-            <div className={`rounded-3xl p-6 border text-center ${darkMode ? 'bg-[#1C2541] border-slate-800' : 'bg-white border-emerald-900/10'}`}>
-              <div className="inline-flex p-1 rounded-xl bg-slate-500/10 mb-5">
-                <button onClick={() => { if (!isRunning) { setTimerMode('stopwatch'); setAccumulatedSecs(0); } }}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${timerMode === 'stopwatch' ? 'bg-emerald-800 text-white' : 'opacity-70'}`}>
-                  Stopwatch
-                </button>
-                <button onClick={() => { if (!isRunning) { setTimerMode('pomodoro'); setAccumulatedSecs(0); } }}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${timerMode === 'pomodoro' ? 'bg-emerald-800 text-white' : 'opacity-70'}`}>
-                  Pomodoro ({pomodoroMins}m)
-                </button>
-                <button onClick={() => { if (!isRunning) { setTimerMode('5menit'); setAccumulatedSecs(0); } }}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${timerMode === '5menit' ? 'bg-amber-500 text-slate-950' : 'opacity-70'}`}>
-                  5 Menit
-                </button>
-              </div>
-
-              <div className="max-w-md mx-auto mb-6 text-left">
-                <label className="block text-xs font-semibold uppercase tracking-wider opacity-60 mb-1.5">
-                  Pilih Wilayah Materi (Silabus A–M)
-                </label>
-                <select disabled={isRunning || accumulatedSecs > 0} value={selectedKode} onChange={e => setSelectedKode(e.target.value)}
-                  className={`w-full p-3 rounded-xl border text-sm font-medium ${darkMode ? 'bg-slate-900 border-slate-700' : 'bg-[#F8F6F0] border-slate-200'}`}>
-                  {SILABUS_LENGKAP.map(item => (
-                    <option key={item.kode} value={item.kode}>[{item.kode}] {item.nama}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="font-mono text-5xl sm:text-6xl font-bold tracking-wider my-6 text-emerald-600 dark:text-amber-400">
-                {formatTime(displaySecs)}
-              </div>
-
-              <input type="text" placeholder="Apa yang kamu pelajari hari ini? (Refleksi singkat)" value={refleksi}
-                onChange={e => setRefleksi(e.target.value)}
-                className={`w-full max-w-md mx-auto mb-5 px-4 py-2.5 text-sm rounded-xl border ${darkMode ? 'bg-slate-900 border-slate-700' : 'bg-slate-50 border-slate-200'}`} />
-
-              <div className="flex items-center justify-center gap-3">
-                {!isRunning ? (
-                  <button onClick={handleStartTimer}
-                    className="px-6 py-3 bg-emerald-800 hover:bg-emerald-700 text-white font-bold rounded-2xl inline-flex items-center gap-2 shadow-md cursor-pointer">
-                    <Play className="w-5 h-5 fill-current" /> {accumulatedSecs > 0 ? 'Lanjut' : 'Mulai'}
-                  </button>
-                ) : (
-                  <button onClick={handlePauseTimer}
-                    className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-2xl inline-flex items-center gap-2 shadow-md cursor-pointer">
-                    <Pause className="w-5 h-5 fill-current" /> Jeda
-                  </button>
-                )}
-
-                {(isRunning || accumulatedSecs > 0) && (
-                  <button onClick={() => handleStopTimer()}
-                    className="px-6 py-3 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-2xl inline-flex items-center gap-2 shadow-md cursor-pointer">
-                    <Square className="w-4 h-4 fill-current" /> Selesai & Simpan
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className={`rounded-3xl p-5 border ${darkMode ? 'bg-[#1C2541] border-slate-800' : 'bg-white border-emerald-900/10'}`}>
-              <h3 className="font-bold mb-3 flex items-center gap-2">
-                <Clock className="w-5 h-5 text-emerald-600" /> Log Ekspedisi Terbaru
-              </h3>
-              {sessions.length === 0 ? (
-                <p className="text-sm opacity-60 text-center py-6">Belum ada catatan belajar. Mulai timer pertamamu di atas!</p>
-              ) : (
-                <div className="space-y-2.5">
-                  {sessions.slice(0, 15).map(s => (
-                    <div key={s.id} className={`p-3.5 rounded-2xl border flex items-center justify-between ${darkMode ? 'bg-slate-900/60 border-slate-800' : 'bg-[#F8F6F0] border-slate-200/70'}`}>
-                      <div>
-                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-emerald-800 text-amber-300 mr-2">Materi {s.kode_materi}</span>
-                        <span className="font-semibold text-sm">{s.nama_materi}</span>
-                        <p className="text-xs opacity-65 mt-1">{s.refleksi}</p>
-                      </div>
-                      <span className="font-mono font-bold text-sm text-emerald-600 dark:text-amber-400">
-                        {formatTime(s.durasi_detik)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </>
-        )}
-
-        {/* TAB 3: SILABUS INTERAKTIF 13 MATERI */}
-        {activeTab === 'silabus' && (
-          <div className="space-y-3">
-            <div className={`rounded-3xl p-5 border ${darkMode ? 'bg-[#1C2541] border-slate-800' : 'bg-white border-emerald-900/10'}`}>
-              <h2 className="font-bold text-lg flex items-center gap-2">
-                <ListChecks className="w-5 h-5 text-emerald-600" /> Silabus Resmi OSN Geografi
-              </h2>
-              <p className="text-xs opacity-70 mt-1">
-                Ketuk status di sebelah kanan submateri untuk mengubah tahap penguasaan (Not Started → Learning → Reviewing → Mastered).
-              </p>
-            </div>
-
-            {SILABUS_LENGKAP.map(mat => {
-              const totalSub = mat.submateri.length;
-              const doneSub = mat.submateri.filter(sub => {
-                const p = topicProgress.find(t => t.kode_materi === mat.kode && t.nama_submateri === sub);
-                return p && (p.status === 'Reviewing' || p.status === 'Mastered');
-              }).length;
-              const isOpen = expandedMateri === mat.kode;
-
-              return (
-                <div key={mat.kode} className={`rounded-3xl border overflow-hidden ${darkMode ? 'bg-[#1C2541] border-slate-800' : 'bg-white border-emerald-900/10'}`}>
-                  <button onClick={() => setExpandedMateri(isOpen ? '' : mat.kode)}
-                    className="w-full p-4 flex items-center justify-between text-left cursor-pointer">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-emerald-800 text-amber-300 font-bold text-xs">{mat.kode}</span>
-                        <span className="font-bold text-sm">{mat.nama}</span>
-                      </div>
-                      <p className="text-xs opacity-60 mt-1">{doneSub} dari {totalSub} submateri dikuasai • Target: {mat.targetJam} jam</p>
-                    </div>
-                    <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-xl bg-slate-500/10">
-                      {Math.round((doneSub / totalSub) * 100)}%
-                    </span>
-                  </button>
-
-                  {isOpen && (
-                    <div className="px-4 pb-4 space-y-2 border-t border-slate-500/10 pt-3">
-                      {mat.submateri.map(sub => {
-                        const prog = topicProgress.find(t => t.kode_materi === mat.kode && t.nama_submateri === sub);
-                        const status = prog ? prog.status : 'Not Started';
-                        const badgeColors = {
-                          'Not Started': 'bg-slate-500/15 text-slate-500',
-                          'Learning': 'bg-amber-500/20 text-amber-600 dark:text-amber-300',
-                          'Reviewing': 'bg-sky-500/20 text-sky-600 dark:text-sky-300',
-                          'Mastered': 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300',
-                        };
-                        return (
-                          <div key={sub} className={`p-3 rounded-2xl flex items-center justify-between gap-2 ${darkMode ? 'bg-slate-900/60' : 'bg-[#F8F6F0]'}`}>
-                            <span className="text-xs font-medium">{sub}</span>
-                            <button onClick={() => handleCycleTopicStatus(mat.kode, sub)}
-                              className={`px-3 py-1 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer transition ${badgeColors[status]}`}>
-                              {status}
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* TAB 4 & 5: PLACEHOLDER R2-R4 */}
-        {(activeTab === 'kartu' || activeTab === 'latih') && (
-          <div className={`rounded-3xl p-8 border text-center ${darkMode ? 'bg-[#1C2541] border-slate-800' : 'bg-white border-emerald-900/10'}`}>
-            <MapPin className="w-12 h-12 text-amber-500 mx-auto mb-3" />
-            <h3 className="text-lg font-bold capitalize">Wilayah {activeTab}</h3>
-            <p className="text-sm opacity-70 mt-1 max-w-sm mx-auto">
-              Segera hadir di Rilis R2 (Kartu Anki SM-2) dan Rilis R3 (Bank Soal & Latihan Hitungan Geografi)!
-            </p>
-          </div>
-        )}
-      </main>
-
-      {/* Navigasi Bawah */}
-      <nav className={`fixed bottom-0 inset-x-0 border-t px-2 py-2 backdrop-blur-lg ${darkMode ? 'bg-[#0B132B]/95 border-slate-800' : 'bg-white/95 border-slate-200'}`}>
-        <div className="max-w-md mx-auto flex justify-around items-center">
-          {[
-            { id: 'markas', label: 'Markas', icon: Compass },
-            { id: 'ekspedisi', label: 'Ekspedisi', icon: Clock },
-            { id: 'silabus', label: 'Silabus', icon: ListChecks },
-            { id: 'kartu', label: 'Kartu', icon: Layers },
-            { id: 'latih', label: 'Latih', icon: BookOpen },
-          ].map(tab => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition cursor-pointer ${
-                  active ? 'bg-emerald-800 text-amber-300 font-bold' : 'opacity-60 hover:opacity-100'
-                }`}>
-                <Icon className="w-5 h-5" />
-                <span className="text-[11px]">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-    </div>
-  );
-}
+              className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold rounded-xl shadow-lg transition cursor-pointer">
