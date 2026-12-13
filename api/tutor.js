@@ -3,63 +3,88 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { messages, sectorContext } = req.body || {};
-  const groqKey = process.env.GROQ_API_KEY;
+  const { messages, contextInfo } = req.body || {};
   const openrouterKey = process.env.OPENROUTER_API_KEY;
+  const groqKey = process.env.GROQ_API_KEY;
 
-  if (!groqKey && !openrouterKey) {
+  if (!openrouterKey && !groqKey) {
     return res.status(500).json({
-      error: 'API Key belum dipasang di Vercel Environment Variables (GROQ_API_KEY atau OPENROUTER_API_KEY).'
+      error: 'API Key belum dipasang di Vercel. Tambahkan OPENROUTER_API_KEY atau GROQ_API_KEY di Settings -> Environment Variables Vercel.'
     });
   }
 
-  const systemPrompt = `Kamu adalah Mentor AI spesialis Olimpiade Sains Nasional (OSN) Geografi SMA tingkat nasional Indonesia di aplikasi LokaPeta.
+  const systemPrompt = `Kamu adalah Mentor OSN Geografi LokaPeta, pembimbing olimpiade geografi tingkat SMA di Indonesia yang cerdas, suportif, terstruktur, dan akurat secara ilmiah.
+Konteks siswa saat ini: ${contextInfo || 'Persiapan OSN Geografi (Silabus A-M)'}.
 Aturan menjawab:
-1. Gunakan Bahasa Indonesia yang jelas, terstruktur, padat, dan mudah dipahami pelajar SMA.
-2. Kaitkan penjelasan dengan konsep geografi fisik, manusia, regional, dan teknis (perpetaan/SIG/inderaja) sesuai standar silabus OSN (Bab A sampai M).
-3. Jika siswa bertanya soal hitungan (skala, kontur, iklim Schmidt-Ferguson/Oldeman, demografi, Weber, titik henti), tuliskan langkah perhitungan secara sistematis.
-4. Konteks bab yang sedang dipelajari siswa saat ini: ${sectorContext || 'Semua Bab OSN Geografi (A–M)'}.`;
+1. Jelaskan konsep geografi (fisik, manusia, regional, perpetaan/SIG) secara jelas, runtut, dan gunakan contoh nyata di Indonesia bila relevan.
+2. Jika diminta membahas soal hitung-hitungan (skala, kontur, iklim Schmidt-Ferguson/Oldeman, demografi, Weber, titik henti), tuliskan rumus dan langkah perhitungannya step-by-step.
+3. Gunakan Bahasa Indonesia yang enak dibaca, ringkas namun padat konsep.`;
 
-  try {
-    const useGroq = Boolean(groqKey);
-    const endpoint = useGroq
-      ? 'https://api.groq.com/openai/v1/chat/completions'
-      : 'https://openrouter.ai/api/v1/chat/completions';
+  const fullMessages = [
+    { role: 'system', content: systemPrompt },
+    ...(Array.isArray(messages) ? messages.slice(-10) : [])
+  ];
 
-    const apiKey = useGroq ? groqKey : openrouterKey;
-    const model = useGroq
-      ? 'qwen/qwen3.8-27b'
-      : 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free';
+  // Prioritas 1: OpenRouter (Gratis)
+  if (openrouterKey) {
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${openrouterKey}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://lokapeta.vercel.app',
+          'X-Title': 'LokaPeta OSN Geografi'
+        },
+        body: JSON.stringify({
+          model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+          messages: fullMessages,
+          temperature: 0.6,
+          max_tokens: 1024
+        })
+      });
 
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-        ...(useGroq ? {} : { 'HTTP-Referer': 'https://lokapeta.vercel.app', 'X-Title': 'LokaPeta OSN Geografi' })
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...(messages || []).slice(-10)
-        ],
-        temperature: 0.6,
-        max_tokens: 1200
-      })
-    });
-
-    const data = await response.json();
-    if (!response.ok) {
-      return res.status(response.status).json({ error: data.error?.message || 'Gagal memanggil model AI' });
+      const data = await response.json();
+      if (response.ok && data.choices?.[0]?.message?.content) {
+        return res.status(200).json({
+          reply: data.choices[0].message.content,
+          provider: 'OpenRouter • Nemotron 30B'
+        });
+      }
+    } catch (err) {
+      // Lanjut ke fallback Groq jika OpenRouter sedang sibuk
     }
-
-    let reply = data.choices?.[0]?.message?.content || 'Maaf, tidak ada respons dari AI.';
-    // Bersihkan tag <think>...</think> jika model reasoning mengeluarkan proses berpikir internal
-    reply = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-
-    return res.status(200).json({ reply, provider: useGroq ? 'Groq (Qwen 3.8 27B)' : 'OpenRouter (Nemotron)' });
-  } catch (err) {
-    return res.status(500).json({ error: 'Terjadi kesalahan server AI: ' + err.message });
   }
+
+  // Prioritas 2: Groq (Gratis & Super Cepat)
+  if (groqKey) {
+    try {
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${groqKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'qwen/qwen3.8-27b',
+          messages: fullMessages,
+          temperature: 0.6,
+          max_tokens: 1024
+        })
+      });
+
+      const data = await response.json();
+      if (response.ok && data.choices?.[0]?.message?.content) {
+        return res.status(200).json({
+          reply: data.choices[0].message.content,
+          provider: 'Groq • Qwen3 27B'
+        });
+      }
+      return res.status(500).json({ error: data.error?.message || 'Gagal memanggil API Groq.' });
+    } catch (err) {
+      return res.status(500).json({ error: 'Koneksi ke server AI gagal: ' + err.message });
+    }
+  }
+
+  return res.status(500).json({ error: 'Model AI sedang sibuk. Coba kirim ulang pertanyaanmu.' });
 }
