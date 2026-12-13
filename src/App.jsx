@@ -4,10 +4,11 @@ import {
   Compass, Clock, Calendar, Moon, Sun, Play, Pause, Square,
   LogOut, Plus, Trash2, BookOpen, Layers,
   Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
-  Pencil, Check, X, SkipForward, Coffee,
+  Pencil, X, SkipForward, Coffee,
   Trophy, RotateCw, BarChart3, Brain, Calculator, HelpCircle, ArrowRight,
-  Sliders, Link2, FileText, Medal, Shuffle, Bot, Send, CalendarDays, ClipboardCheck, AlertCircle,
-  Download, Palette, ChevronLeft, ChevronRight, Image as ImageIcon
+  Sliders, Link2, FileText, Shuffle, Bot, Send, CalendarDays, ClipboardCheck, AlertCircle,
+  Palette, ChevronLeft, ChevronRight, Image as ImageIcon, Target, TrendingUp, TrendingDown,
+  Paperclip, MessageSquare, GraduationCap, Lightbulb, FolderOpen
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -69,6 +70,11 @@ const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu
 
 const BG_PRESETS = [
   {
+    id: 'kontur',
+    nama: 'Aurora Geografi',
+    url: '',
+  },
+  {
     id: 'bromo',
     nama: 'Kaldera Bromo',
     url: 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1400&q=80',
@@ -83,40 +89,35 @@ const BG_PRESETS = [
     nama: 'Puncak Glasial',
     url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1400&q=80',
   },
-  {
-    id: 'kontur',
-    nama: 'Topografi Murni',
-    url: '',
-  },
 ];
 
 const STARTER_FLASHCARDS = [
   { kode_materi: 'A', depan: 'Apa perbedaan utama kondisi El Niño vs La Niña di wilayah Indonesia?', belakang: 'El Niño: Suhu muka laut Pasifik Timur menghangat, tekanan udara di Indonesia naik → kemarau panjang / kekeringan. La Niña: Pasifik Timur mendingin, uap air menumpuk di Indonesia → curah hujan tinggi / banjir.' },
-  { kode_materi: 'A', depan: 'Sebutkan kriteria klasifikasi iklim Schmidt-Ferguson!', belakang: 'Berdasarkan rasio Q = (Rata-rata bulan kering ÷ Rata-rata bulan basah) × 100%. Bulan kering: CH < 60 mm; Bulan lembab: 60–100 mm; Bulan basah: CH > 100 mm.' },
+  { kode_materi: 'A', depan: 'Sebutkan rumus & kriteria klasifikasi iklim Schmidt-Ferguson!', belakang: 'Q = (Rata-rata bulan kering ÷ Rata-rata bulan basah) × 100%. Bulan kering: CH < 60 mm; Bulan lembab: 60–100 mm; Bulan basah: CH > 100 mm.' },
   { kode_materi: 'B', depan: 'Tuliskan persamaan dasar Risiko Bencana (Disaster Risk)!', belakang: 'R = (H × V) ÷ C — Risiko berbanding lurus dengan Bahaya (Hazard) dan Kerentanan (Vulnerability), serta berbanding terbalik dengan Kapasitas (Capacity).' },
   { kode_materi: 'B', depan: 'Apa perbedaan mitigasi struktural dan non-struktural?', belakang: 'Struktural: pembangunan fisik (tanggul, seawall, bangunan tahan gempa). Non-struktural: kebijakan tata ruang, sistem peringatan dini (EWS), dan edukasi masyarakat.' },
-  { kode_materi: 'C', depan: 'Apa yang dimaksud dengan Konsep 3R dan Ekonomi Sirkular dalam pengelolaan SDA?', belakang: 'Reduce, Reuse, Recycle yang diperluas menjadi siklus tertutup (closed-loop) agar limbah satu proses industri menjadi bahan baku industri lain sehingga ekstraksi SDA baru minimal.' },
-  { kode_materi: 'C', depan: 'Mengapa air tanah di wilayah pesisir rentan mengalami intrusi air laut?', belakang: 'Karena penyedotan air tanah berlebih menurunkan muka air tanah tawar (piezometrik), sehingga tekanan hidrostatik air laut mendorong air asin masuk ke akuifer daratan.' },
-  { kode_materi: 'D', depan: 'Apa perbedaan Daya Dukung Lingkungan (Carrying Capacity) dan Jejak Ekologis (Ecological Footprint)?', belakang: 'Carrying Capacity: batas maksimum populasi yang dapat ditopang lingkungan. Ecological Footprint: luas lahan & perairan produktif yang dibutuhkan untuk memenuhi konsumsi dan menyerap limbah populasi.' },
-  { kode_materi: 'D', depan: 'Sebutkan karakteristik utama Bioma Taiga (Hutan Boreal)!', belakang: 'Didominasi tumbuhan konifer / berdaun jarum (pinus, cemara), musim dingin panjang dan sangat dingin, tanah podsol yang asam, tersebar di lintang tinggi belahan bumi utara.' },
+  { kode_materi: 'C', depan: 'Apa yang dimaksud dengan Konsep Ekonomi Sirkular dalam pengelolaan SDA?', belakang: 'Siklus tertutup (closed-loop) di mana limbah satu proses industri diolah menjadi bahan baku atau energi industri lain sehingga ekstraksi SDA baru minimal.' },
+  { kode_materi: 'C', depan: 'Mengapa air tanah di wilayah pesisir rentan mengalami intrusi air laut?', belakang: 'Penyedotan air tanah berlebih menurunkan muka air tanah tawar (piezometrik), sehingga tekanan hidrostatik air laut mendorong air asin masuk ke akuifer daratan.' },
+  { kode_materi: 'D', depan: 'Apa perbedaan Daya Dukung Lingkungan dan Jejak Ekologis?', belakang: 'Daya Dukung (Carrying Capacity): batas maksimum populasi yang dapat ditopang lingkungan. Jejak Ekologis (Ecological Footprint): luas lahan produktif yang dibutuhkan untuk memenuhi konsumsi & menyerap limbah populasi.' },
+  { kode_materi: 'D', depan: 'Sebutkan karakteristik utama Bioma Taiga (Hutan Boreal)!', belakang: 'Didominasi tumbuhan konifer / berdaun jarum (pinus, cemara), musim dingin panjang dan ekstrem, tanah podsol asam, tersebar di lintang tinggi belahan bumi utara.' },
   { kode_materi: 'E', depan: 'Sebutkan urutan 3 bentang alam karst dari ukuran terkecil ke terbesar!', belakang: 'Dolina (cekungan bulat kecil) → Uvala (gabungan beberapa dolina) → Polje (lembah karst sangat luas dengan dasar datar dan aliran sungai bawah tanah).' },
   { kode_materi: 'E', depan: 'Apa perbedaan stalaktit, stalagmit, dan pilar (tiang kapur)?', belakang: 'Stalaktit: endapan kalsit menggantung di atap gua. Stalagmit: endapan kalsit tumbuh dari lantai gua. Pilar / kolom: penyatuan stalaktit dan stalagmit.' },
   { kode_materi: 'F', depan: 'Urutkan cincin penggunaan lahan Teori Von Thünen dari pusat pasar ke luar!', belakang: '1) Pasar pusat, 2) Pertanian intensif & peternakan perah (cepat busuk), 3) Hutan produksi (kayu bakar/bangunan berat), 4) Pertanian biji-bijian/gandum, 5) Peternakan ekstensif (ranching).' },
-  { kode_materi: 'F', depan: 'Apa dampak negatif Revolusi Hijau terhadap ekosistem pertanian?', belakang: 'Penurunan keanekaragaman hayati (monokultur), resistensi hama akibat pestisida berlebih, eutrofikasi perairan dari pupuk kimia, dan ketergantungan petani pada bibit/pupuk pabrikan.' },
+  { kode_materi: 'F', depan: 'Apa dampak negatif Revolusi Hijau terhadap ekosistem pertanian?', belakang: 'Penurunan keanekaragaman hayati (monokultur), resistensi hama akibat pestisida berlebih, eutrofikasi perairan dari pupuk kimia, dan ketergantungan pada bibit pabrikan.' },
   { kode_materi: 'G', depan: 'Kapan suatu negara mengalami Bonus Demografi?', belakang: 'Ketika proporsi penduduk usia produktif (15–64 tahun) mencapai puncak (>65–70%) sehingga Rasio Ketergantungan (Dependency Ratio) berada di titik terendah (<50).' },
   { kode_materi: 'G', depan: 'Sebutkan 3 tipe Piramida Penduduk dan karakteristiknya!', belakang: '1) Ekspansif (muda): kelahiran tinggi, negara berkembang. 2) Stasioner (granat): kelahiran & kematian seimbang, negara maju. 3) Konstruktif (batu nisan): kelahiran sangat rendah, penduduk menua.' },
-  { kode_materi: 'H', depan: 'Dalam Teori Lokasi Industri Alfred Weber, kapan industri berorientasi pada bahan baku (Material Oriented)?', belakang: 'Ketika Indeks Material (IM = Berat bahan baku lokal ÷ Berat produk jadi) bernilai > 1 (bahan baku menyusut drastis saat diolah, contoh: industri gula tebu atau semen).' },
+  { kode_materi: 'H', depan: 'Dalam Teori Alfred Weber, kapan industri berorientasi pada bahan baku?', belakang: 'Ketika Indeks Material (IM = Berat bahan baku lokal ÷ Berat produk jadi) bernilai > 1 (bahan baku menyusut drastis saat diolah, contoh: industri gula tebu atau semen).' },
   { kode_materi: 'H', depan: 'Apa perbedaan ekonomi aglomerasi lokalisasi dan urbanisasi?', belakang: 'Ekonomi lokalisasi: penghematan biaya karena berkumpulnya industri sejenis (misal klaster tekstil). Ekonomi urbanisasi: penghematan karena fasilitas perkotaan umum (pelabuhan, bank, universitas).' },
   { kode_materi: 'I', depan: 'Apa yang diukur oleh Koefisien Gini (Gini Ratio)?', belakang: 'Tingkat ketimpangan distribusi pendapatan / kekayaan dalam suatu wilayah (rentang 0 hingga 1; makin mendekati 1 berarti ketimpangan makin tinggi).' },
-  { kode_materi: 'I', depan: 'Jelaskan konsep Backwash Effect dan Spread Effect menurut Gunnar Myrdal!', belakang: 'Backwash Effect: pusat pertumbuhan menyedot modal & tenaga kerja terampil dari pinggiran (memperlebar ketimpangan). Spread Effect: kemajuan pusat menetes dan memajukan wilayah sekitarnya.' },
+  { kode_materi: 'I', depan: 'Jelaskan konsep Backwash Effect dan Spread Effect menurut Gunnar Myrdal!', belakang: 'Backwash Effect: pusat pertumbuhan menyedot modal & tenaga kerja terampil dari pinggiran. Spread Effect: kemajuan pusat menetes dan memajukan wilayah sekitarnya.' },
   { kode_materi: 'J', depan: 'Sebutkan 3 teori klasik struktur ruang kota beserta pencetusnya!', belakang: '1) Teori Konsentris — Ernest W. Burgess. 2) Teori Sektoral — Homer Hoyt. 3) Teori Inti Ganda (Multiple Nuclei) — Chauncy Harris & Edward Ullman.' },
-  { kode_materi: 'J', depan: 'Apa yang dimaksud dengan Urban Heat Island (Pulau Bahang Perkotaan)?', belakang: 'Fenomena suhu udara di pusat kota lebih hangat dibanding wilayah pedesaan sekitarnya akibat dominasi beton/aspal (albedo rendah), minim vegetasi, dan panas buangan kendaraan/AC.' },
+  { kode_materi: 'J', depan: 'Apa yang dimaksud dengan Urban Heat Island (Pulau Bahang Perkotaan)?', belakang: 'Fenomena suhu udara di pusat kota lebih hangat dibanding pedesaan sekitarnya akibat dominasi beton/aspal (albedo rendah), minim vegetasi, dan panas buangan kendaraan/AC.' },
   { kode_materi: 'K', depan: 'Urutkan 6 tahap Siklus Hidup Destinasi Wisata (TALC) menurut Richard Butler!', belakang: '1) Exploration, 2) Involvement, 3) Development, 4) Consolidation, 5) Stagnation, 6) Post-Stagnation (Decline atau Rejuvenation).' },
-  { kode_materi: 'K', depan: 'Apa syarat utama suatu destinasi disebut Ekowisata (Ecotourism)?', belakang: 'Berbasis alam, mengedepankan konservasi lingkungan, memberikan edukasi ekologi kepada wisatawan, serta memberdayakan ekonomi dan budaya masyarakat lokal.' },
-  { kode_materi: 'L', depan: 'Apa perbedaan Difusi Ekspansi dan Difusi Relokasi dalam geografi budaya?', belakang: 'Difusi Ekspansi: inovasi menyebar ke wilayah sekitar sementara di daerah asal tetap bertahan (menular/hierarkis). Difusi Relokasi: penyebaran melalui perpindahan fisik pembawa budaya (migrasi).' },
+  { kode_materi: 'K', depan: 'Apa 3 pilar utama Ekowisata (Ecotourism)?', belakang: 'Berbasis alam dengan mengedepankan konservasi lingkungan, edukasi ekologi kepada wisatawan, serta pemberdayaan ekonomi dan budaya masyarakat lokal.' },
+  { kode_materi: 'L', depan: 'Apa perbedaan Difusi Ekspansi dan Difusi Relokasi dalam geografi budaya?', belakang: 'Difusi Ekspansi: inovasi menyebar ke wilayah sekitar sementara di daerah asal tetap bertahan. Difusi Relokasi: penyebaran melalui perpindahan fisik pembawa budaya (migrasi).' },
   { kode_materi: 'L', depan: 'Apa perbedaan konsep Nation (Bangsa) dan State (Negara)?', belakang: 'Nation: kelompok budaya dengan identitas, sejarah, bahasa, dan keterikatan wilayah bersama. State: entitas politik berdaulat dengan batas wilayah tegas dan pemerintahan yang diakui.' },
   { kode_materi: 'M', depan: 'Bagaimana rumus mencari Contour Interval (CI) pada peta topografi standar Indonesia (RBI)?', belakang: 'CI = (1 ÷ 2000) × Penyebut Skala Peta (dalam satuan meter). Contoh: peta skala 1:50.000 memiliki CI = 25 meter.' },
-  { kode_materi: 'M', depan: 'Bagaimana cara membedakan lembah sungai dan punggungan bukit pada garis kontur?', belakang: 'Garis kontur berbentuk huruf V atau U: jika ujung lancip V mengarah ke elevasi lebih TINGGI (hulu), itu adalah LEMBAH / SUNGAI. Jika ujung V mengarah ke elevasi lebih RENDAH, itu adalah PUNGGUNGAN.' },
+  { kode_materi: 'M', depan: 'Bagaimana cara membedakan lembah sungai dan punggungan bukit pada garis kontur?', belakang: 'Garis kontur berbentuk huruf V: jika ujung lancip V mengarah ke elevasi lebih TINGGI (hulu), itu LEMBAH / SUNGAI. Jika ujung V mengarah ke elevasi lebih RENDAH, itu PUNGGUNGAN.' },
 ];
 
 const BANK_SOAL_OSN = [
@@ -142,25 +143,11 @@ const BANK_SOAL_OSN = [
     bahas: 'Mitigasi non-struktural berfokus pada tata ruang, edukasi, regulasi, dan sistem peringatan dini (EWS), sedangkan breakwater dan sabuk hijau termasuk mitigasi struktural/vegetatif.'
   },
   {
-    id: 'B2', kode: 'B',
-    tanya: 'Dua desa berada pada jarak yang sama dari puncak gunung api aktif (tingkat bahaya/hazard identik), namun Desa X memiliki banyak lansia dan rumah semi-permanen tanpa jalur evakuasi. Dalam persamaan risiko bencana, Desa X memiliki nilai tinggi pada komponen...',
-    opsi: ['Hazard (Bahaya)', 'Vulnerability (Kerentanan)', 'Capacity (Kapasitas)', 'Exposure (Keterpaparan)'],
-    jawaban: 1,
-    bahas: 'Kerentanan (Vulnerability) mencakup kondisi fisik bangunan, demografi kelompok rentan (lansia/anak), dan sosial-ekonomi yang memperbesar dampak kerusakan saat bencana terjadi.'
-  },
-  {
     id: 'C1', kode: 'C',
     tanya: 'Indonesia memiliki cadangan nikel laterit terbesar di dunia yang terbentuk dari pelapukan kimia intensif di daerah tropis basah pada batuan induk jenis...',
     opsi: ['Batu gamping (karst) berumur Tersier', 'Batuan beku ultrabasa seperti peridotit dan dunit', 'Batuan sedimen klastik batu pasir kuarsa', 'Batuan metamorf marmer dan kuarsit'],
     jawaban: 1,
     bahas: 'Endapan nikel laterit di Sulawesi dan Maluku Utara berasal dari pelapukan batuan beku ultrabasa (kaya olivin/piroksen) pada iklim tropis dengan curah hujan tinggi.'
-  },
-  {
-    id: 'C2', kode: 'C',
-    tanya: 'Penerapan prinsip ekonomi sirkular pada industri pengolahan kelapa sawit ditunjukkan oleh praktik...',
-    opsi: ['Membuka lahan gambut baru untuk memperluas kebun inti', 'Mengolah limbah cair POME menjadi biogas pembangkit listrik dan cangkang sawit menjadi biomassa', 'Mengekspor seluruh minyak sawit mentah (CPO) tanpa pengolahan hilir', 'Menggunakan pupuk kimia dosis tinggi untuk mengejar panen jangka pendek'],
-    jawaban: 1,
-    bahas: 'Ekonomi sirkular mengubah limbah produksi (zero-waste) menjadi sumber energi atau bahan baku bernilai tambah kembali dalam siklus industri.'
   },
   {
     id: 'D1', kode: 'D',
@@ -170,25 +157,11 @@ const BANK_SOAL_OSN = [
     bahas: 'Eutrofikasi adalah pengayaan unsur hara (N dan P) berlebih di perairan tawar dari limpasan pupuk dan sisa pakan ikan, menyebabkan blooming alga dan deplesi oksigen terlarut.'
   },
   {
-    id: 'D2', kode: 'D',
-    tanya: 'Ketika Jejak Ekologis (Ecological Footprint) suatu negara melampaui Biokapasitas (Biocapacity) wilayahnya sendiri, negara tersebut mengalami...',
-    opsi: ['Surplus ekologis dan netral karbon', 'Defisit ekologis yang memaksa impor sumber daya atau degradasi stok alam lokal', 'Keseimbangan daya dukung lingkungan (carrying capacity)', 'Peningkatan indeks keanekaragaman hayati endemik'],
-    jawaban: 1,
-    bahas: 'Defisit ekologis terjadi apabila permintaan konsumsi sumber daya dan penyerapan limbah populasi lebih besar daripada kemampuan regenerasi ekosistem di wilayah tersebut.'
-  },
-  {
     id: 'E1', kode: 'E',
     tanya: 'Pada kelokan sungai (meander), proses erosi lateral paling intensif dan pembentukan tebing curam (cut bank) terjadi pada bagian...',
     opsi: ['Sisi dalam kelokan karena kecepatan arus paling lambat', 'Sisi luar kelokan karena kecepatan arus dan gaya sentrifugal paling besar', 'Bagian tengah dasar alur sungai yang lurus', 'Area dataran banjir di belakang tanggul alam (natural levee)'],
     jawaban: 1,
     bahas: 'Di sisi luar kelokan meander arus mengalir paling cepat sehingga mengikis tebing (cut bank), sedangkan di sisi dalam arus melambat dan mengendapkan sedimen (point bar).'
-  },
-  {
-    id: 'E2', kode: 'E',
-    tanya: 'Bentang alam karst Gunungsewu (Yogyakarta–Jawa Timur) memiliki ciri khas bukit-bukit kapur berbentuk kerucut membulat yang dipisahkan cekungan tertutup. Tipe morfologi karst ini dikenal sebagai...',
-    opsi: ['Tower Karst (Mogote)', 'Cone Karst (Kegelkarst / Sinoid)', 'Pinnacle Karst', 'Polje Karst'],
-    jawaban: 1,
-    bahas: 'Gunungsewu merupakan contoh klasik Cone Karst (Kegelkarst) dengan ribuan bukit kapur membulat/kerucut, berbeda dengan Tower Karst berdinding vertikal seperti di Maros-Pangkep atau Guilin.'
   },
   {
     id: 'F1', kode: 'F',
@@ -198,25 +171,11 @@ const BANK_SOAL_OSN = [
     bahas: 'Pada masa Von Thünen (abad ke-19), transportasi masih menggunakan kereta kuda sehingga kayu yang berat dan memakan ruang memiliki biaya transportasi sangat tinggi.'
   },
   {
-    id: 'F2', kode: 'F',
-    tanya: 'Sistem pertanian subak di Bali merupakan contoh pertanian berkelanjutan berbasis kearifan lokal yang mengelola distribusi air irigasi berlandaskan filosofi...',
-    opsi: ['Revolusi Hijau dan mekanisasi penuh', 'Tri Hita Karana (harmoni manusia, alam, dan Tuhan)', 'Pertanian ladang berpindah (shifting cultivation)', 'Monokultur perkebunan skala besar'],
-    jawaban: 1,
-    bahas: 'Subak diakui sebagai Warisan Budaya Dunia UNESCO karena tata kelola irigasi komunalnya berakar pada nilai Tri Hita Karana.'
-  },
-  {
     id: 'G1', kode: 'G',
     tanya: 'Suatu wilayah memiliki jumlah penduduk usia 0–14 tahun sebanyak 250.000 jiwa, usia 15–64 tahun sebanyak 650.000 jiwa, dan usia ≥65 tahun sebanyak 100.000 jiwa. Berapakah Rasio Ketergantungan (Dependency Ratio) wilayah tersebut?',
     opsi: ['38,5', '53,8', '65,0', '185,7'],
     jawaban: 1,
-    bahas: 'DR = [(Penduduk 0–14 + Penduduk ≥65) ÷ Penduduk 15–64] × 100 = [(250.000 + 100.000) ÷ 650.000] × 100 = (350.000 ÷ 650.000) × 100 = 53,85.'
-  },
-  {
-    id: 'G2', kode: 'G',
-    tanya: 'Pada Tahap 2 model Transisi Demografi klasik, pertumbuhan alami penduduk melonjak sangat cepat karena...',
-    opsi: ['Angka kelahiran meningkat tajam sementara angka kematian tetap tinggi', 'Angka kematian menurun drastis akibat perbaikan sanitasi & medis, sementara angka kelahiran masih tinggi', 'Angka kelahiran turun di bawah angka kematian', 'Terjadi gelombang imigrasi besar-besaran dari negara tetangga'],
-    jawaban: 1,
-    bahas: 'Tahap 2 ditandai penurunan tajam Crude Death Rate (CDR) berkat kemajuan kesehatan dan pangan, sedangkan Crude Birth Rate (CBR) belum turun sehingga terjadi ledakan penduduk.'
+    bahas: 'DR = [(Penduduk 0–14 + Penduduk ≥65) ÷ Penduduk 15–64] × 100 = [(250.000 + 100.000) ÷ 650.000] × 100 = 53,85.'
   },
   {
     id: 'H1', kode: 'H',
@@ -226,25 +185,11 @@ const BANK_SOAL_OSN = [
     bahas: 'Indeks Material (IM) = Berat bahan baku terlokalisasi ÷ Berat produk jadi = 8 ÷ 1 = 8. Karena IM > 1 (weight-losing industry), lokasi optimal mendekati sumber bahan baku.'
   },
   {
-    id: 'H2', kode: 'H',
-    tanya: 'Pergeseran lokasi manufaktur padat karya dari negara-negara maju ke negara berkembang di Asia Tenggara dan Asia Selatan dikenal sebagai...',
-    opsi: ['Substitusi impor tertutup', 'New International Division of Labor (NIDL)', 'Deindustrialisasi primer', 'Autarki ekonomi regional'],
-    jawaban: 1,
-    bahas: 'NIDL menjelaskan relokasi rantai produksi global oleh perusahaan multinasional (MNC) ke negara berkembang untuk memanfaatkan biaya tenaga kerja kompetitif.'
-  },
-  {
     id: 'I1', kode: 'I',
     tanya: 'Dalam diagram Kurva Lorenz, semakin jauh garis kurva melengkung menjauhi garis diagonal pemerataan sempurna (garis 45°), maka...',
     opsi: ['Koefisien Gini mendekati 0 dan distribusi pendapatan makin merata', 'Koefisien Gini mendekati 1 dan ketimpangan pendapatan makin tinggi', 'Pertumbuhan ekonomi wilayah mengalami resesi', 'Pendapatan per kapita penduduk meningkat merata'],
     jawaban: 1,
     bahas: 'Kurva Lorenz memetakan persentase kumulatif penduduk terhadap pendapatan. Makin besar luas area antara garis diagonal dan kurva Lorenz, makin tinggi Koefisien Gini (ketimpangan besar).'
-  },
-  {
-    id: 'I2', kode: 'I',
-    tanya: 'Menurut François Perroux, kota atau kawasan industri yang mampu mendorong pertumbuhan ekonomi wilayah sekitarnya melalui keterkaitan hulu-hilir disebut...',
-    opsi: ['Hinterland statis', 'Kutub Pertumbuhan (Growth Pole)', 'Zona penyangga (Buffer Zone)', 'Enklave agraris'],
-    jawaban: 1,
-    bahas: 'Teori Kutub Pertumbuhan (Growth Pole) menyatakan pembangunan tidak muncul merata di semua tempat, melainkan berawal dari titik pusat yang memiliki industri pendorong (propulsive industry).'
   },
   {
     id: 'J1', kode: 'J',
@@ -254,25 +199,11 @@ const BANK_SOAL_OSN = [
     bahas: 'Homer Hoyt mengamati bahwa kota berkembang dalam bentuk sektor-sektor (irisan kue) yang mengikuti jalur transportasi utama atau koridor lingkungan yang nyaman bagi kelas atas.'
   },
   {
-    id: 'J2', kode: 'J',
-    tanya: 'Masuknya penduduk berpenghasilan menengah ke atas ke kawasan permukiman tua di pusat kota yang memicu renovasi bangunan sekaligus kenaikan harga sewa sehingga warga lama tergusur disebut...',
-    opsi: ['Suburbanisasi', 'Gentrifikasi (Gentrification)', 'Konurbasi', 'Segregasi vertikal'],
-    jawaban: 1,
-    bahas: 'Gentrifikasi meningkatkan nilai properti dan estetika kawasan kota lama, namun berdampak pada tersingkirnya penduduk berpenghasilan rendah asli setempat.'
-  },
-  {
     id: 'K1', kode: 'K',
     tanya: 'Pada tahap "Stagnation" dalam model Siklus Hidup Destinasi Wisata (TALC) Richard Butler, kondisi yang dialami destinasi wisata adalah...',
     opsi: ['Wisatawan baru mulai datang dalam jumlah sangat kecil tanpa fasilitas khusus', 'Jumlah kunjungan mencapai puncak kapasitas dukung, fasilitas mulai jenuh, dan daya tarik alami menurun', 'Masyarakat lokal baru mulai membangun penginapan sederhana', 'Destinasi ditutup total untuk pemulihan ekosistem'],
     jawaban: 1,
     bahas: 'Pada fase Stagnation, angka kunjungan telah mencapai batas maksimum daya dukung lingkungan/sosial sehingga destinasi rentan mengalami penurunan (decline) jika tidak diremajakan (rejuvenation).'
-  },
-  {
-    id: 'K2', kode: 'K',
-    tanya: 'Konsep wisata minat khusus yang menekankan tanggung jawab konservasi alam, edukasi lingkungan, serta manfaat ekonomi langsung bagi masyarakat adat setempat adalah...',
-    opsi: ['Mass Tourism', 'Ekowisata (Ecotourism)', 'Dark Tourism', 'MICE Tourism'],
-    jawaban: 1,
-    bahas: 'Ekowisata bertumpu pada tiga pilar: konservasi ekologis, edukasi wisatawan, dan pemberdayaan ekonomi lokal.'
   },
   {
     id: 'L1', kode: 'L',
@@ -282,25 +213,11 @@ const BANK_SOAL_OSN = [
     bahas: 'Difusi hierarkis menyebar melompat mengikuti tingkatan hierarki pusat kekuasaan, ukuran kota, atau status sosial.'
   },
   {
-    id: 'L2', kode: 'L',
-    tanya: 'Negara yang memiliki bentuk wilayah memanjang dan sempit (seperti Chili atau Vietnam) dalam geografi politik diklasifikasikan sebagai...',
-    opsi: ['Compact State', 'Elongated State', 'Fragmented State', 'Perforated State'],
-    jawaban: 1,
-    bahas: 'Elongated state memiliki bentuk memanjang yang sering kali menghadapi tantangan integrasi transportasi dan komunikasi antara wilayah ujung utara dan selatan.'
-  },
-  {
     id: 'M1', kode: 'M',
     tanya: 'Pada peta topografi Rupa Bumi Indonesia (RBI) berskala 1 : 25.000, jarak titik P dan Q di peta adalah 4 cm. Titik P berada pada garis kontur ke-2 di atas pantai (0 mdpl), sedangkan Q berada pada garis kontur ke-6. Berapakah kemiringan lereng PQ dalam persen?',
     opsi: ['2,5%', '5,0%', '10,0%', '12,5%'],
     jawaban: 1,
     bahas: 'CI = (1 ÷ 2000) × 25.000 = 12,5 m. Beda tinggi (Δh) = (6 - 2) × 12,5 m = 50 m. Jarak datar (d) = 4 cm × 25.000 = 100.000 cm = 1.000 m. Kemiringan lereng = (50 ÷ 1.000) × 100% = 5,0%.'
-  },
-  {
-    id: 'M2', kode: 'M',
-    tanya: 'Dalam interpretasi citra penginderaan jauh, perkebunan kelapa sawit dapat dibedakan dari hutan hujan tropis alami terutama berdasarkan unsur interpretasi...',
-    opsi: ['Rona yang selalu putih cerah', 'Pola yang teratur (jarak tanam seragam) dan tekstur yang seragam', 'Bayangan yang selalu menghadap ke timur', 'Situs yang selalu berada di puncak pegunungan'],
-    jawaban: 1,
-    bahas: 'Perkebunan memiliki pola tanam geometris/teratur dengan tinggi tajuk seragam, sedangkan hutan alami memiliki pola acak dan tekstur kasar tidak seragam.'
   },
 ];
 
@@ -326,3442 +243,2707 @@ const DEFAULT_EVENTS = [
   { nama_event: 'OSN Nasional (Final)', tanggal_target: '2027-09-15', status: 'Perkiraan' },
 ];
 
-function getTodayWIB() {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+function getLocalDateStr(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
-function addDaysToWIB(days) {
-  const base = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-  base.setDate(base.getDate() + days);
-  return base.toLocaleDateString('en-CA');
+function getHitungMundur(targetDateStr) {
+  const target = new Date(`${targetDateStr}T00:00:00`);
+  const now = new Date();
+  const diff = target - now;
+  if (diff <= 0) return { lewat: true, hari: 0, jam: 0 };
+  const hari = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const jam = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  return { lewat: false, hari, jam };
 }
 
-function formatTanggalPendek() {
-  return new Date().toLocaleDateString('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
+function Sparkline({ values, color = '#ec4899' }) {
+  if (!values || values.length === 0) return <span className="text-[11px] opacity-40">—</span>;
+  const pts = values.length === 1 ? [values[0], values[0]] : values;
+  const min = Math.min(...pts);
+  const max = Math.max(...pts);
+  const range = max - min || 1;
+  const width = 88;
+  const height = 26;
+  const coords = pts.map((v, idx) => {
+    const x = (idx / (pts.length - 1)) * (width - 8) + 4;
+    const y = height - 4 - ((v - min) / range) * (height - 8);
+    return { x, y };
   });
-}
-
-function formatTanggalLengkap() {
-  return new Date().toLocaleDateString('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    weekday: 'long',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-}
-
-function calculateSM2(card, quality) {
-  let repetitions = card.repetitions || 0;
-  let interval = card.interval_days || 0;
-  let ef = Number(card.ease_factor) || 2.5;
-
-  if (quality < 3) {
-    repetitions = 0;
-    interval = 1;
-  } else {
-    if (repetitions === 0) interval = 1;
-    else if (repetitions === 1) interval = 6;
-    else interval = Math.max(1, Math.round(interval * ef));
-    repetitions += 1;
-  }
-
-  ef = ef + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
-  if (ef < 1.3) ef = 1.3;
-  ef = Math.round(ef * 100) / 100;
-
-  return {
-    repetitions,
-    interval_days: interval,
-    ease_factor: ef,
-    due_date: addDaysToWIB(interval),
-  };
-}
-
-function playChime() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
-    gain.gain.setValueAtTime(0.25, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.9);
-  } catch (e) {}
-}
-
-// MASKOT API STREAK ALA TIKTOK (BEREVOLUSI SESUAI HARI STREAK)
-function getStreakTier(streak) {
-  if (streak >= 100) return { tier: 'Kosmik OSN', c1: '#A855F7', c2: '#EC4899', core: '#FDF4FF', textClass: 'text-purple-500' };
-  if (streak >= 30) return { tier: 'Inti Bumi', c1: '#0284C7', c2: '#38BDF8', core: '#E0F2FE', textClass: 'text-sky-500' };
-  if (streak >= 10) return { tier: 'Magma Merah', c1: '#E11D48', c2: '#F43F5E', core: '#FFE4E6', textClass: 'text-rose-500' };
-  if (streak >= 3) return { tier: 'Api Membara', c1: '#EA580C', c2: '#F97316', core: '#FEF3C7', textClass: 'text-orange-500' };
-  if (streak >= 1) return { tier: 'Api Perintis', c1: '#F59E0B', c2: '#FBBF24', core: '#FFFBEB', textClass: 'text-amber-500' };
-  return { tier: 'Redup', c1: '#94A3B8', c2: '#CBD5E1', core: '#F1F5F9', textClass: 'text-slate-400' };
-}
-
-function TikTokStreakMascot({ streak, size = 28 }) {
-  const info = getStreakTier(streak);
-  const gradId = `flame-grad-${streak}-${size}`;
+  const pathD = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const last = coords[coords.length - 1];
   return (
-    <svg width={size} height={size} viewBox="0 0 36 36" fill="none" className="shrink-0 drop-shadow-sm">
-      <defs>
-        <linearGradient id={gradId} x1="6" y1="4" x2="30" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={info.c2} />
-          <stop offset="100%" stopColor={info.c1} />
-        </linearGradient>
-      </defs>
-      {/* Bentuk Lidah Api Maskot */}
-      <path
-        d="M18.5 3C18.5 3 27 10.2 27 19.5C27 25.8 22.8 31 18 31C13.2 31 9 25.8 9 19.5C9 15.8 11.2 12.2 12.6 10.6C12.3 13.4 13.8 15.2 15.2 15.2C14.6 10.8 18.5 3 18.5 3Z"
-        fill={`url(#${gradId})`}
-      />
-      {/* Inti Api Dalam */}
-      <path
-        d="M18 16C18 16 22.5 19.8 22.5 24C22.5 27.1 20.5 29.5 18 29.5C15.5 29.5 13.5 27.1 13.5 24C13.5 21.6 15.3 19.2 18 16Z"
-        fill={info.core}
-        opacity="0.92"
-      />
-      {/* Mata Ekspresif Maskot */}
-      <circle cx="15.7" cy="23.2" r="1.25" fill="#1E293B" />
-      <circle cx="20.3" cy="23.2" r="1.25" fill="#1E293B" />
-      {streak > 0 ? (
-        <path d="M16.5 25.8C17.2 26.6 18.8 26.6 19.5 25.8" stroke="#1E293B" strokeWidth="1.3" strokeLinecap="round" />
-      ) : (
-        <line x1="16.5" y1="26" x2="19.5" y2="26" stroke="#1E293B" strokeWidth="1.3" strokeLinecap="round" />
-      )}
+    <svg width={width} height={height} className="overflow-visible shrink-0">
+      <path d={pathD} fill="none" stroke={color} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={last.x} cy={last.y} r="3" fill={color} />
     </svg>
   );
 }
 
-// RENDERER RAPI UNTUK AI TUTOR
-function FormattedAiText({ text }) {
+// ==========================================
+// CUSTOM CLEAN MARKDOWN & TABLE RENDERER
+// ==========================================
+function renderInlineFormat(text, darkMode) {
   if (!text) return null;
-  const cleaned = text
-    .replace(/\\\(|\\\)|\\\[|\\\]/g, '')
-    .replace(/\\text\{([^}]+)\}/g, '$1')
-    .replace(/\\times/g, '×')
-    .replace(/\\div/g, '÷')
-    .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
-    .replace(/<br\s*\/?>/gi, '\n');
+  // Pecah berdasarkan bold (**...**) dan italic (*...*) dan inline code (`...`)
+  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+  return tokens.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={i} className={`font-extrabold ${darkMode ? 'text-white' : 'text-slate-900'}`}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return <em key={i} className="italic opacity-90">{part.slice(1, -1)}</em>;
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code key={i} className={`px-1.5 py-0.5 rounded-md font-mono text-[12px] font-bold ${darkMode ? 'bg-pink-500/20 text-pink-300 border border-pink-400/20' : 'bg-pink-100/90 text-pink-700 border border-pink-200'}`}>
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
 
-  const lines = cleaned.split('\n');
-  const renderInlineBold = (lineStr) => {
-    const parts = lineStr.split(/(\*\*[^*]+\*\*)/g);
-    return parts.map((part, i) => {
-      if (part.startsWith('**') && part.endsWith('**')) {
-        return <strong key={i} className="font-extrabold text-rose-600 dark:text-amber-300">{part.slice(2, -2)}</strong>;
+function FormattedAIMessage({ content, darkMode }) {
+  if (!content) return null;
+
+  // Gabungkan baris tabel markdown multi-baris yang terpotong newline di dalam sel
+  const rawLines = content.split('\n');
+  const mergedLines = [];
+  let bufferTableRow = '';
+
+  for (let i = 0; i < rawLines.length; i++) {
+    const line = rawLines[i].trim();
+    if (bufferTableRow) {
+      bufferTableRow += ' ' + line;
+      if (line.endsWith('|')) {
+        mergedLines.push(bufferTableRow);
+        bufferTableRow = '';
       }
-      return <span key={i}>{part}</span>;
-    });
-  };
+    } else if (line.startsWith('|') && !line.endsWith('|') && line.split('|').length >= 2) {
+      bufferTableRow = line;
+    } else {
+      mergedLines.push(rawLines[i]);
+    }
+  }
+  if (bufferTableRow) mergedLines.push(bufferTableRow);
+
+  const blocks = [];
+  let i = 0;
+
+  while (i < mergedLines.length) {
+    const line = mergedLines[i].trim();
+
+    if (!line) {
+      i++;
+      continue;
+    }
+
+    // 1. Deteksi Blok Tabel Markdown (| col1 | col2 |)
+    if (line.startsWith('|') && line.includes('|', 1)) {
+      const tableRows = [];
+      while (i < mergedLines.length && mergedLines[i].trim().startsWith('|')) {
+        const rowStr = mergedLines[i].trim();
+        // Lewati baris pemisah |---|---|
+        if (!/^\|[\s\-:|]+\|$/.test(rowStr)) {
+          const cells = rowStr
+            .replace(/^\|/, '')
+            .replace(/\|$/, '')
+            .split('|')
+            .map(c => c.trim());
+          tableRows.push(cells);
+        }
+        i++;
+      }
+      if (tableRows.length > 0) {
+        blocks.push({ type: 'table', rows: tableRows });
+      }
+      continue;
+    }
+
+    // 2. Deteksi Heading (### atau ## atau Judul dengan titik dua di akhir)
+    if (line.startsWith('### ') || line.startsWith('## ') || line.startsWith('# ')) {
+      const cleanTitle = line.replace(/^#+\s*/, '');
+      blocks.push({ type: 'heading', text: cleanTitle });
+      i++;
+      continue;
+    }
+
+    // 3. Deteksi Bullet List (- , * , • )
+    if (/^(\-|\*|•)\s+/.test(line)) {
+      const items = [];
+      while (i < mergedLines.length && /^(\-|\*|•)\s+/.test(mergedLines[i].trim())) {
+        items.push(mergedLines[i].trim().replace(/^(\-|\*|•)\s+/, ''));
+        i++;
+      }
+      blocks.push({ type: 'ul', items });
+      continue;
+    }
+
+    // 4. Deteksi Numbered List (1. , 2. )
+    if (/^\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < mergedLines.length && /^\d+\.\s+/.test(mergedLines[i].trim())) {
+        items.push(mergedLines[i].trim().replace(/^\d+\.\s+/, ''));
+        i++;
+      }
+      blocks.push({ type: 'ol', items });
+      continue;
+    }
+
+    // 5. Deteksi Kotak Rumus / Highlight (baris yang memuat '=' dan simbol matematika atau diawali 'Rumus:')
+    if ((line.startsWith('Rumus:') || line.startsWith('Formula:') || /^[A-Za-zΔ∂]+\s*(\([^)]+\))?\s*=\s*.+/.test(line)) && line.length < 130) {
+      blocks.push({ type: 'formula', text: line });
+      i++;
+      continue;
+    }
+
+    // 6. Paragraf Biasa
+    blocks.push({ type: 'p', text: line });
+    i++;
+  }
 
   return (
-    <div className="space-y-1.5 text-xs sm:text-sm leading-relaxed">
-      {lines.map((rawLine, idx) => {
-        const line = rawLine.trim();
-        if (!line) return <div key={idx} className="h-1" />;
-        if (/^\|?[-:\s|]+\|?$/.test(line) && line.includes('-')) return null;
-        if (line.startsWith('|') && line.endsWith('|')) {
-          const cells = line.split('|').map(c => c.trim()).filter(Boolean);
+    <div className="space-y-3 text-[13.5px] leading-relaxed">
+      {blocks.map((block, idx) => {
+        if (block.type === 'heading') {
           return (
-            <div key={idx} className="p-2.5 rounded-xl bg-white/30 dark:bg-white/5 border border-white/40 text-xs">
-              <div className="font-bold">{renderInlineBold(cells[0] || '')}</div>
-              {cells.slice(1).map((c, ci) => (
-                <div key={ci} className="opacity-85 mt-0.5">{renderInlineBold(c)}</div>
+            <h4 key={idx} className={`text-sm font-black pt-1.5 pb-0.5 flex items-center gap-2 ${darkMode ? 'text-pink-300' : 'text-pink-600'}`}>
+              <span className="w-1.5 h-4 rounded-full bg-gradient-to-b from-pink-500 to-violet-500 inline-block" />
+              {renderInlineFormat(block.text, darkMode)}
+            </h4>
+          );
+        }
+
+        if (block.type === 'formula') {
+          return (
+            <div key={idx} className={`px-3.5 py-2.5 rounded-2xl font-mono text-xs font-bold overflow-x-auto border ${darkMode ? 'bg-indigo-950/70 border-indigo-400/30 text-cyan-300' : 'bg-gradient-to-r from-pink-50 to-violet-50 border-pink-200/80 text-indigo-950 shadow-sm'}`}>
+              {renderInlineFormat(block.text, darkMode)}
+            </div>
+          );
+        }
+
+        if (block.type === 'ul') {
+          return (
+            <ul key={idx} className="space-y-1.5 pl-1">
+              {block.items.map((item, k) => (
+                <li key={k} className="flex items-start gap-2.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-pink-500 mt-2 shrink-0" />
+                  <span className="flex-1">{renderInlineFormat(item, darkMode)}</span>
+                </li>
               ))}
+            </ul>
+          );
+        }
+
+        if (block.type === 'ol') {
+          return (
+            <ol key={idx} className="space-y-2 pl-0.5">
+              {block.items.map((item, k) => (
+                <li key={k} className="flex items-start gap-2.5">
+                  <span className={`w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 ${darkMode ? 'bg-pink-500/25 text-pink-300 border border-pink-400/30' : 'bg-pink-100 text-pink-700 border border-pink-200'}`}>
+                    {k + 1}
+                  </span>
+                  <span className="flex-1">{renderInlineFormat(item, darkMode)}</span>
+                </li>
+              ))}
+            </ol>
+          );
+        }
+
+        if (block.type === 'table') {
+          const header = block.rows[0] || [];
+          const bodyRows = block.rows.slice(1);
+          return (
+            <div key={idx} className={`my-2 rounded-2xl overflow-hidden border shadow-sm ${darkMode ? 'border-white/15 bg-slate-900/60' : 'border-pink-200/80 bg-white/80'}`}>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className={darkMode ? 'bg-gradient-to-r from-pink-500/25 to-violet-500/25 text-pink-200 border-b border-white/15' : 'bg-gradient-to-r from-pink-100/90 to-violet-100/90 text-slate-900 border-b border-pink-200'}>
+                      {header.map((cell, cIdx) => (
+                        <th key={cIdx} className="py-2.5 px-3 font-black uppercase tracking-wider text-[11px] whitespace-nowrap">
+                          {renderInlineFormat(cell, darkMode)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className={`divide-y ${darkMode ? 'divide-white/10' : 'divide-slate-200/70'}`}>
+                    {bodyRows.map((row, rIdx) => (
+                      <tr key={rIdx} className={darkMode ? 'hover:bg-white/5' : 'hover:bg-pink-50/50'}>
+                        {row.map((cell, cIdx) => (
+                          <td key={cIdx} className={`py-2.5 px-3 align-top leading-relaxed ${cIdx === 0 ? 'font-bold' : ''}`}>
+                            {renderInlineFormat(cell, darkMode)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           );
         }
-        if (line.startsWith('### ') || line.startsWith('## ')) {
-          return (
-            <p key={idx} className="font-extrabold text-sm text-rose-600 dark:text-amber-300 pt-1">
-              {renderInlineBold(line.replace(/^#{2,3}\s+/, ''))}
-            </p>
-          );
-        }
-        if (line.startsWith('- ') || line.startsWith('* ')) {
-          return (
-            <div key={idx} className="flex items-start gap-2 pl-1">
-              <span className="text-rose-500 font-bold mt-0.5">•</span>
-              <div className="flex-1">{renderInlineBold(line.slice(2))}</div>
-            </div>
-          );
-        }
-        return <p key={idx}>{renderInlineBold(line)}</p>;
+
+        return (
+          <p key={idx} className="leading-relaxed">
+            {renderInlineFormat(block.text, darkMode)}
+          </p>
+        );
       })}
     </div>
   );
 }
 
-// BACKDROP LIQUID GLASS + CUSTOM WALLPAPER + TOPOGRAFI GEOGRAFI
-function LiquidGlassBackdrop({ darkMode, activeTheme, customBgUrl, bgBlur }) {
-  const getTintOverlay = () => {
-    if (activeTheme === 'focus') {
-      return darkMode
-        ? 'linear-gradient(135deg, rgba(136,19,55,0.72), rgba(15,23,42,0.82))'
-        : 'linear-gradient(135deg, rgba(255,228,230,0.72), rgba(254,205,211,0.68))';
-    }
-    if (activeTheme === 'shortBreak') {
-      return darkMode
-        ? 'linear-gradient(135deg, rgba(17,94,89,0.72), rgba(15,23,42,0.82))'
-        : 'linear-gradient(135deg, rgba(204,251,241,0.72), rgba(167,243,208,0.68))';
-    }
-    if (activeTheme === 'longBreak') {
-      return darkMode
-        ? 'linear-gradient(135deg, rgba(30,58,138,0.72), rgba(15,23,42,0.82))'
-        : 'linear-gradient(135deg, rgba(219,234,254,0.72), rgba(224,231,255,0.68))';
-    }
-    return darkMode
-      ? 'linear-gradient(160deg, rgba(24,18,43,0.74) 0%, rgba(15,23,42,0.82) 55%, rgba(19,28,46,0.86) 100%)'
-      : 'linear-gradient(160deg, rgba(248,244,250,0.62) 0%, rgba(235,243,242,0.58) 50%, rgba(245,236,244,0.66) 100%)';
-  };
-
-  return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-      {/* Foto Wallpaper Custom jika dipilih */}
-      {customBgUrl && (
-        <img
-          src={customBgUrl}
-          alt="Wallpaper"
-          className="absolute inset-0 w-full h-full object-cover scale-105 transition-all duration-700"
-          style={{ filter: `blur(${bgBlur}px)` }}
-        />
-      )}
-
-      {/* Lapisan Gradien Liquid Glass */}
-      <div className="absolute inset-0 transition-all duration-700" style={{ background: getTintOverlay() }} />
-
-      {/* Aksen Garis Kontur Geografi Halus */}
-      <svg className="w-full h-full opacity-55" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="liquid-topo" width="280" height="280" patternUnits="userSpaceOnUse">
-            <path d="M-20,60 C55,20 120,105 190,55 C225,25 255,55 290,45" fill="none" stroke={darkMode ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.06)'} strokeWidth="1.2" />
-            <ellipse cx="140" cy="140" rx="55" ry="28" transform="rotate(-14 140 140)" fill="none" stroke={darkMode ? 'rgba(244,63,94,0.12)' : 'rgba(16,185,129,0.12)'} strokeWidth="1.2" />
-            <text x="12" y="18" fill={darkMode ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.18)'} fontSize="8.5" fontFamily="monospace">07°33'S 109°40'E</text>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#liquid-topo)" />
-      </svg>
-    </div>
-  );
-}
-
-// DONUT CHART SVG PROPORSIONAL ALA ALFAR
-function DonutChart({ items, totalSecs, darkMode, size = 136 }) {
-  const strokeWidth = 22;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-
-  if (!items || items.length === 0 || totalSecs <= 0) {
-    return (
-      <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            fill="none"
-            stroke={darkMode ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.09)'}
-            strokeWidth={strokeWidth}
-          />
-        </svg>
-        <div className="absolute text-center">
-          <p className="text-lg font-black leading-none">0</p>
-          <p className="text-[10px] opacity-65 mt-0.5">sektor</p>
-        </div>
-      </div>
-    );
-  }
-
-  let cumulativePercent = 0;
-  return (
-    <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
-        {items.map((item) => {
-          const pct = item.secs / totalSecs;
-          const dashArray = `${pct * circumference} ${circumference}`;
-          const dashOffset = -cumulativePercent * circumference;
-          cumulativePercent += pct;
-          return (
-            <circle
-              key={item.kode}
-              cx={size / 2}
-              cy={size / 2}
-              r={radius}
-              fill="none"
-              stroke={item.color}
-              strokeWidth={strokeWidth}
-              strokeDasharray={dashArray}
-              strokeDashoffset={dashOffset}
-              strokeLinecap="butt"
-            />
-          );
-        })}
-      </svg>
-      <div className="absolute text-center">
-        <p className="text-xl font-black leading-none">{items.length}</p>
-        <p className="text-[10px] font-semibold opacity-70 mt-0.5">sektor</p>
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
+  // ==========================================
+  // 1. AUTENTIKASI & TEMA LIQUID GLASS
+  // ==========================================
   const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authMode, setAuthMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authMsg, setAuthMsg] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [authSuccess, setAuthSuccess] = useState('');
 
-  // UI, Tema & Custom Background
-  const [darkMode, setDarkMode] = useState(false);
-  const [activeTab, setActiveTab] = useState('markas');
-  const [toastMsg, setToastMsg] = useState('');
-  const [lastSyncedTime, setLastSyncedTime] = useState('');
-
-  const [showBgModal, setShowBgModal] = useState(false);
-  const [customBgUrl, setCustomBgUrl] = useState(() => localStorage.getItem('lokapeta_bg_url') || BG_PRESETS[0].url);
-  const [bgBlur, setBgBlur] = useState(() => Number(localStorage.getItem('lokapeta_bg_blur') || 2));
-
-  // Modal Unduh Progres Belajar (Ala Alfar)
-  const [showShareModal, setShowShareModal] = useState(false);
-  const [shareUserName, setShareUserName] = useState(() => localStorage.getItem('lokapeta_user_name') || 'Penjelajah OSN');
-  const [shareCardTheme, setShareCardTheme] = useState('photo'); // 'photo' | 'topo'
-  const [shareCardDark, setShareCardDark] = useState(false);
-  const [downloadingCard, setDownloadingCard] = useState(false);
-
-  // Data Aplikasi
-  const [sessions, setSessions] = useState([]);
-  const [events, setEvents] = useState([]);
-  const [xpEvents, setXpEvents] = useState([]);
-  const [dailySummaries, setDailySummaries] = useState([]);
-  const [missions, setMissions] = useState([]);
-  const [topicProgress, setTopicProgress] = useState([]);
-  const [expandedMateri, setExpandedMateri] = useState('A');
-
-  // Filter Kalender & Donut Proporsi di Markas
-  const [calYear, setCalYear] = useState(() => new Date().getFullYear());
-  const [calMonth, setCalMonth] = useState(() => new Date().getMonth());
-  const [overallRange, setOverallRange] = useState('all'); // 'all' | 'month' | 'week'
-
-  // Modal 12 Jenjang Pangkat & Log XP
-  const [showRankModal, setShowRankModal] = useState(false);
-
-  // Catatan & Tautan per Submateri Silabus
-  const [editingSubKey, setEditingSubKey] = useState(null);
-  const [subCatatanInput, setSubCatatanInput] = useState('');
-  const [subTautanInput, setSubTautanInput] = useState('');
-
-  // Data Flashcard SM-2, Edit Kartu & Cram Mode
-  const [flashcards, setFlashcards] = useState([]);
-  const [flashReviews, setFlashReviews] = useState([]);
-  const [flashSubTab, setFlashSubTab] = useState('review');
-  const [flashFilterKode, setFlashFilterKode] = useState('ALL');
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [newCardKode, setNewCardKode] = useState('A');
-  const [newCardFront, setNewCardFront] = useState('');
-  const [newCardBack, setNewCardBack] = useState('');
-  const [loadingStarter, setLoadingStarter] = useState(false);
-
-  const [isCramMode, setIsCramMode] = useState(false);
-  const [cramIndex, setCramIndex] = useState(0);
-  const [editingCardId, setEditingCardId] = useState(null);
-  const [editCardKode, setEditCardKode] = useState('A');
-  const [editCardFront, setEditCardFront] = useState('');
-  const [editCardBack, setEditCardBack] = useState('');
-
-  // Tab Latih & Riwayat Tryout
-  const [latihSubTab, setLatihSubTab] = useState('kuis');
-  const [quizFilterKode, setQuizFilterKode] = useState('ALL');
-  const [onlyWrongFilter, setOnlyWrongFilter] = useState(false);
-  const [quizIndex, setQuizIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [quizAttempts, setQuizAttempts] = useState([]);
-  const [tryoutHistory, setTryoutHistory] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('lokapeta_tryout_history') || '[]'); } catch { return []; }
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem('lokapeta_theme');
+    return saved ? saved === 'dark' : false;
   });
+  const [bgTheme, setBgTheme] = useState(() => localStorage.getItem('lokapeta_bg') || 'kontur');
+  const [customBgUrl, setCustomBgUrl] = useState(() => localStorage.getItem('lokapeta_custom_bg') || '');
+  const [showBgPicker, setShowBgPicker] = useState(false);
 
-  // Paket Tryout Ujian Berwaktu
-  const [tryoutActive, setTryoutActive] = useState(false);
-  const [tryoutFinished, setTryoutFinished] = useState(false);
-  const [tryoutQuestions, setTryoutQuestions] = useState([]);
-  const [tryoutAnswers, setTryoutAnswers] = useState({});
-  const [tryoutSecsLeft, setTryoutSecsLeft] = useState(15 * 60);
-
-  // 7 Kalkulator Geografi
-  const [calcSkala, setCalcSkala] = useState('50000');
-  const [calcJarakPeta, setCalcJarakPeta] = useState('4');
-  const [calcKonturSkala, setCalcKonturSkala] = useState('25000');
-  const [calcBedaKontur, setCalcBedaKontur] = useState('4');
-  const [calcKonturJP, setCalcKonturJP] = useState('4');
-  const [sfBulanKering, setSfBulanKering] = useState('3');
-  const [sfBulanBasah, setSfBulanBasah] = useState('7');
-  const [oldemanBB, setOldemanBB] = useState('7');
-  const [oldemanBK, setOldemanBK] = useState('2');
-  const [bpJarakAB, setBpJarakAB] = useState('60');
-  const [bpPendudukA, setBpPendudukA] = useState('800000');
-  const [bpPendudukB, setBpPendudukB] = useState('200000');
-  const [weberBahanBaku, setWeberBahanBaku] = useState('8');
-  const [weberProdukJadi, setWeberProdukJadi] = useState('1');
-  const [demoMuda, setDemoMuda] = useState('250000');
-  const [demoProduktif, setDemoProduktif] = useState('650000');
-  const [demoTua, setDemoTua] = useState('100000');
-
-  // Smart Study Schedule
-  const [schedules, setSchedules] = useState([]);
-  const [schedHari, setSchedHari] = useState('Senin');
-  const [schedKode, setSchedKode] = useState('A');
-  const [schedDurasi, setSchedDurasi] = useState(45);
-  const [schedCatatan, setSchedCatatan] = useState('');
-
-  // AI Tutor Geografi
-  const [showAiModal, setShowAiModal] = useState(false);
-  const [aiMessages, setAiMessages] = useState([
-    {
-      role: 'assistant',
-      content: 'Halo Penjelajah! Saya **Mentor OSN Geografi LokaPeta**. Tanyakan materi silabus A–M, minta bedah soal hitungan (kontur, iklim, Weber, demografi), atau minta kuis lisan cepat!'
-    }
-  ]);
-  const [aiInput, setAiInput] = useState('');
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiProviderLabel, setAiProviderLabel] = useState('OpenRouter / Groq');
-  const aiEndRef = useRef(null);
-
-  // State Tambah & Edit Countdown
-  const [newEventName, setNewEventName] = useState('');
-  const [newEventDate, setNewEventDate] = useState('');
-  const [editingEventId, setEditingEventId] = useState(null);
-  const [editName, setEditName] = useState('');
-  const [editDate, setEditDate] = useState('');
-  const [editStatus, setEditStatus] = useState('');
-
-  // TIMER LENGKAP ALA ALFAR (Timer Biasa: Hitung Maju, Hitung Mundur, + Waktu Manual | Mode Pomodoro)
-  const [timerCategory, setTimerCategory] = useState('biasa'); // 'biasa' | 'pomodoro'
-  const [biasaSubMode, setBiasaSubMode] = useState('maju'); // 'maju' | 'mundur' | 'manual'
-  const [countdownTargetMins, setCountdownTargetMins] = useState(45);
-  const [manualHours, setManualHours] = useState('1');
-  const [manualMins, setManualMins] = useState('0');
-
-  const [pomoPhase, setPomoPhase] = useState('focus'); // 'focus' | 'shortBreak' | 'longBreak'
-  const [pomoCycleCount, setPomoCycleCount] = useState(1);
-  const [customFocusMins, setCustomFocusMins] = useState(25);
-  const [customShortMins, setCustomShortMins] = useState(5);
-  const [customLongMins, setCustomLongMins] = useState(15);
-  const [autoStartNext, setAutoStartNext] = useState(false);
-  const [showTimerSettings, setShowTimerSettings] = useState(false);
-
-  const [selectedKode, setSelectedKode] = useState('A');
-  const [isRunning, setIsRunning] = useState(false);
-  const [accumulatedSecs, setAccumulatedSecs] = useState(0);
-  const [displaySecs, setDisplaySecs] = useState(0);
-  const [refleksi, setRefleksi] = useState('');
-  const startTimeRef = useRef(null);
-
-  // Daftar Tugas Sesi
-  const [sessionTasks, setSessionTasks] = useState([
-    { id: 1, text: 'Pahami konsep dasar & catatan sektor ini', done: false },
-    { id: 2, text: 'Kerjakan minimal 5 soal latihan OSN terkait', done: false },
-  ]);
-  const [newTaskText, setNewTaskText] = useState('');
-  const [showTaskForm, setShowTaskForm] = useState(false);
+  const [activeTab, setActiveTab] = useState('timer');
+  const [activeToolTab, setActiveToolTab] = useState('lab');
+  const [syncStatus, setSyncStatus] = useState('Tersinkronisasi');
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    localStorage.setItem('lokapeta_theme', darkMode ? 'dark' : 'light');
+  }, [darkMode]);
+
+  useEffect(() => {
+    localStorage.setItem('lokapeta_bg', bgTheme);
+  }, [bgTheme]);
+
+  // ==========================================
+  // 2. DATA SUPABASE & LOCAL STORAGE
+  // ==========================================
+  const [logs, setLogs] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [jadwalMingguan, setJadwalMingguan] = useState([]);
+  const [eventsOsn, setEventsOsn] = useState([]);
+  const [submateriDone, setSubmateriDone] = useState([]);
+  const [flashcards, setFlashcards] = useState([]);
+  const [riwayatLatihan, setRiwayatLatihan] = useState([]);
+  const [materiNotes, setMateriNotes] = useState([]);
+
+  const [tryoutList, setTryoutList] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('lokapeta_tryouts') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [targetSkorOsn, setTargetSkorOsn] = useState(() => Number(localStorage.getItem('lokapeta_target_skor') || 85));
+
+  const [flashDailyLog, setFlashDailyLog] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('lokapeta_flash_daily') || '{}');
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem('lokapeta_tryouts', JSON.stringify(tryoutList));
+  }, [tryoutList]);
+
+  useEffect(() => {
+    localStorage.setItem('lokapeta_target_skor', String(targetSkorOsn));
+  }, [targetSkorOsn]);
+
+  useEffect(() => {
+    localStorage.setItem('lokapeta_flash_daily', JSON.stringify(flashDailyLog));
+  }, [flashDailyLog]);
+
+  // ==========================================
+  // 3. TIMER ENGINE + CUSTOM HITUNG MUNDUR
+  // ==========================================
+  const [timerMode, setTimerMode] = useState('stopwatch');
+  const [pomoPhase, setPomoPhase] = useState('focus');
+  const [pomoFocusMin, setPomoFocusMin] = useState(50);
+  const [pomoBreakMin, setPomoBreakMin] = useState(10);
+  const [pomoCycleCount, setPomoCycleCount] = useState(0);
+
+  const [countdownInputMin, setCountdownInputMin] = useState(45);
+  const [countdownInputSec, setCountdownInputSec] = useState(0);
+
+  const [selectedKode, setSelectedKode] = useState('A');
+  const [seconds, setSeconds] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
+
+  const [manualMenit, setManualMenit] = useState('');
+  const [manualCatatan, setManualCatatan] = useState('');
+
+  // ==========================================
+  // 4. FORM & MODAL STATE
+  // ==========================================
+  const [newTaskText, setNewTaskText] = useState('');
+  const [newTaskKode, setNewTaskKode] = useState('A');
+  const [newTaskJenis, setNewTaskJenis] = useState('Materi');
+
+  const [selectedHari, setSelectedHari] = useState('Senin');
+  const [newJadwalKode, setNewJadwalKode] = useState('A');
+  const [newJadwalJam, setNewJadwalJam] = useState('19:30');
+  const [newJadwalTopik, setNewJadwalTopik] = useState('');
+  const [newJadwalTargetMenit, setNewJadwalTargetMenit] = useState(60);
+
+  const [editingEventId, setEditingEventId] = useState(null);
+  const [editEventTanggal, setEditEventTanggal] = useState('');
+  const [editEventStatus, setEditEventStatus] = useState('Perkiraan');
+  const [newEventNama, setNewEventNama] = useState('');
+  const [newEventTanggal, setNewEventTanggal] = useState('');
+
+  const [expandedSilabus, setExpandedSilabus] = useState('A');
+  const [activeNoteKode, setActiveNoteKode] = useState('A');
+  const [noteTitle, setNoteTitle] = useState('');
+  const [noteUrl, setNoteUrl] = useState('');
+  const [noteSummary, setNoteSummary] = useState('');
+
+  // ==========================================
+  // 5. STATE MENU SCORES (TRYOUT & PREDIKSI)
+  // ==========================================
+  const [scoresSubTab, setScoresSubTab] = useState('overview');
+  const [showAddTryout, setShowAddTryout] = useState(false);
+  const [toNama, setToNama] = useState('');
+  const [toSumber, setToSumber] = useState('Pelatnas / Simulasi OSN');
+  const [toTanggal, setToTanggal] = useState(getLocalDateStr());
+  const [toSkorTotal, setToSkorTotal] = useState('');
+  const [toSkalaMax, setToSkalaMax] = useState(100);
+  const [toSubtestScores, setToSubtestScores] = useState({});
+
+  // ==========================================
+  // 6. STATE FLASHCARD ANKIDROID + KUIS
+  // ==========================================
+  const [flashSubTab, setFlashSubTab] = useState('belajar');
+  const [fcFilterKode, setFcFilterKode] = useState('SEMUA');
+  const [fcDailyLimit, setFcDailyLimit] = useState(25);
+  const [fcIndex, setFcIndex] = useState(0);
+  const [fcFlipped, setFcFlipped] = useState(false);
+  const [newFcKode, setNewFcKode] = useState('A');
+  const [newFcKategori, setNewFcKategori] = useState('Konsep');
+  const [newFcDepan, setNewFcDepan] = useState('');
+  const [newFcBelakang, setNewFcBelakang] = useState('');
+
+  const [fcQuizKode, setFcQuizKode] = useState('SEMUA');
+  const [fcQuizCount, setFcQuizCount] = useState(10);
+  const [fcQuizActive, setFcQuizActive] = useState(false);
+  const [fcQuizQuestions, setFcQuizQuestions] = useState([]);
+  const [fcQuizIdx, setFcQuizIdx] = useState(0);
+  const [fcQuizSelected, setFcQuizSelected] = useState(null);
+  const [fcQuizScore, setFcQuizScore] = useState(0);
+  const [fcQuizDone, setFcQuizDone] = useState(false);
+
+  // ==========================================
+  // 7. STATE LATIHAN SOAL & AI TUTOR LENGKAP
+  // ==========================================
+  const [quizFilterKode, setQuizFilterKode] = useState('SEMUA');
+  const [quizStarted, setQuizStarted] = useState(false);
+  const [quizQuestions, setQuizQuestions] = useState([]);
+  const [quizCurrentIdx, setQuizCurrentIdx] = useState(0);
+  const [quizSelectedOpt, setQuizSelectedOpt] = useState(null);
+  const [quizAnswers, setQuizAnswers] = useState([]);
+  const [quizFinished, setQuizFinished] = useState(false);
+
+  const [geminiApiKey, setGeminiApiKey] = useState(() => localStorage.getItem('lokapeta_gemini_key') || '');
+  const [showApiModal, setShowApiModal] = useState(false);
+  const [tutorSocraticMode, setTutorSocraticMode] = useState(true); // Mode Tutor Step-by-Step!
+  const [showChatHistoryDrawer, setShowChatHistoryDrawer] = useState(false);
+
+  // Riwayat Sesi Chat Tersimpan di LocalStorage
+  const [chatSessions, setChatSessions] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('lokapeta_ai_sessions') || '[]');
+      if (saved.length > 0) return saved;
+    } catch {}
+    return [{
+      id: 'default-session',
+      judul: 'Diskusi OSN Geografi #1',
+      updatedAt: new Date().toISOString(),
+      messages: [
+        {
+          role: 'ai',
+          text: 'Halo! Aku **AI Tutor OSN Geografi** di LokaPeta.\n\nSaat ini **Mode Tutor (Step-by-Step)** aktif — aku akan membimbingmu langkah demi langkah agar kamu paham konsep dan rumusnya, bukan langsung memberi jawaban instan.\n\nKamu juga bisa **melampirkan foto soal, peta topografi, atau diagram** lewat tombol klip di bawah!'
+        }
+      ]
+    }];
+  });
+  const [activeChatId, setActiveChatId] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('lokapeta_ai_sessions') || '[]');
+      return saved[0]?.id || 'default-session';
+    } catch {
+      return 'default-session';
+    }
+  });
+
+  const [chatInput, setChatInput] = useState('');
+  const [chatAttachment, setChatAttachment] = useState(null); // { name, type, previewUrl, base64Data, textContent }
+  const [chatLoading, setChatLoading] = useState(false);
+  const chatEndRef = useRef(null);
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    localStorage.setItem('lokapeta_ai_sessions', JSON.stringify(chatSessions));
+  }, [chatSessions]);
+
+  const currentChatSession = chatSessions.find(s => s.id === activeChatId) || chatSessions[0];
+  const chatMessages = currentChatSession?.messages || [];
+
+  const createNewChatSession = () => {
+    const newId = `chat-${Date.now()}`;
+    const newSess = {
+      id: newId,
+      judul: `Sesi Belajar #${chatSessions.length + 1}`,
+      updatedAt: new Date().toISOString(),
+      messages: [
+        {
+          role: 'ai',
+          text: tutorSocraticMode
+            ? 'Sesi baru dimulai dengan **Mode Tutor (Step-by-Step)**! Kirim soal, konsep, atau foto peta yang ingin kita bedah bersama langkah demi langkah.'
+            : 'Sesi baru dimulai dengan **Mode Jawaban Lengkap**! Tanyakan materi, rumus, atau upload soal OSN Geografi yang ingin dibahas tuntas.'
+        }
+      ]
+    };
+    setChatSessions(prev => [newSess, ...prev]);
+    setActiveChatId(newId);
+    setShowChatHistoryDrawer(false);
+  };
+
+  const deleteChatSession = (id) => {
+    setChatSessions(prev => {
+      const filtered = prev.filter(s => s.id !== id);
+      if (filtered.length === 0) {
+        const fallback = {
+          id: `chat-${Date.now()}`,
+          judul: 'Sesi Belajar #1',
+          updatedAt: new Date().toISOString(),
+          messages: [{ role: 'ai', text: 'Halo! Siap lanjut belajar OSN Geografi hari ini?' }]
+        };
+        setActiveChatId(fallback.id);
+        return [fallback];
+      }
+      if (activeChatId === id) setActiveChatId(filtered[0].id);
+      return filtered;
+    });
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      alert('Ukuran file maksimal 4 MB ya!');
+      return;
+    }
+
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(',')[1];
+        setChatAttachment({
+          name: file.name,
+          mimeType: file.type,
+          isImage: true,
+          previewUrl: dataUrl,
+          base64Data: base64,
+        });
+      };
+      reader.readAsDataURL(file);
+    } else {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setChatAttachment({
+          name: file.name,
+          mimeType: file.type || 'text/plain',
+          isImage: false,
+          textContent: String(reader.result || '').slice(0, 6000),
+        });
+      };
+      reader.readAsText(file);
+    }
+    e.target.value = '';
+  };
+
+  // ==========================================
+  // 8. STATE 7 KALKULATOR GEOGRAFI
+  // ==========================================
+  const [calcSubTab, setCalcSubTab] = useState('skala');
+  const [skalaPenyebut, setSkalaPenyebut] = useState(50000);
+  const [jarakPetaCm, setJarakPetaCm] = useState(4);
+  const [konturAwal, setKonturAwal] = useState(100);
+  const [konturAkhir, setKonturAkhir] = useState(250);
+  const [jarakKonturCm, setJarakKonturCm] = useState(3);
+  const [elevasiAwal, setElevasiAwal] = useState(50);
+  const [suhuAwal, setSuhuAwal] = useState(28);
+  const [elevasiTarget, setElevasiTarget] = useState(1550);
+  const [sfBulanKering, setSfBulanKering] = useState(3);
+  const [sfBulanBasah, setSfBulanBasah] = useState(7);
+  const [pendudukMuda, setPendudukMuda] = useState(250000);
+  const [pendudukProduktif, setPendudukProduktif] = useState(650000);
+  const [pendudukTua, setPendudukTua] = useState(100000);
+  const [beratBahanBaku, setBeratBahanBaku] = useState(8);
+  const [beratProdukJadi, setBeratProdukJadi] = useState(1);
+  const [popKotaA, setPopKotaA] = useState(900000);
+  const [popKotaB, setPopKotaB] = useState(100000);
+  const [jarakABKm, setJarakABKm] = useState(60);
+
+  // ==========================================
+  // 9. AUTH & FETCH DATA SUPABASE
+  // ==========================================
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setAuthLoading(false);
+      if (session) fetchAllData(session.user.id);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      if (session) fetchAllData(session.user.id);
+    });
     return () => subscription.unsubscribe();
   }, []);
 
-  useEffect(() => {
-    if (session) loadAllData();
-  }, [session]);
+  const fetchAllData = async (userId) => {
+    setSyncStatus('Memuat cloud...');
+    try {
+      const [
+        logsRes, tasksRes, jadwalRes, eventsRes, subRes,
+        fcRes, latRes, notesRes
+      ] = await Promise.all([
+        supabase.from('study_logs').select('*').order('created_at', { ascending: false }),
+        supabase.from('daily_tasks').select('*').order('created_at', { ascending: true }),
+        supabase.from('jadwal_mingguan').select('*').order('jam_mulai', { ascending: true }),
+        supabase.from('osn_events').select('*').order('tanggal_target', { ascending: true }),
+        supabase.from('silabus_progress').select('*'),
+        supabase.from('flashcards').select('*').order('next_review', { ascending: true }),
+        supabase.from('riwayat_latihan').select('*').order('created_at', { ascending: false }),
+        supabase.from('materi_notes').select('*').order('created_at', { ascending: false }),
+      ]);
 
-  useEffect(() => {
-    aiEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [aiMessages, showAiModal]);
+      if (logsRes.data) setLogs(logsRes.data);
+      if (tasksRes.data) setTasks(tasksRes.data);
+      if (jadwalRes.data) setJadwalMingguan(jadwalRes.data);
+      if (subRes.data) setSubmateriDone(subRes.data);
+      if (latRes.data) setRiwayatLatihan(latRes.data);
+      if (notesRes.data) setMateriNotes(notesRes.data);
 
-  useEffect(() => {
-    if (!tryoutActive || tryoutFinished) return;
-    const t = setInterval(() => {
-      setTryoutSecsLeft(prev => {
-        if (prev <= 1) {
-          finishTryout();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [tryoutActive, tryoutFinished, tryoutAnswers]);
+      if (eventsRes.data && eventsRes.data.length > 0) {
+        setEventsOsn(eventsRes.data);
+      } else if (userId) {
+        const initEvents = DEFAULT_EVENTS.map(ev => ({ ...ev, user_id: userId }));
+        const { data: inserted } = await supabase.from('osn_events').insert(initEvents).select();
+        if (inserted) setEventsOsn(inserted);
+      }
 
-  function showToast(msg) {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(''), 4200);
-  }
+      if (fcRes.data && fcRes.data.length > 0) {
+        setFlashcards(fcRes.data);
+      } else if (userId) {
+        const todayStr = getLocalDateStr();
+        const initCards = STARTER_FLASHCARDS.map(c => ({
+          ...c,
+          user_id: userId,
+          ease_factor: 2.5,
+          interval_days: 0,
+          next_review: todayStr
+        }));
+        const { data: insertedFc } = await supabase.from('flashcards').insert(initCards).select();
+        if (insertedFc) setFlashcards(insertedFc);
+      }
 
-  function updateSyncTimestamp() {
-    const now = new Date().toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
-    setLastSyncedTime(now);
-  }
-
-  async function loadAllData() {
-    await Promise.all([
-      fetchSessions(),
-      fetchEvents(),
-      fetchXpEvents(),
-      fetchDailySummaries(),
-      fetchOrInitMissions(),
-      fetchTopicProgress(),
-      fetchFlashcards(),
-      fetchFlashReviews(),
-      fetchQuizAttempts(),
-      fetchSchedules(),
-    ]);
-    updateSyncTimestamp();
-  }
-
-  function getTargetSeconds() {
-    if (timerCategory === 'biasa') {
-      return Math.max(1, countdownTargetMins) * 60;
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      setSyncStatus(`Tersimpan ${nowStr}`);
+    } catch (err) {
+      console.error('Error fetching:', err);
+      setSyncStatus('Mode Offline');
     }
-    if (pomoPhase === 'focus') return Math.max(1, customFocusMins) * 60;
-    if (pomoPhase === 'shortBreak') return Math.max(1, customShortMins) * 60;
-    return Math.max(1, customLongMins) * 60;
-  }
+  };
+
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setAuthSuccess('');
+    if (authMode === 'login') {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) setAuthError('Email atau kata sandi salah.');
+    } else {
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) setAuthError(error.message);
+      else setAuthSuccess('Akun berhasil dibuat! Silakan masuk.');
+    }
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setSession(null);
+  };
+
+  // ==========================================
+  // 10. LOGIKA TIMER & CUSTOM COUNTDOWN
+  // ==========================================
+  const applyCustomCountdown = (minVal, secVal) => {
+    const m = Math.max(0, Math.min(600, Number(minVal) || 0));
+    const s = Math.max(0, Math.min(59, Number(secVal) || 0));
+    const total = m * 60 + s;
+    setCountdownInputMin(m);
+    setCountdownInputSec(s);
+    setIsRunning(false);
+    setSeconds(total > 0 ? total : 60);
+  };
+
+  const switchTimerMode = (newMode) => {
+    setIsRunning(false);
+    setTimerMode(newMode);
+    if (newMode === 'stopwatch') {
+      setSeconds(0);
+    } else if (newMode === 'countdown') {
+      const total = countdownInputMin * 60 + countdownInputSec;
+      setSeconds(total > 0 ? total : 45 * 60);
+    } else if (newMode === 'pomodoro') {
+      setPomoPhase('focus');
+      setSeconds(pomoFocusMin * 60);
+    }
+  };
 
   useEffect(() => {
     let interval = null;
     if (isRunning) {
       interval = setInterval(() => {
-        const now = Date.now();
-        const currentElapsed = Math.floor((now - startTimeRef.current) / 1000) + accumulatedSecs;
-        if (timerCategory === 'biasa' && biasaSubMode === 'maju') {
-          setDisplaySecs(currentElapsed);
+        if (timerMode === 'stopwatch') {
+          setSeconds((prev) => prev + 1);
         } else {
-          const target = getTargetSeconds();
-          const remaining = Math.max(0, target - currentElapsed);
-          setDisplaySecs(remaining);
-          if (remaining === 0) {
-            handlePhaseComplete(target);
-          }
+          setSeconds((prev) => {
+            if (prev <= 1) {
+              handleTimerComplete();
+              return 0;
+            }
+            return prev - 1;
+          });
         }
-      }, 500);
-    } else {
-      if (timerCategory === 'biasa' && biasaSubMode === 'maju') {
-        setDisplaySecs(accumulatedSecs);
-      } else if (timerCategory === 'biasa' && biasaSubMode === 'mundur') {
-        setDisplaySecs(Math.max(0, getTargetSeconds() - accumulatedSecs));
-      } else if (timerCategory === 'pomodoro') {
-        setDisplaySecs(Math.max(0, getTargetSeconds() - accumulatedSecs));
-      }
+      }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isRunning, accumulatedSecs, timerCategory, biasaSubMode, countdownTargetMins, pomoPhase, pomoCycleCount, customFocusMins, customShortMins, customLongMins]);
+  }, [isRunning, timerMode, pomoPhase, pomoFocusMin, pomoBreakMin, countdownInputMin, countdownInputSec]);
 
-  async function handlePhaseComplete(targetSecs) {
+  const handleTimerComplete = async () => {
     setIsRunning(false);
-    setAccumulatedSecs(0);
-    playChime();
-
-    if (timerCategory === 'biasa' && biasaSubMode === 'mundur') {
-      await saveFocusSession(targetSecs);
-      setDisplaySecs(countdownTargetMins * 60);
-      showToast(`Hitung mundur ${countdownTargetMins} menit selesai & tersimpan!`);
-      return;
-    }
-
-    if (pomoPhase === 'focus') {
-      await saveFocusSession(targetSecs);
-      if (pomoCycleCount % 4 === 0) {
-        setPomoPhase('longBreak');
-        setDisplaySecs(customLongMins * 60);
-        showToast(`Siklus #${pomoCycleCount} selesai! Istirahat Panjang ${customLongMins} menit.`);
+    if (timerMode === 'countdown') {
+      const totalDetik = countdownInputMin * 60 + countdownInputSec;
+      const durasiMenit = Math.max(1, Math.round(totalDetik / 60));
+      await saveStudySession(durasiMenit, `Target hitung mundur (${durasiMenit} mnt) selesai`);
+      alert(`Target ${durasiMenit} menit selesai! Tersimpan ke log.`);
+      setSeconds(totalDetik);
+    } else if (timerMode === 'pomodoro') {
+      if (pomoPhase === 'focus') {
+        await saveStudySession(pomoFocusMin, `Sesi Pomodoro Fokus #${pomoCycleCount + 1}`);
+        setPomoCycleCount((c) => c + 1);
+        setPomoPhase('break');
+        setSeconds(pomoBreakMin * 60);
+        alert(`Sesi Fokus ${pomoFocusMin} menit selesai! Waktunya istirahat ${pomoBreakMin} menit.`);
       } else {
-        setPomoPhase('shortBreak');
-        setDisplaySecs(customShortMins * 60);
-        showToast(`Siklus #${pomoCycleCount} selesai! Istirahat Pendek ${customShortMins} menit.`);
-      }
-      if (autoStartNext) {
-        startTimeRef.current = Date.now();
-        setIsRunning(true);
-      }
-    } else {
-      const nextCycle = pomoPhase === 'longBreak' ? 1 : pomoCycleCount + 1;
-      setPomoCycleCount(nextCycle);
-      setPomoPhase('focus');
-      setDisplaySecs(customFocusMins * 60);
-      showToast(`Istirahat selesai! Siap masuk Siklus Fokus #${nextCycle}.`);
-      if (autoStartNext) {
-        startTimeRef.current = Date.now();
-        setIsRunning(true);
+        setPomoPhase('focus');
+        setSeconds(pomoFocusMin * 60);
+        alert('Waktu istirahat selesai! Siap lanjut fokus?');
       }
     }
-  }
+  };
 
-  function switchPomoPhase(phase) {
-    if (isRunning) return;
-    setAccumulatedSecs(0);
-    setPomoPhase(phase);
-    if (phase === 'focus') setDisplaySecs(customFocusMins * 60);
-    else if (phase === 'shortBreak') setDisplaySecs(customShortMins * 60);
-    else setDisplaySecs(customLongMins * 60);
-  }
+  const skipPomodoroPhase = () => {
+    setIsRunning(false);
+    if (pomoPhase === 'focus') {
+      setPomoPhase('break');
+      setSeconds(pomoBreakMin * 60);
+    } else {
+      setPomoPhase('focus');
+      setSeconds(pomoFocusMin * 60);
+    }
+  };
 
-  async function handleSaveManualTime(e) {
-    e.preventDefault();
-    const totalSecs = (Math.max(0, Number(manualHours) || 0) * 3600) + (Math.max(0, Number(manualMins) || 0) * 60);
-    if (totalSecs < 60) {
-      showToast('Minimal masukkan 1 menit belajar.');
+  const saveStudySession = async (durasiMenit, catatanText) => {
+    if (!session?.user) return;
+    const materiObj = SILABUS_LENGKAP.find(m => m.kode === selectedKode);
+    const tanggal = getLocalDateStr();
+    const { data } = await supabase.from('study_logs').insert([{
+      user_id: session.user.id,
+      kode_materi: selectedKode,
+      nama_materi: materiObj ? materiObj.nama : 'Geografi Umum',
+      durasi_menit: durasiMenit,
+      catatan: catatanText,
+      tanggal: tanggal
+    }]).select();
+    if (data) setLogs([data[0], ...logs]);
+  };
+
+  const handleStopAndSave = async () => {
+    setIsRunning(false);
+    let elapsedSec = 0;
+    if (timerMode === 'stopwatch') {
+      elapsedSec = seconds;
+    } else if (timerMode === 'countdown') {
+      const totalAwal = countdownInputMin * 60 + countdownInputSec;
+      elapsedSec = totalAwal - seconds;
+    } else if (timerMode === 'pomodoro' && pomoPhase === 'focus') {
+      elapsedSec = (pomoFocusMin * 60) - seconds;
+    }
+
+    const durasiMenit = Math.round(elapsedSec / 60);
+    if (durasiMenit < 1) {
+      alert('Minimal 1 menit untuk dicatat ke log belajar.');
       return;
     }
-    const xp = await saveFocusSession(totalSecs, 'Input Waktu Manual');
-    if (xp) {
-      setManualHours('0');
-      setManualMins('30');
-      showToast(`Waktu manual tersimpan! +${xp} XP diperoleh!`);
-    }
-  }
+    await saveStudySession(durasiMenit, `Sesi ${timerMode} (${durasiMenit} menit)`);
+    if (timerMode === 'stopwatch') setSeconds(0);
+    else if (timerMode === 'countdown') setSeconds(countdownInputMin * 60 + countdownInputSec);
+    else setSeconds(pomoFocusMin * 60);
+  };
 
-  async function handleAuth(e) {
+  const handleManualLog = async (e) => {
     e.preventDefault();
-    setAuthLoading(true);
-    setAuthMsg('');
-    if (isSignUp) {
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) setAuthMsg(error.message);
-      else setAuthMsg('Akun berhasil dibuat! Silakan masuk.');
+    const durasi = parseInt(manualMenit);
+    if (!durasi || durasi <= 0) return;
+    await saveStudySession(durasi, manualCatatan || 'Input sesi manual');
+    setManualMenit('');
+    setManualCatatan('');
+  };
+
+  const formatTime = (totalSecs) => {
+    const hrs = Math.floor(totalSecs / 3600);
+    const mins = Math.floor((totalSecs % 3600) / 60);
+    const secs = totalSecs % 60;
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
+
+  // ==========================================
+  // 11. HANDLERS AGENDA, SILABUS, CATATAN
+  // ==========================================
+  const handleAddTask = async (e) => {
+    e.preventDefault();
+    if (!newTaskText.trim() || !session?.user) return;
+    const { data } = await supabase.from('daily_tasks').insert([{
+      user_id: session.user.id,
+      judul: newTaskText,
+      kode_materi: newTaskKode,
+      jenis: newTaskJenis,
+      selesai: false,
+      tanggal: getLocalDateStr()
+    }]).select();
+    if (data) setTasks([...tasks, data[0]]);
+    setNewTaskText('');
+  };
+
+  const toggleTask = async (task) => {
+    const updated = !task.selesai;
+    setTasks(tasks.map(t => t.id === task.id ? { ...t, selesai: updated } : t));
+    await supabase.from('daily_tasks').update({ selesai: updated }).eq('id', task.id);
+  };
+
+  const deleteTask = async (id) => {
+    setTasks(tasks.filter(t => t.id !== id));
+    await supabase.from('daily_tasks').delete().eq('id', id);
+  };
+
+  const handleAddJadwal = async (e) => {
+    e.preventDefault();
+    if (!session?.user) return;
+    const materiObj = SILABUS_LENGKAP.find(m => m.kode === newJadwalKode);
+    const { data } = await supabase.from('jadwal_mingguan').insert([{
+      user_id: session.user.id,
+      hari: selectedHari,
+      kode_materi: newJadwalKode,
+      nama_materi: materiObj ? materiObj.nama : '',
+      jam_mulai: newJadwalJam,
+      topik_fokus: newJadwalTopik || materiObj.nama,
+      target_menit: Number(newJadwalTargetMenit) || 60
+    }]).select();
+    if (data) setJadwalMingguan([...jadwalMingguan, data[0]]);
+    setNewJadwalTopik('');
+  };
+
+  const deleteJadwal = async (id) => {
+    setJadwalMingguan(jadwalMingguan.filter(j => j.id !== id));
+    await supabase.from('jadwal_mingguan').delete().eq('id', id);
+  };
+
+  const startEditEvent = (ev) => {
+    setEditingEventId(ev.id);
+    setEditEventTanggal(ev.tanggal_target);
+    setEditEventStatus(ev.status || 'Perkiraan');
+  };
+
+  const saveEditEvent = async (id) => {
+    setEventsOsn(eventsOsn.map(ev => ev.id === id ? { ...ev, tanggal_target: editEventTanggal, status: editEventStatus } : ev));
+    setEditingEventId(null);
+    await supabase.from('osn_events').update({ tanggal_target: editEventTanggal, status: editEventStatus }).eq('id', id);
+  };
+
+  const handleAddEvent = async (e) => {
+    e.preventDefault();
+    if (!newEventNama || !newEventTanggal || !session?.user) return;
+    const { data } = await supabase.from('osn_events').insert([{
+      user_id: session.user.id,
+      nama_event: newEventNama,
+      tanggal_target: newEventTanggal,
+      status: 'Resmi'
+    }]).select();
+    if (data) setEventsOsn([...eventsOsn, data[0]]);
+    setNewEventNama('');
+    setNewEventTanggal('');
+  };
+
+  const toggleSubmateri = async (kodeMateri, subJudul) => {
+    if (!session?.user) return;
+    const existing = submateriDone.find(s => s.kode_materi === kodeMateri && s.submateri_judul === subJudul);
+    if (existing) {
+      setSubmateriDone(submateriDone.filter(s => s.id !== existing.id));
+      await supabase.from('silabus_progress').delete().eq('id', existing.id);
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setAuthMsg('Gagal masuk: ' + error.message);
+      const { data } = await supabase.from('silabus_progress').insert([{
+        user_id: session.user.id,
+        kode_materi: kodeMateri,
+        submateri_judul: subJudul,
+        selesai: true
+      }]).select();
+      if (data) setSubmateriDone([...submateriDone, data[0]]);
     }
-    setAuthLoading(false);
-  }
+  };
 
-  async function fetchSessions() {
-    const { data } = await supabase.from('study_sessions').select('*').order('dibuat', { ascending: false });
-    if (data) setSessions(data);
-  }
-
-  async function fetchEvents() {
-    const { data } = await supabase.from('countdown_events').select('*').order('tanggal_target', { ascending: true });
-    if (data && data.length > 0) {
-      setEvents(data);
-    } else if (data && data.length === 0 && session) {
-      const toInsert = DEFAULT_EVENTS.map(ev => ({ ...ev, user_id: session.user.id }));
-      const { data: inserted } = await supabase.from('countdown_events').insert(toInsert).select();
-      if (inserted) setEvents(inserted);
-    }
-  }
-
-  async function fetchXpEvents() {
-    const { data } = await supabase.from('xp_events').select('*').order('dibuat', { ascending: false });
-    if (data) setXpEvents(data);
-  }
-
-  async function fetchDailySummaries() {
-    const { data } = await supabase.from('daily_summary').select('*').order('tanggal_wib', { ascending: false });
-    if (data) setDailySummaries(data);
-  }
-
-  async function fetchTopicProgress() {
-    const { data } = await supabase.from('topic_progress').select('*');
-    if (data) setTopicProgress(data);
-  }
-
-  async function fetchFlashcards() {
-    const { data } = await supabase.from('flashcards').select('*').order('due_date', { ascending: true });
-    if (data) setFlashcards(data);
-  }
-
-  async function fetchFlashReviews() {
-    const { data } = await supabase.from('flashcard_reviews').select('*').order('dibuat', { ascending: false });
-    if (data) setFlashReviews(data);
-  }
-
-  async function fetchQuizAttempts() {
-    const { data } = await supabase.from('quiz_attempts').select('*').order('dibuat', { ascending: false });
-    if (data) setQuizAttempts(data);
-  }
-
-  async function fetchSchedules() {
-    const { data } = await supabase.from('study_schedules').select('*').order('dibuat', { ascending: true });
-    if (data) setSchedules(data);
-  }
-
-  async function fetchOrInitMissions() {
-    const today = getTodayWIB();
-    const { data } = await supabase.from('daily_missions').select('*').eq('tanggal_wib', today);
-    if (data && data.length > 0) {
-      setMissions(data);
-    } else if (session) {
-      const defaultMissions = [
-        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_5m', judul: 'Pemanasan ekspedisi minimal 5 menit', xp_reward: 50, selesai: false },
-        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_25m', judul: 'Selesaikan 1 siklus fokus (≥25 menit)', xp_reward: 100, selesai: false },
-        { user_id: session.user.id, tanggal_wib: today, kode_misi: 'misi_silabus', judul: 'Petakan progres 1 submateri di Silabus', xp_reward: 75, selesai: false },
-      ];
-      const { data: inserted } = await supabase.from('daily_missions').insert(defaultMissions).select();
-      if (inserted) setMissions(inserted);
-    }
-  }
-
-  async function addXp(sumber, jumlah) {
-    if (jumlah <= 0) return;
-    await supabase.from('xp_events').insert([{ user_id: session.user.id, sumber, jumlah }]);
-    fetchXpEvents();
-  }
-
-  async function completeMission(kodeMisi) {
-    const targetMission = missions.find(m => m.kode_misi === kodeMisi && !m.selesai);
-    if (!targetMission) return;
-    await supabase.from('daily_missions').update({ selesai: true }).eq('id', targetMission.id);
-    await addXp(`Misi Harian: ${targetMission.judul}`, targetMission.xp_reward);
-    fetchOrInitMissions();
-  }
-
-  // SMART STUDY SCHEDULE
-  async function handleAddSchedule(e) {
+  const handleAddNote = async (e) => {
     e.preventDefault();
-    const { error } = await supabase.from('study_schedules').insert([{
+    if (!noteTitle.trim() || !session?.user) return;
+    const { data } = await supabase.from('materi_notes').insert([{
       user_id: session.user.id,
-      hari: schedHari,
-      kode_materi: schedKode,
-      durasi_menit: Number(schedDurasi) || 45,
-      catatan: schedCatatan.trim() || 'Fokus konsep & latihan soal',
-      selesai: false
-    }]);
-    if (!error) {
-      setSchedCatatan('');
-      fetchSchedules();
-      updateSyncTimestamp();
-      showToast(`Jadwal ${schedHari} ditambahkan!`);
+      kode_materi: activeNoteKode,
+      judul: noteTitle,
+      url_referensi: noteUrl,
+      ringkasan: noteSummary
+    }]).select();
+    if (data) setMateriNotes([data[0], ...materiNotes]);
+    setNoteTitle('');
+    setNoteUrl('');
+    setNoteSummary('');
+  };
+
+  const deleteNote = async (id) => {
+    setMateriNotes(materiNotes.filter(n => n.id !== id));
+    await supabase.from('materi_notes').delete().eq('id', id);
+  };
+
+  // ==========================================
+  // 12. HANDLER MENU SCORES (TRYOUT & PREDIKSI)
+  // ==========================================
+  const handleAddTryout = (e) => {
+    e.preventDefault();
+    const skorNum = parseFloat(toSkorTotal);
+    const skala = Number(toSkalaMax) || 100;
+    if (isNaN(skorNum) || skorNum < 0 || skorNum > skala) {
+      alert(`Masukkan skor valid antara 0 sampai ${skala}.`);
+      return;
     }
-  }
+    const normalizedScore = Math.round((skorNum / skala) * 1000) / 10;
+    const subtestsClean = {};
+    SILABUS_LENGKAP.forEach((m) => {
+      const val = parseFloat(toSubtestScores[m.kode]);
+      if (!isNaN(val) && val >= 0) {
+        subtestsClean[m.kode] = Math.min(100, Math.round((val / skala) * 100));
+      }
+    });
 
-  async function handleToggleSchedule(item) {
-    const nextDone = !item.selesai;
-    await supabase.from('study_schedules').update({ selesai: nextDone }).eq('id', item.id);
-    if (nextDone) {
-      await addXp(`Jadwal Mingguan [${item.hari} - ${item.kode_materi}]`, 30);
-      showToast('Jadwal selesai! +30 XP');
+    const newItem = {
+      id: Date.now(),
+      nama: toNama.trim() || `Tryout OSN #${tryoutList.length + 1}`,
+      sumber: toSumber,
+      tanggal: toTanggal,
+      skorAsli: skorNum,
+      skalaMax: skala,
+      skor: normalizedScore,
+      subtests: subtestsClean
+    };
+
+    const updated = [...tryoutList, newItem].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+    setTryoutList(updated);
+    setToNama('');
+    setToSkorTotal('');
+    setToSubtestScores({});
+    setShowAddTryout(false);
+  };
+
+  const deleteTryout = (id) => {
+    setTryoutList(tryoutList.filter(t => t.id !== id));
+  };
+
+  const skorHistory = tryoutList.length > 0
+    ? tryoutList.map(t => t.skor)
+    : [...riwayatLatihan].reverse().map(r => Math.round((r.skor / (r.total_soal || 10)) * 100));
+
+  const nTryout = skorHistory.length;
+  const skorTerakhir = nTryout > 0 ? skorHistory[nTryout - 1] : 0;
+  const skorSebelumnya = nTryout > 1 ? skorHistory[nTryout - 2] : skorTerakhir;
+  const selisihTerakhir = Math.round((skorTerakhir - skorSebelumnya) * 10) / 10;
+
+  const last5Scores = skorHistory.slice(-5);
+  const rataRata5 = last5Scores.length > 0
+    ? Math.round((last5Scores.reduce((a, b) => a + b, 0) / last5Scores.length) * 10) / 10
+    : 0;
+
+  const skorTerbaik = nTryout > 0 ? Math.max(...skorHistory) : 0;
+  const skorTerendah = nTryout > 0 ? Math.min(...skorHistory) : 0;
+
+  let slopeTren = 0;
+  let interceptTren = skorTerakhir;
+  let stdDevResidual = 6.5;
+
+  if (nTryout >= 2) {
+    const xMean = (nTryout - 1) / 2;
+    const yMean = skorHistory.reduce((a, b) => a + b, 0) / nTryout;
+    let num = 0;
+    let den = 0;
+    for (let i = 0; i < nTryout; i++) {
+      num += (i - xMean) * (skorHistory[i] - yMean);
+      den += (i - xMean) * (i - xMean);
     }
-    fetchSchedules();
-    updateSyncTimestamp();
+    slopeTren = den !== 0 ? num / den : 0;
+    interceptTren = yMean - slopeTren * xMean;
+    const residuals = skorHistory.map((y, i) => y - (interceptTren + slopeTren * i));
+    const variance = residuals.reduce((acc, r) => acc + r * r, 0) / nTryout;
+    stdDevResidual = Math.max(2.5, Math.min(18, Math.sqrt(variance)));
   }
 
-  async function handleDeleteSchedule(id) {
-    await supabase.from('study_schedules').delete().eq('id', id);
-    fetchSchedules();
-    updateSyncTimestamp();
+  const trenPerTryout = Math.round(slopeTren * 10) / 10;
+  const rawNextPred = nTryout >= 2 ? interceptTren + slopeTren * nTryout : skorTerakhir;
+  const prediksiNext = Math.max(0, Math.min(100, Math.round(rawNextPred * 10) / 10));
+  const marginNext = Math.round(stdDevResidual * 10) / 10;
+
+  const nearestEvent = eventsOsn.find(ev => !getHitungMundur(ev.tanggal_target).lewat);
+  const sisaHariOsn = nearestEvent ? getHitungMundur(nearestEvent.tanggal_target).hari : 90;
+  const estimasiSisaTryout = Math.min(12, Math.max(1, Math.round(sisaHariOsn / 14)));
+  const dampedSlope = slopeTren * 0.72;
+  const rawHariH = nTryout >= 2 ? skorTerakhir + dampedSlope * estimasiSisaTryout : skorTerakhir;
+  const proyeksiHariH = Math.max(0, Math.min(100, Math.round(rawHariH * 10) / 10));
+  const marginHariH = Math.round((stdDevResidual * 1.35) * 10) / 10;
+
+  const jarakKeTarget = Math.round((skorTerakhir - targetSkorOsn) * 10) / 10;
+  const progresTargetPersen = Math.min(100, Math.max(0, Math.round((skorTerakhir / (targetSkorOsn || 100)) * 100)));
+  const keyakinanPrediksi = nTryout >= 6 && stdDevResidual < 6 ? 'tinggi' : nTryout >= 3 ? 'sedang' : 'rendah';
+
+  const last3 = skorHistory.slice(-3);
+  const prev3 = skorHistory.slice(-6, -3);
+  const avgLast3 = last3.length > 0 ? Math.round(last3.reduce((a, b) => a + b, 0) / last3.length) : 0;
+  const avgPrev3 = prev3.length > 0 ? Math.round(prev3.reduce((a, b) => a + b, 0) / prev3.length) : avgLast3;
+
+  let naikCount = 0;
+  let turunCount = 0;
+  for (let i = Math.max(1, nTryout - 6); i < nTryout; i++) {
+    if (skorHistory[i] > skorHistory[i - 1]) naikCount++;
+    else turunCount++;
   }
 
-  async function handleAutoGenerateSchedule() {
-    const rankedSectors = [...SILABUS_LENGKAP]
-      .map(m => ({
-        kode: m.kode,
-        nama: m.nama,
-        secs: sessions.filter(s => s.kode_materi === m.kode).reduce((a, b) => a + b.durasi_detik, 0)
-      }))
-      .sort((a, b) => a.secs - b.secs)
-      .slice(0, 7);
+  const subtestAnalysis = SILABUS_LENGKAP.map((m) => {
+    const series = tryoutList
+      .map(t => t.subtests?.[m.kode])
+      .filter(v => typeof v === 'number');
+    const latest = series.length > 0 ? series[series.length - 1] : null;
+    const prev = series.length > 1 ? series[series.length - 2] : latest;
+    const delta = latest !== null && prev !== null ? Math.round(latest - prev) : 0;
+    const avg = series.length > 0 ? Math.round(series.reduce((a, b) => a + b, 0) / series.length) : null;
+    return { ...m, series, latest, delta, avg };
+  });
 
-    const payload = HARI_LIST.map((hari, idx) => ({
+  const subtestsWithData = subtestAnalysis.filter(s => s.latest !== null);
+  const subtestTerkuat = [...subtestsWithData].sort((a, b) => b.latest - a.latest)[0];
+  const subtestTerlemah = [...subtestsWithData].sort((a, b) => a.latest - b.latest)[0];
+
+  // ==========================================
+  // 13. FLASHCARD ANKIDROID + KUIS HAFALAN
+  // ==========================================
+  const todayStr = getLocalDateStr();
+  const filteredCards = fcFilterKode === 'SEMUA'
+    ? flashcards
+    : flashcards.filter(c => c.kode_materi === fcFilterKode);
+
+  const kartuBaruList = filteredCards.filter(c => (c.interval_days || 0) === 0);
+  const kartuUlangList = filteredCards.filter(c => (c.interval_days || 0) > 0 && (c.interval_days || 0) < 3 && c.next_review <= todayStr);
+  const kartuJatuhTempoList = filteredCards.filter(c => (c.interval_days || 0) >= 3 && c.next_review <= todayStr);
+
+  const dueCards = [
+    ...kartuUlangList,
+    ...kartuJatuhTempoList,
+    ...kartuBaruList.slice(0, fcDailyLimit)
+  ];
+
+  const handleAddFlashcard = async (e) => {
+    e.preventDefault();
+    if (!newFcDepan.trim() || !newFcBelakang.trim() || !session?.user) return;
+    const depanFormatted = newFcKategori !== 'Konsep' ? `[${newFcKategori}] ${newFcDepan.trim()}` : newFcDepan.trim();
+    const { data } = await supabase.from('flashcards').insert([{
       user_id: session.user.id,
-      hari,
-      kode_materi: rankedSectors[idx].kode,
-      durasi_menit: idx >= 5 ? 60 : 45,
-      catatan: `Prioritas Otomatis: ${rankedSectors[idx].nama}`,
-      selesai: false
+      kode_materi: newFcKode,
+      depan: depanFormatted,
+      belakang: newFcBelakang.trim(),
+      ease_factor: 2.5,
+      interval_days: 0,
+      next_review: todayStr
+    }]).select();
+    if (data) setFlashcards([data[0], ...flashcards]);
+    setNewFcDepan('');
+    setNewFcBelakang('');
+  };
+
+  const deleteFlashcard = async (id) => {
+    setFlashcards(flashcards.filter(c => c.id !== id));
+    await supabase.from('flashcards').delete().eq('id', id);
+  };
+
+  const rateFlashcard = async (card, rating) => {
+    let ease = card.ease_factor || 2.5;
+    let interval = card.interval_days || 0;
+    const isNew = interval === 0;
+
+    if (rating === 'lagi') {
+      interval = 0;
+      ease = Math.max(1.3, ease - 0.2);
+    } else if (rating === 'sulit') {
+      interval = interval === 0 ? 1 : Math.max(1, Math.round(interval * 1.2));
+      ease = Math.max(1.3, ease - 0.15);
+    } else if (rating === 'baik') {
+      interval = interval === 0 ? 1 : interval === 1 ? 3 : Math.round(interval * ease);
+    } else if (rating === 'mudah') {
+      interval = interval === 0 ? 4 : Math.round(interval * ease * 1.3);
+      ease += 0.15;
+    }
+
+    const nextDate = new Date();
+    nextDate.setDate(nextDate.getDate() + interval);
+    const nextReviewStr = getLocalDateStr(nextDate);
+
+    setFlashDailyLog(prev => {
+      const curr = prev[todayStr] || { baru: 0, ulang: 0, benar: 0, lagi: 0 };
+      return {
+        ...prev,
+        [todayStr]: {
+          baru: curr.baru + (isNew ? 1 : 0),
+          ulang: curr.ulang + (!isNew ? 1 : 0),
+          benar: curr.benar + (rating !== 'lagi' ? 1 : 0),
+          lagi: curr.lagi + (rating === 'lagi' ? 1 : 0),
+        }
+      };
+    });
+
+    setFlashcards(flashcards.map(c => c.id === card.id ? {
+      ...c, ease_factor: ease, interval_days: interval, next_review: nextReviewStr
+    } : c));
+    setFcFlipped(false);
+    setFcIndex(0);
+
+    await supabase.from('flashcards').update({
+      ease_factor: ease,
+      interval_days: interval,
+      next_review: nextReviewStr
+    }).eq('id', card.id);
+  };
+
+  const startFlashcardQuiz = () => {
+    const pool = fcQuizKode === 'SEMUA'
+      ? flashcards
+      : flashcards.filter(c => c.kode_materi === fcQuizKode);
+
+    if (pool.length < 4) {
+      alert('Minimal butuh 4 kartu di sektor ini untuk membuat pilihan ganda.');
+      return;
+    }
+
+    const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(fcQuizCount, pool.length));
+    const built = shuffled.map((card) => {
+      const distractors = flashcards
+        .filter(other => other.id !== card.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 4)
+        .map(d => d.belakang);
+      const allOptions = [card.belakang, ...distractors].sort(() => Math.random() - 0.5);
+      return {
+        id: card.id,
+        kode: card.kode_materi,
+        tanya: card.depan,
+        opsi: allOptions,
+        jawaban: allOptions.indexOf(card.belakang)
+      };
+    });
+
+    setFcQuizQuestions(built);
+    setFcQuizIdx(0);
+    setFcQuizSelected(null);
+    setFcQuizScore(0);
+    setFcQuizDone(false);
+    setFcQuizActive(true);
+  };
+
+  // ==========================================
+  // 14. LATIHAN SOAL & AI TUTOR (GEMINI + VISION + TUTOR MODE)
+  // ==========================================
+  const startQuiz = () => {
+    const pool = quizFilterKode === 'SEMUA'
+      ? BANK_SOAL_OSN
+      : BANK_SOAL_OSN.filter(s => s.kode === quizFilterKode);
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    setQuizQuestions(shuffled);
+    setQuizCurrentIdx(0);
+    setQuizSelectedOpt(null);
+    setQuizAnswers([]);
+    setQuizFinished(false);
+    setQuizStarted(true);
+  };
+
+  const handleQuizAnswer = (optIdx) => {
+    if (quizSelectedOpt !== null) return;
+    setQuizSelectedOpt(optIdx);
+    const currentQ = quizQuestions[quizCurrentIdx];
+    const isCorrect = optIdx === currentQ.jawaban;
+    setQuizAnswers([...quizAnswers, { q: currentQ, chosen: optIdx, isCorrect }]);
+  };
+
+  const nextQuizQuestion = async () => {
+    if (quizCurrentIdx + 1 < quizQuestions.length) {
+      setQuizCurrentIdx(quizCurrentIdx + 1);
+      setQuizSelectedOpt(null);
+    } else {
+      setQuizFinished(true);
+      const skor = quizAnswers.filter(a => a.isCorrect).length;
+      if (session?.user) {
+        const { data } = await supabase.from('riwayat_latihan').insert([{
+          user_id: session.user.id,
+          kode_materi: quizFilterKode,
+          skor: skor,
+          total_soal: quizQuestions.length
+        }]).select();
+        if (data) setRiwayatLatihan([data[0], ...riwayatLatihan]);
+      }
+    }
+  };
+
+  const saveGeminiKey = (e) => {
+    e.preventDefault();
+    localStorage.setItem('lokapeta_gemini_key', geminiApiKey.trim());
+    setShowApiModal(false);
+  };
+
+  const sendChatToAI = async (e) => {
+    e.preventDefault();
+    if ((!chatInput.trim() && !chatAttachment) || chatLoading) return;
+
+    const userText = chatInput.trim() || (chatAttachment ? `Tolong bantu analisis lampiran ini (${chatAttachment.name}).` : '');
+    const attachedNow = chatAttachment;
+
+    const newUserMsg = {
+      role: 'user',
+      text: userText,
+      attachmentName: attachedNow?.name || null,
+      attachmentPreview: attachedNow?.isImage ? attachedNow.previewUrl : null,
+      modeUsed: tutorSocraticMode ? 'Tutor' : 'Langsung'
+    };
+
+    const updatedHistory = [...chatMessages, newUserMsg];
+
+    // Update sesi aktif & otomatis beri judul sesi jika masih default
+    setChatSessions(prev => prev.map(s => {
+      if (s.id !== currentChatSession.id) return s;
+      const autoTitle = s.messages.length <= 1 ? userText.slice(0, 34) + (userText.length > 34 ? '...' : '') : s.judul;
+      return { ...s, judul: autoTitle, updatedAt: new Date().toISOString(), messages: updatedHistory };
     }));
 
-    const { error } = await supabase.from('study_schedules').insert(payload);
-    if (!error) {
-      fetchSchedules();
-      updateSyncTimestamp();
-      showToast('7 Jadwal Prioritas Minggu Ini otomatis dibuat!');
-    }
-  }
-
-  // AI TUTOR GEOGRAFI
-  async function handleSendAiMessage(customPrompt) {
-    const text = (customPrompt || aiInput).trim();
-    if (!text || aiLoading) return;
-
-    const updatedMsgs = [...aiMessages, { role: 'user', content: text }];
-    setAiMessages(updatedMsgs);
-    if (!customPrompt) setAiInput('');
-    setAiLoading(true);
+    setChatInput('');
+    setChatAttachment(null);
+    setChatLoading(true);
+    setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
 
     try {
-      const res = await fetch('/api/tutor', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: updatedMsgs,
-          contextInfo: `Pangkat ${currentRank.nama} (${totalXP} XP), Streak ${activeStreak} hari, Akurasi Kuis ${quizAccuracy}%, Bab aktif di Timer: [${selectedKode}].`
-        })
-      });
-      const data = await res.json();
-      if (res.ok && data.reply) {
-        setAiMessages(prev => [...prev, { role: 'assistant', content: data.reply }]);
-        if (data.provider) setAiProviderLabel(data.provider);
-      } else {
-        setAiMessages(prev => [...prev, {
-          role: 'assistant',
-          content: `⚠️ ${data.error || 'Gagal terhubung ke AI Tutor. Pastikan OPENROUTER_API_KEY atau GROQ_API_KEY sudah diisi di Environment Variables Vercel.'}`
-        }]);
-      }
-    } catch (err) {
-      setAiMessages(prev => [...prev, {
-        role: 'assistant',
-        content: '⚠️ Tidak dapat menjangkau endpoint `/api/tutor`. Pastikan aplikasi sudah dideploy di Vercel.'
-      }]);
-    }
-    setAiLoading(false);
-  }
-
-  // FLASHCARD
-  async function handleLoadStarterDeck() {
-    setLoadingStarter(true);
-    const today = getTodayWIB();
-    const payload = STARTER_FLASHCARDS.map(c => ({
-      user_id: session.user.id,
-      kode_materi: c.kode_materi,
-      depan: c.depan,
-      belakang: c.belakang,
-      repetitions: 0,
-      interval_days: 0,
-      ease_factor: 2.5,
-      due_date: today,
-    }));
-    const { error } = await supabase.from('flashcards').insert(payload);
-    setLoadingStarter(false);
-    if (!error) {
-      await fetchFlashcards();
-      updateSyncTimestamp();
-      showToast('26 Kartu Starter OSN Geografi (A–M) berhasil dimuat!');
-    }
-  }
-
-  async function handleCreateFlashcard(e) {
-    e.preventDefault();
-    if (!newCardFront.trim() || !newCardBack.trim()) return;
-    const today = getTodayWIB();
-    const { error } = await supabase.from('flashcards').insert([{
-      user_id: session.user.id,
-      kode_materi: newCardKode,
-      depan: newCardFront.trim(),
-      belakang: newCardBack.trim(),
-      repetitions: 0,
-      interval_days: 0,
-      ease_factor: 2.5,
-      due_date: today,
-    }]);
-    if (!error) {
-      setNewCardFront('');
-      setNewCardBack('');
-      await fetchFlashcards();
-      updateSyncTimestamp();
-      showToast('Kartu baru ditambahkan ke dek!');
-    }
-  }
-
-  function startEditingCard(c) {
-    setEditingCardId(c.id);
-    setEditCardKode(c.kode_materi);
-    setEditCardFront(c.depan);
-    setEditCardBack(c.belakang);
-  }
-
-  async function handleSaveEditCard(id) {
-    if (!editCardFront.trim() || !editCardBack.trim()) return;
-    const { error } = await supabase.from('flashcards').update({
-      kode_materi: editCardKode,
-      depan: editCardFront.trim(),
-      belakang: editCardBack.trim(),
-    }).eq('id', id);
-    if (!error) {
-      setEditingCardId(null);
-      await fetchFlashcards();
-      updateSyncTimestamp();
-      showToast('Kartu berhasil diperbarui!');
-    }
-  }
-
-  async function handleDeleteFlashcard(id) {
-    await supabase.from('flashcards').delete().eq('id', id);
-    fetchFlashcards();
-    updateSyncTimestamp();
-  }
-
-  async function handleRateFlashcard(card, quality) {
-    if (isCramMode) {
-      setIsFlipped(false);
-      setCramIndex(prev => prev + 1);
-      showToast('Latihan Bebas: Lanjut ke kartu berikutnya');
-      return;
-    }
-
-    const updated = calculateSM2(card, quality);
-    const today = getTodayWIB();
-
-    await supabase.from('flashcards').update(updated).eq('id', card.id);
-    await supabase.from('flashcard_reviews').insert([{
-      user_id: session.user.id,
-      card_id: card.id,
-      tanggal_wib: today,
-      rating: quality,
-    }]);
-
-    await addXp(`Review Flashcard [${card.kode_materi}]`, 10);
-    setIsFlipped(false);
-    await Promise.all([fetchFlashcards(), fetchFlashReviews()]);
-    updateSyncTimestamp();
-    showToast(`+10 XP • Dijadwalkan ulang ${updated.interval_days} hari lagi`);
-  }
-
-  // KUIS & TRYOUT
-  const wrongSoalIds = new Set(quizAttempts.filter(a => !a.benar).map(a => a.soal_id));
-  const filteredQuestions = BANK_SOAL_OSN.filter(q => {
-    const matchKode = quizFilterKode === 'ALL' || q.kode === quizFilterKode;
-    const matchWrong = !onlyWrongFilter || wrongSoalIds.has(q.id);
-    return matchKode && matchWrong;
-  });
-  const currentQuestion = filteredQuestions[quizIndex % Math.max(1, filteredQuestions.length)] || null;
-
-  async function handleAnswerQuiz(idx) {
-    if (selectedOption !== null || !currentQuestion) return;
-    setSelectedOption(idx);
-    const isCorrect = idx === currentQuestion.jawaban;
-
-    await supabase.from('quiz_attempts').insert([{
-      user_id: session.user.id,
-      kode_materi: currentQuestion.kode,
-      soal_id: currentQuestion.id,
-      benar: isCorrect,
-      tanggal_wib: getTodayWIB(),
-    }]);
-
-    if (isCorrect) {
-      await addXp(`Latihan Soal OSN [${currentQuestion.id}]`, 15);
-      showToast('Jawaban Tepat! +15 XP diperoleh!');
-    }
-    fetchQuizAttempts();
-    updateSyncTimestamp();
-  }
-
-  function handleNextQuestion() {
-    setSelectedOption(null);
-    setQuizIndex(prev => prev + 1);
-  }
-
-  function startTryout() {
-    const shuffled = [...BANK_SOAL_OSN].sort(() => Math.random() - 0.5).slice(0, 15);
-    setTryoutQuestions(shuffled);
-    setTryoutAnswers({});
-    setTryoutSecsLeft(15 * 60);
-    setTryoutFinished(false);
-    setTryoutActive(true);
-  }
-
-  async function finishTryout() {
-    setTryoutActive(false);
-    setTryoutFinished(true);
-    let benarCount = 0;
-    const perBab = {};
-    tryoutQuestions.forEach((q, idx) => {
-      if (!perBab[q.kode]) perBab[q.kode] = { benar: 0, total: 0 };
-      perBab[q.kode].total++;
-      if (tryoutAnswers[idx] === q.jawaban) {
-        benarCount++;
-        perBab[q.kode].benar++;
-      }
-    });
-    const skor = Math.round((benarCount / tryoutQuestions.length) * 100);
-    const newEntry = {
-      id: Date.now(),
-      label: `Tryout OSN #${tryoutHistory.length + 1}`,
-      tanggal: formatTanggalPendek(),
-      skor,
-      benar: benarCount,
-      total: tryoutQuestions.length,
-      perBab,
-    };
-    const updatedHistory = [...tryoutHistory, newEntry];
-    setTryoutHistory(updatedHistory);
-    localStorage.setItem('lokapeta_tryout_history', JSON.stringify(updatedHistory));
-
-    const xpBonus = benarCount * 20;
-    if (xpBonus > 0) {
-      await addXp(`Paket Tryout OSN (${benarCount}/${tryoutQuestions.length} benar)`, xpBonus);
-      showToast(`Tryout Selesai! Skor ${skor}/100 • +${xpBonus} XP`);
-    }
-  }
-
-  function handleStartTimer() {
-    startTimeRef.current = Date.now();
-    setIsRunning(true);
-  }
-
-  function handlePauseTimer() {
-    const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
-    setAccumulatedSecs(prev => prev + elapsed);
-    setIsRunning(false);
-  }
-
-  async function saveFocusSession(totalSecs, customNote) {
-    const materiObj = SILABUS_LENGKAP.find(m => m.kode === selectedKode);
-    const today = getTodayWIB();
-    const menitSesi = Math.max(1, Math.round(totalSecs / 60));
-
-    const lastActive = dailySummaries.find(d => d.menit_fokus >= 20 && d.tanggal_wib < today);
-    let isComeback = false;
-    if (lastActive) {
-      const diffDays = Math.floor((new Date(today) - new Date(lastActive.tanggal_wib)) / (1000 * 60 * 60 * 24));
-      if (diffDays >= 3) isComeback = true;
-    }
-
-    const { error } = await supabase.from('study_sessions').insert([{
-      user_id: session.user.id,
-      kode_materi: materiObj.kode,
-      nama_materi: materiObj.nama,
-      mode: `${timerCategory}-${biasaSubMode}`,
-      durasi_detik: totalSecs,
-      refleksi: customNote || refleksi || (timerCategory === 'pomodoro' ? `Pomodoro Siklus #${pomoCycleCount}` : `Sesi ${materiObj.nama}`)
-    }]);
-
-    if (error) {
-      alert('Gagal menyimpan sesi: ' + error.message);
-      return;
-    }
-
-    const todaySum = dailySummaries.find(d => d.tanggal_wib === today);
-    const menitSebelum = todaySum ? todaySum.menit_fokus : 0;
-    const sisaKuota2x = Math.max(0, 240 - menitSebelum);
-    const menitRate2 = Math.min(menitSesi, sisaKuota2x);
-    const menitRate1 = Math.max(0, menitSesi - menitRate2);
-    let xpEarned = (menitRate2 * 2) + (menitRate1 * 1);
-    if (isComeback) xpEarned *= 2;
-
-    const menitBaru = menitSebelum + menitSesi;
-    await supabase.from('daily_summary').upsert({
-      user_id: session.user.id,
-      tanggal_wib: today,
-      menit_fokus: menitBaru,
-      jeda_dipakai: todaySum?.jeda_dipakai || false
-    }, { onConflict: 'user_id,tanggal_wib' });
-
-    await addXp(`Fokus [${materiObj.kode}] ${menitSesi} mnt${isComeback ? ' (Comeback 2x!)' : ''}`, xpEarned);
-
-    if (menitSesi >= 5) await completeMission('misi_5m');
-    if (menitSesi >= 25) await completeMission('misi_25m');
-
-    setRefleksi('');
-    await loadAllData();
-    return xpEarned;
-  }
-
-  async function handleManualStopAndSave() {
-    const extra = isRunning ? Math.floor((Date.now() - startTimeRef.current) / 1000) : 0;
-    const totalSecs = accumulatedSecs + extra;
-    setIsRunning(false);
-    setAccumulatedSecs(0);
-
-    if (timerCategory === 'pomodoro' && pomoPhase !== 'focus') {
-      switchPomoPhase('focus');
-      showToast('Istirahat diakhiri. Siap lanjut fokus!');
-      return;
-    }
-
-    if (totalSecs < 10) {
-      showToast('Sesi terlalu singkat (minimal 10 detik) untuk disimpan.');
-      return;
-    }
-
-    const xp = await saveFocusSession(totalSecs);
-    if (xp) showToast(`Tersimpan! +${xp} XP diperoleh!`);
-  }
-
-  async function handleDeleteSession(id) {
-    await supabase.from('study_sessions').delete().eq('id', id);
-    fetchSessions();
-    updateSyncTimestamp();
-    showToast('Riwayat sesi dihapus.');
-  }
-
-  async function handleUseStrategicPause() {
-    const today = getTodayWIB();
-    const todaySum = dailySummaries.find(d => d.tanggal_wib === today);
-    if (todaySum?.jeda_dipakai || (todaySum?.menit_fokus || 0) >= 20) {
-      showToast('Hari ini sudah aman atau Jeda Strategis sudah aktif.');
-      return;
-    }
-    await supabase.from('daily_summary').upsert({
-      user_id: session.user.id,
-      tanggal_wib: today,
-      menit_fokus: todaySum?.menit_fokus || 0,
-      jeda_dipakai: true
-    }, { onConflict: 'user_id,tanggal_wib' });
-    await fetchDailySummaries();
-    updateSyncTimestamp();
-    showToast('Jeda Strategis aktif! Streak-mu terlindungi hari ini.');
-  }
-
-  async function handleCycleTopicStatus(kodeMateri, namaSubmateri) {
-    const order = ['Not Started', 'Learning', 'Reviewing', 'Mastered'];
-    const existing = topicProgress.find(t => t.kode_materi === kodeMateri && t.nama_submateri === namaSubmateri);
-    const currentStatus = existing ? existing.status : 'Not Started';
-    const nextStatus = order[(order.indexOf(currentStatus) + 1) % order.length];
-    const pemahamanMap = { 'Not Started': 0, 'Learning': 35, 'Reviewing': 70, 'Mastered': 100 };
-
-    await supabase.from('topic_progress').upsert({
-      user_id: session.user.id,
-      kode_materi: kodeMateri,
-      nama_submateri: namaSubmateri,
-      status: nextStatus,
-      pemahaman: pemahamanMap[nextStatus],
-      catatan: existing?.catatan || '',
-      tautan: existing?.tautan || '',
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'user_id,kode_materi,nama_submateri' });
-
-    if (nextStatus === 'Reviewing' && currentStatus !== 'Reviewing') {
-      await addXp(`Submateri Reviewing: ${namaSubmateri}`, 40);
-      showToast('Status Reviewing! +40 XP');
-    } else if (nextStatus === 'Mastered' && currentStatus !== 'Mastered') {
-      await addXp(`Submateri Mastered: ${namaSubmateri}`, 100);
-      showToast('Submateri Mastered! +100 XP');
-    }
-
-    await completeMission('misi_silabus');
-    fetchTopicProgress();
-    updateSyncTimestamp();
-  }
-
-  function openSubNoteEditor(kodeMateri, namaSubmateri) {
-    const key = `${kodeMateri}::${namaSubmateri}`;
-    if (editingSubKey === key) {
-      setEditingSubKey(null);
-      return;
-    }
-    const existing = topicProgress.find(t => t.kode_materi === kodeMateri && t.nama_submateri === namaSubmateri);
-    setEditingSubKey(key);
-    setSubCatatanInput(existing?.catatan || '');
-    setSubTautanInput(existing?.tautan || '');
-  }
-
-  async function handleSaveSubNote(kodeMateri, namaSubmateri) {
-    const existing = topicProgress.find(t => t.kode_materi === kodeMateri && t.nama_submateri === namaSubmateri);
-    await supabase.from('topic_progress').upsert({
-      user_id: session.user.id,
-      kode_materi: kodeMateri,
-      nama_submateri: namaSubmateri,
-      status: existing?.status || 'Learning',
-      pemahaman: existing?.pemahaman || 35,
-      catatan: subCatatanInput.trim(),
-      tautan: subTautanInput.trim(),
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'user_id,kode_materi,nama_submateri' });
-
-    setEditingSubKey(null);
-    await fetchTopicProgress();
-    updateSyncTimestamp();
-    showToast('Catatan & tautan materi disimpan!');
-  }
-
-  function jumpToSectorTool(kode, targetTab) {
-    if (targetTab === 'ekspedisi') {
-      if (!isRunning && accumulatedSecs === 0) setSelectedKode(kode);
-      setActiveTab('ekspedisi');
-    } else if (targetTab === 'kartu') {
-      setFlashFilterKode(kode);
-      setFlashSubTab('review');
-      setIsFlipped(false);
-      setActiveTab('kartu');
-    } else if (targetTab === 'latih') {
-      setQuizFilterKode(kode);
-      setOnlyWrongFilter(false);
-      setQuizIndex(0);
-      setSelectedOption(null);
-      setLatihSubTab('kuis');
-      setActiveTab('latih');
-    }
-  }
-
-  async function handleAddEvent(e) {
-    e.preventDefault();
-    if (!newEventName || !newEventDate) return;
-    const { error } = await supabase.from('countdown_events').insert([{
-      user_id: session.user.id,
-      nama_event: newEventName,
-      tanggal_target: newEventDate,
-      status: 'Target'
-    }]);
-    if (!error) {
-      setNewEventName('');
-      setNewEventDate('');
-      fetchEvents();
-      updateSyncTimestamp();
-      showToast('Target ekspedisi ditambahkan!');
-    }
-  }
-
-  function startEditingEvent(ev) {
-    setEditingEventId(ev.id);
-    setEditName(ev.nama_event);
-    setEditDate(ev.tanggal_target);
-    setEditStatus(ev.status || 'Perkiraan');
-  }
-
-  async function handleSaveEditEvent(id) {
-    if (!editName || !editDate) return;
-    const { error } = await supabase.from('countdown_events')
-      .update({ nama_event: editName, tanggal_target: editDate, status: editStatus })
-      .eq('id', id);
-    if (!error) {
-      setEditingEventId(null);
-      fetchEvents();
-      updateSyncTimestamp();
-      showToast('Jadwal berhasil diperbarui!');
-    }
-  }
-
-  async function handleDeleteEvent(id) {
-    await supabase.from('countdown_events').delete().eq('id', id);
-    fetchEvents();
-    updateSyncTimestamp();
-  }
-
-  function handleAddTask(e) {
-    e.preventDefault();
-    if (!newTaskText.trim()) return;
-    setSessionTasks([...sessionTasks, { id: Date.now(), text: newTaskText.trim(), done: false }]);
-    setNewTaskText('');
-    setShowTaskForm(false);
-  }
-
-  function handleUploadCustomBg(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result;
-      setCustomBgUrl(dataUrl);
-      try { localStorage.setItem('lokapeta_bg_url', dataUrl); } catch {}
-      showToast('Background kustom berhasil diterapkan!');
-    };
-    reader.readAsDataURL(file);
-  }
-
-  // KALKULASI DATA MARKAS & KARTU PROGRES ALA ALFAR
-  const todayWIB = getTodayWIB();
-  const todaySessions = sessions.filter(s => new Date(s.dibuat).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }) === todayWIB);
-  const todayTotalSecs = todaySessions.reduce((acc, s) => acc + s.durasi_detik, 0);
-  const todayHours = Math.floor(todayTotalSecs / 3600);
-  const todayMins = Math.floor((todayTotalSecs % 3600) / 60);
-  const todaySecsRem = todayTotalSecs % 60;
-
-  function getSectorBreakdown(sessionList) {
-    const total = sessionList.reduce((a, b) => a + b.durasi_detik, 0);
-    const map = {};
-    sessionList.forEach(s => {
-      if (!map[s.kode_materi]) map[s.kode_materi] = 0;
-      map[s.kode_materi] += s.durasi_detik;
-    });
-    return Object.entries(map)
-      .map(([kode, secs]) => {
-        const mat = SILABUS_LENGKAP.find(m => m.kode === kode) || { nama: kode, color: '#10B981' };
-        const h = Math.floor(secs / 3600);
-        const m = Math.floor((secs % 3600) / 60);
-        return {
-          kode,
-          nama: mat.nama,
-          color: mat.color,
-          secs,
-          durasiLabel: `${h}:${String(m).padStart(2, '0')}`,
-          pct: total > 0 ? Math.round((secs / total) * 100) : 0,
-        };
-      })
-      .sort((a, b) => b.secs - a.secs);
-  }
-
-  const todayBreakdown = getSectorBreakdown(todaySessions);
-
-  // Filter Keseluruhan (Seluruhnya / Bulan ini / Minggu ini)
-  const filteredOverallSessions = sessions.filter(s => {
-    if (overallRange === 'all') return true;
-    const dStr = new Date(s.dibuat).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-    if (overallRange === 'month') return dStr.slice(0, 7) === todayWIB.slice(0, 7);
-    if (overallRange === 'week') return dStr >= addDaysToWIB(-6);
-    return true;
-  });
-  const overallTotalSecs = filteredOverallSessions.reduce((a, b) => a + b.durasi_detik, 0);
-  const overallH = Math.floor(overallTotalSecs / 3600);
-  const overallM = Math.floor((overallTotalSecs % 3600) / 60);
-  const overallS = overallTotalSecs % 60;
-  const overallBreakdown = getSectorBreakdown(filteredOverallSessions);
-
-  // GENERATOR PNG POTRAIT 9:16 ALA ALFAR (1080 x 1920)
-  function handleDownloadAlfarCard() {
-    setDownloadingCard(true);
-    localStorage.setItem('lokapeta_user_name', shareUserName);
-
-    const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 1920;
-    const ctx = canvas.getContext('2d');
-
-    const drawRoundRect = (x, y, w, h, r) => {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    };
-
-    const renderContent = () => {
-      // Lapisan tint glass
-      ctx.fillStyle = shareCardDark
-        ? 'rgba(15, 23, 42, 0.78)'
-        : 'rgba(248, 245, 250, 0.76)';
-      ctx.fillRect(0, 0, 1080, 1920);
-
-      const textPrimary = shareCardDark ? '#F8FAFC' : '#1E1B3A';
-      const textMuted = shareCardDark ? '#94A3B8' : '#64748B';
-      const accentPink = shareCardDark ? '#FB7185' : '#E11D48';
-      const glassCardBg = shareCardDark ? 'rgba(30, 41, 59, 0.68)' : 'rgba(255, 255, 255, 0.78)';
-      const glassStroke = shareCardDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.95)';
-
-      // Header Kiri: PROGRES BELAJAR HARI INI + Nama
-      ctx.fillStyle = accentPink;
-      ctx.font = '800 28px sans-serif';
-      ctx.fillText('PROGRES BELAJAR HARI INI', 68, 125);
-
-      ctx.fillStyle = textPrimary;
-      ctx.font = '900 72px sans-serif';
-      ctx.fillText((shareUserName || 'Penjelajah OSN').slice(0, 22), 68, 208);
-
-      // Header Kanan: Tanggal + Streak Api TikTok
-      ctx.textAlign = 'right';
-      ctx.fillStyle = textMuted;
-      ctx.font = '600 30px sans-serif';
-      ctx.fillText(formatTanggalLengkap(), 1012, 125);
-
-      const sTier = getStreakTier(activeStreak);
-      ctx.fillStyle = sTier.c1;
-      ctx.font = '900 44px sans-serif';
-      ctx.fillText(`🔥 ${activeStreak} hari`, 1012, 195);
-      ctx.textAlign = 'left';
-
-      // Kartu 1: Total Waktu Belajar
-      drawRoundRect(64, 275, 952, 295, 42);
-      ctx.fillStyle = glassCardBg;
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = glassStroke;
-      ctx.stroke();
-
-      ctx.fillStyle = textMuted;
-      ctx.font = '600 30px sans-serif';
-      ctx.fillText('Total waktu belajar', 108, 345);
-
-      // Badge Target Tercapai
-      if (todayTotalSecs >= 180 * 60) {
-        drawRoundRect(650, 305, 326, 54, 27);
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
-        ctx.fill();
-        ctx.fillStyle = '#059669';
-        ctx.font = '700 24px sans-serif';
-        ctx.fillText('Target 3 jam tercapai', 680, 340);
-      }
-
-      ctx.fillStyle = accentPink;
-      ctx.font = '900 124px sans-serif';
-      const hStr = String(todayHours);
-      ctx.fillText(hStr, 108, 495);
-      const hWidth = ctx.measureText(hStr).width;
-
-      ctx.fillStyle = textPrimary;
-      ctx.font = '600 42px sans-serif';
-      ctx.fillText('jam', 108 + hWidth + 16, 495);
-      const jamLabelW = ctx.measureText('jam').width;
-
-      ctx.fillStyle = accentPink;
-      ctx.font = '900 124px sans-serif';
-      const mStr = String(todayMins);
-      ctx.fillText(mStr, 108 + hWidth + jamLabelW + 44, 495);
-      const mWidth = ctx.measureText(mStr).width;
-
-      ctx.fillStyle = textPrimary;
-      ctx.font = '600 42px sans-serif';
-      ctx.fillText('menit', 108 + hWidth + jamLabelW + mWidth + 60, 495);
-
-      // Kartu 2: Donut Chart Proporsi Sektor
-      drawRoundRect(64, 605, 952, 430, 42);
-      ctx.fillStyle = glassCardBg;
-      ctx.fill();
-      ctx.strokeStyle = glassStroke;
-      ctx.stroke();
-
-      const cx = 290;
-      const cy = 820;
-      const rad = 132;
-      ctx.lineWidth = 44;
-
-      if (todayBreakdown.length === 0) {
-        ctx.strokeStyle = shareCardDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.1)';
-        ctx.beginPath();
-        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        let startAng = -Math.PI / 2;
-        todayBreakdown.forEach(item => {
-          const sliceAng = (item.secs / todayTotalSecs) * Math.PI * 2;
-          ctx.strokeStyle = item.color;
-          ctx.beginPath();
-          ctx.arc(cx, cy, rad, startAng, startAng + sliceAng);
-          ctx.stroke();
-          startAng += sliceAng;
+      const apiKey = geminiApiKey.trim() || import.meta.env.VITE_GEMINI_API_KEY;
+      let replyText = '';
+
+      if (apiKey) {
+        const modeInstruction = tutorSocraticMode
+          ? `ATURAN MODE TUTOR AKTIF (WAJIB):
+1. JANGAN langsung memberikan jawaban akhir atau hasil hitung akhir!
+2. Bimbing siswa langkah demi langkah (Socratic Tutoring): pecah masalah menjadi Langkah 1, Langkah 2, dst.
+3. Pada balasan ini, jelaskan konsep dasarnya, tuliskan rumus yang relevan, berikan Langkah 1 secara jelas, lalu ajukan 1 pertanyaan pancingan kecil agar siswa mencoba menghitung/menjawab Langkah 1 terlebih dahulu.
+4. Jika siswa sudah menjawab langkah sebelumnya pada chat riwayat, evaluasi jawaban siswa (apresiasi jika benar, koreksi lembut jika keliru) lalu lanjutkan ke langkah berikutnya.`
+          : `ATURAN MODE PENJELASAN LENGKAP AKTIF:
+Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, langkah perhitungan, dan kesimpulan akhir yang jelas.`;
+
+        const formatInstruction = `ATURAN FORMAT TAMPILAN (SANGAT PENTING):
+- Gunakan Bahasa Indonesia yang ramah, cerdas, dan terstruktur.
+- Jika membuat tabel perbandingan, pastikan setiap baris tabel ditulis dalam SATU BARIS tunggal (JANGAN menekan Enter/newline di dalam sel tabel!) dengan format Markdown standar:
+| Kolom 1 | Kolom 2 |
+| --- | --- |
+| Isi 1 | Isi 2 |
+- Gunakan bullet points (- ) atau nomor urut (1. ) untuk poin-poin penjelasan, serta **teks tebal** untuk istilah kunci.`;
+
+        const systemInstruction = `Kamu adalah AI Tutor khusus Olimpiade Sains Nasional (OSN) Geografi SMA di platform LokaPeta.\n${modeInstruction}\n${formatInstruction}`;
+
+        // Bangun riwayat percakapan multi-turn agar AI ingat konteks sebelumnya
+        const contentsPayload = updatedHistory.slice(-8).map((msg, idx, arr) => {
+          const isLast = idx === arr.length - 1;
+          const parts = [];
+          if (isLast && attachedNow?.textContent) {
+            parts.push({ text: `[Isi File Lampiran: ${attachedNow.name}]\n${attachedNow.textContent}\n\nPertanyaan Siswa: ${msg.text}` });
+          } else {
+            parts.push({ text: msg.text });
+          }
+          if (isLast && attachedNow?.isImage && attachedNow?.base64Data) {
+            parts.push({
+              inlineData: {
+                mimeType: attachedNow.mimeType,
+                data: attachedNow.base64Data
+              }
+            });
+          }
+          return {
+            role: msg.role === 'ai' ? 'model' : 'user',
+            parts
+          };
         });
-      }
 
-      ctx.textAlign = 'center';
-      ctx.fillStyle = textPrimary;
-      ctx.font = '900 56px sans-serif';
-      ctx.fillText(String(todayBreakdown.length), cx, cy + 12);
-      ctx.fillStyle = textMuted;
-      ctx.font = '600 24px sans-serif';
-      ctx.fillText('sektor', cx, cy + 46);
-      ctx.textAlign = 'left';
-
-      // Legenda Sektor di kanan Donut
-      const shownBreakdown = todayBreakdown.slice(0, 5);
-      if (shownBreakdown.length === 0) {
-        ctx.fillStyle = textMuted;
-        ctx.font = '600 28px sans-serif';
-        ctx.fillText('Belum ada sesi tercatat hari ini', 500, 825);
-      } else {
-        shownBreakdown.forEach((item, i) => {
-          const ly = 685 + i * 64;
-          drawRoundRect(500, ly - 24, 18, 34, 8);
-          ctx.fillStyle = item.color;
-          ctx.fill();
-
-          ctx.fillStyle = textPrimary;
-          ctx.font = '800 30px sans-serif';
-          ctx.fillText(`Bab ${item.kode}`, 536, ly + 4);
-
-          ctx.fillStyle = textMuted;
-          ctx.font = '600 28px monospace';
-          ctx.fillText(`${item.durasiLabel} • ${item.pct}%`, 695, ly + 4);
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: contentsPayload
+          })
         });
-      }
-
-      // Kartu 3: Target Hari Ini
-      drawRoundRect(64, 1070, 952, 650, 42);
-      ctx.fillStyle = glassCardBg;
-      ctx.fill();
-      ctx.strokeStyle = glassStroke;
-      ctx.stroke();
-
-      ctx.fillStyle = textPrimary;
-      ctx.font = '800 36px sans-serif';
-      ctx.fillText('Target hari ini', 108, 1142);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = textMuted;
-      ctx.font = '600 28px sans-serif';
-      ctx.fillText(`${completedMissionsCount} dari ${missions.length} selesai`, 972, 1142);
-      ctx.textAlign = 'left';
-
-      // Progress Bar Pink
-      drawRoundRect(108, 1172, 864, 16, 8);
-      ctx.fillStyle = shareCardDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)';
-      ctx.fill();
-
-      const fillW = Math.max(24, (missionPct / 100) * 864);
-      drawRoundRect(108, 1172, fillW, 16, 8);
-      ctx.fillStyle = accentPink;
-      ctx.fill();
-
-      missions.forEach((m, idx) => {
-        const my = 1265 + idx * 92;
-        ctx.beginPath();
-        ctx.arc(128, my - 10, 18, 0, Math.PI * 2);
-        ctx.fillStyle = m.selesai ? accentPink : (shareCardDark ? 'rgba(255,255,255,0.15)' : 'rgba(15,23,42,0.12)');
-        ctx.fill();
-
-        if (m.selesai) {
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '900 22px sans-serif';
-          ctx.fillText('✓', 120, my - 2);
+        const data = await res.json();
+        replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Maaf, API Gemini tidak mengembalikan jawaban. Pastikan API Key valid.';
+      } else {
+        // Fallback Offline Cerdas yang juga mendukung Mode Tutor Step-by-Step & Format Rapi
+        const q = userText.toLowerCase();
+        if (tutorSocraticMode) {
+          if (q.includes('kontur') || q.includes('lereng') || q.includes('skala') || q.includes('ci')) {
+            replyText = '### Langkah 1: Menentukan Contour Interval (CI)\n\nKita bedah pelan-pelan ya! Untuk menghitung kemiringan lereng di peta topografi RBI, kita butuh dua data: **beda tinggi (ΔE)** dan **jarak mendatar sebenarnya (ΔX)**.\n\nRumus: CI = (1 ÷ 2000) × Penyebut Skala Peta\n\n- **Langkah 1:** Coba cek berapa **skala peta** pada soalmu, lalu hitung nilai **CI (dalam meter)** terlebih dahulu!\n- **Langkah 2:** Hitung jarak sebenarnya di lapangan (`Jarak Peta × Skala`, ubah ke meter).\n\nKetik hasil hitungan **CI** dan **jarak lapangan** versi kamu di bawah, nanti kita lanjut ke Langkah 3!';
+          } else if (q.includes('weber') || q.includes('indeks material') || q.includes('industri')) {
+            replyText = '### Langkah 1: Menghitung Indeks Material (IM)\n\nDalam Teori Lokasi Industri **Alfred Weber**, penentuan lokasi pabrik bergantung pada penyusutan berat bahan baku.\n\nRumus: IM = Berat Bahan Baku Terlokalisasi ÷ Berat Produk Jadi\n\n1. Identifikasi berapa ton/kg **bahan baku mentah** yang dipakai.\n2. Identifikasi berapa ton/kg **produk jadi** yang dihasilkan.\n\nMenurut data di soalmu, berapa nilai **IM**-nya? Coba hitung dulu, nanti kita tentukan apakah pabriknya mendekati bahan baku atau pasar!';
+          } else if (q.includes('el nino') || q.includes('la nina') || q.includes('enso')) {
+            replyText = '### Langkah 1: Menganalisis Suhu Muka Laut Pasifik\n\nMari kita pahami mekanisme **ENSO** secara bertahap:\n\n- Saat **El Niño**, massa air hangat di Samudra Pasifik bergeser ke arah timur (dekat Peru/Ekuador), sehingga perairan Indonesia menjadi lebih dingin.\n- Menurutmu, kalau suhu laut Indonesia mendingin, apakah **penguapan & pembentukan awan hujan** di Indonesia bertambah atau berkurang?\n\n*(Catatan: Pasang Gemini API Key di tombol kanan atas agar aku bisa membaca foto soal/peta dan membahas soal kustom apapun!)*';
+          } else {
+            replyText = `### Mode Tutor Aktif: Mari Kita Bedah Bertahap!\n\nPertanyaanmu tentang **"${userText}"** sangat menarik untuk persiapan OSN Geografi.\n\n1. **Identifikasi Variabel:** Tuliskan dulu besaran atau fakta wilayah apa saja yang sudah diketahui dari soal.\n2. **Tentukan Konsep / Rumus:** Kira-kira konsep geografi fisik atau manusia mana yang paling berkaitan dengan soal ini?\n\nCoba tuliskan langkah awalamu dulu di bawah! *(Tips: Klik ikon **API Key** di kanan atas halaman AI Tutor untuk menghubungkan Google Gemini gratis sehingga fitur analisis foto/file & bimbingan cerdas aktif 100%).*`;
+          }
+        } else {
+          replyText = `### Pembahasan Ringkas OSN Geografi\n\nBerikut ringkasan tabel perbandingan konsep kunci yang sering keluar di OSN:\n\n| Aspek | Kondisi A (El Niño / Hulu) | Kondisi B (La Niña / Hilir) |\n| --- | --- | --- |\n| Karakteristik Utama | Tekanan udara tinggi, curah hujan berkurang | Tekanan udara rendah, curah hujan meningkat |\n| Dampak Spasial | Kekeringan & risiko kebakaran lahan | Banjir & tanah longsor di lereng curam |\n\n*(Hubungkan **Gemini API Key** gratis di tombol **API Key** kanan atas agar AI dapat menjawab semua soal OSN & membaca gambar secara penuh!)*`;
         }
-
-        ctx.fillStyle = textPrimary;
-        ctx.font = '600 30px sans-serif';
-        ctx.fillText(m.judul.slice(0, 36), 166, my);
-
-        // Pill XP di kanan
-        drawRoundRect(830, my - 32, 142, 44, 14);
-        ctx.fillStyle = 'rgba(14, 165, 233, 0.16)';
-        ctx.fill();
-        ctx.fillStyle = '#0284C7';
-        ctx.font = '800 22px monospace';
-        ctx.fillText(`+${m.xp_reward} XP`, 854, my - 3);
-      });
-
-      // Pill Footer Bawah Ala Alfar
-      drawRoundRect(275, 1775, 530, 74, 37);
-      ctx.fillStyle = glassCardBg;
-      ctx.fill();
-      ctx.strokeStyle = glassStroke;
-      ctx.stroke();
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = accentPink;
-      ctx.font = '800 30px sans-serif';
-      ctx.fillText('LokaPeta • OSN Geografi 2027', 540, 1822);
-      ctx.textAlign = 'left';
-
-      const link = document.createElement('a');
-      link.download = `LokaPeta-${(shareUserName || 'Progres').replace(/\s+/g, '-')}-${todayWIB}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      setDownloadingCard(false);
-      showToast('Kartu Progres PNG (9:16) berhasil diunduh!');
-    };
-
-    if (shareCardTheme === 'photo' && customBgUrl) {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const scale = Math.max(1080 / img.width, 1920 / img.height);
-        const w = img.width * scale;
-        const h = img.height * scale;
-        ctx.drawImage(img, (1080 - w) / 2, (1920 - h) / 2, w, h);
-        renderContent();
-      };
-      img.onerror = () => {
-        const g = ctx.createLinearGradient(0, 0, 1080, 1920);
-        g.addColorStop(0, '#F3E7F3');
-        g.addColorStop(1, '#E2ECE9');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 1080, 1920);
-        renderContent();
-      };
-      img.src = customBgUrl;
-    } else {
-      const g = ctx.createLinearGradient(0, 0, 1080, 1920);
-      if (shareCardDark) {
-        g.addColorStop(0, '#1E1B4B');
-        g.addColorStop(1, '#0F172A');
-      } else {
-        g.addColorStop(0, '#FCE7F3');
-        g.addColorStop(0.5, '#E0F2FE');
-        g.addColorStop(1, '#DCFCE7');
       }
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 1080, 1920);
-      renderContent();
+
+      setChatSessions(prev => prev.map(s => {
+        if (s.id !== currentChatSession.id) return s;
+        return {
+          ...s,
+          updatedAt: new Date().toISOString(),
+          messages: [...updatedHistory, { role: 'ai', text: replyText }]
+        };
+      }));
+    } catch (err) {
+      setChatSessions(prev => prev.map(s => {
+        if (s.id !== currentChatSession.id) return s;
+        return {
+          ...s,
+          messages: [...updatedHistory, { role: 'ai', text: 'Gagal terhubung ke server AI. Periksa koneksi internet atau API Key kamu.' }]
+        };
+      }));
     }
+    setChatLoading(false);
+    setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
+  };
+
+  // ==========================================
+  // 15. STATISTIK & GAMIFIKASI
+  // ==========================================
+  const totalMenit = logs.reduce((acc, log) => acc + (log.durasi_menit || 0), 0);
+  const totalJam = (totalMenit / 60).toFixed(1);
+  const totalXP = (totalMenit * 10) + (submateriDone.length * 50) + (riwayatLatihan.reduce((a, b) => a + (b.skor * 20), 0)) + (tryoutList.length * 100);
+  const currentPangkat = PANGKAT_LIST.find(p => totalXP >= p.min && totalXP <= p.max) || PANGKAT_LIST[0];
+  const nextPangkat = PANGKAT_LIST.find(p => p.lvl === currentPangkat.lvl + 1) || currentPangkat;
+  const xpProgressPercent = currentPangkat.lvl === 12
+    ? 100
+    : Math.min(100, Math.round(((totalXP - currentPangkat.min) / (nextPangkat.min - currentPangkat.min)) * 100));
+
+  const jamPerMateri = SILABUS_LENGKAP.map(m => {
+    const menitMateri = logs.filter(l => l.kode_materi === m.kode).reduce((acc, l) => acc + l.durasi_menit, 0);
+    const jam = +(menitMateri / 60).toFixed(1);
+    const subTotal = m.submateri.length;
+    const subSelesai = submateriDone.filter(s => s.kode_materi === m.kode).length;
+    const persen = Math.min(100, Math.round((jam / m.targetJam) * 100));
+    return { ...m, jam, persen, subTotal, subSelesai };
+  });
+
+  const activeMateri = SILABUS_LENGKAP.find(m => m.kode === selectedKode);
+  const activeBgObj = BG_PRESETS.find(b => b.id === bgTheme) || BG_PRESETS[0];
+  const activeBgUrl = bgTheme === 'custom' ? customBgUrl : activeBgObj.url;
+
+  const fcTodayStat = flashDailyLog[todayStr] || { baru: 0, ulang: 0, benar: 0, lagi: 0 };
+  const last14DaysChart = Array.from({ length: 14 }, (_, idx) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (13 - idx));
+    const key = getLocalDateStr(d);
+    const stat = flashDailyLog[key] || { benar: 0, lagi: 0 };
+    return { dayLabel: d.getDate(), benar: stat.benar, lagi: stat.lagi, total: stat.benar + stat.lagi };
+  });
+  const maxBar14 = Math.max(10, ...last14DaysChart.map(d => d.total));
+
+  const last7Total = last14DaysChart.slice(-7).reduce((a, b) => a + b.total, 0);
+  const last7Benar = last14DaysChart.slice(-7).reduce((a, b) => a + b.benar, 0);
+  const retensi7Hari = last7Total > 0 ? Math.round((last7Benar / last7Total) * 100) : 100;
+
+  // ==========================================
+  // 16. STYLING TRUE iOS LIQUID GLASS
+  // ==========================================
+  const glassCard = darkMode
+    ? 'bg-[#121629]/72 backdrop-blur-2xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.22)] rounded-[30px]'
+    : 'bg-white/68 backdrop-blur-2xl border border-white/85 shadow-[0_12px_36px_rgba(120,80,160,0.12),inset_0_1.5px_1px_rgba(255,255,255,0.95)] rounded-[30px]';
+
+  const glassSubCard = darkMode
+    ? 'bg-white/[0.06] backdrop-blur-xl border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] rounded-2xl'
+    : 'bg-white/75 backdrop-blur-xl border border-white/90 shadow-[0_4px_16px_rgba(100,80,140,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] rounded-2xl';
+
+  const glassPillGroup = darkMode
+    ? 'bg-white/[0.07] backdrop-blur-xl border border-white/12 p-1.5 rounded-full shadow-inner'
+    : 'bg-white/60 backdrop-blur-xl border border-white/85 p-1.5 rounded-full shadow-[0_4px_20px_rgba(100,70,130,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)]';
+
+  const glassInput = darkMode
+    ? 'bg-white/[0.08] border border-white/15 text-white placeholder-slate-400 focus:border-pink-400 focus:bg-white/[0.12] rounded-2xl'
+    : 'bg-white/85 border border-white/95 text-slate-900 placeholder-slate-400 focus:border-pink-500 focus:bg-white rounded-2xl shadow-sm';
+
+  const primaryGradBtn = 'bg-gradient-to-r from-pink-500 via-rose-500 to-orange-400 hover:brightness-105 text-white font-bold shadow-[0_8px_24px_rgba(244,63,94,0.35),inset_0_1px_1px_rgba(255,255,255,0.5)] active:scale-[0.98] transition-all';
+
+  const topoPatternBg = darkMode
+    ? `radial-gradient(circle at 12% 18%, rgba(236, 72, 153, 0.24) 0%, transparent 42%),
+       radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.20) 0%, transparent 44%),
+       radial-gradient(circle at 75% 84%, rgba(99, 102, 241, 0.24) 0%, transparent 46%),
+       radial-gradient(circle at 22% 85%, rgba(6, 182, 212, 0.16) 0%, transparent 40%),
+       repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 34px, rgba(255,255,255,0.025) 35px, transparent 36px)`
+    : `radial-gradient(circle at 10% 15%, rgba(251, 207, 232, 0.78) 0%, transparent 46%),
+       radial-gradient(circle at 88% 12%, rgba(167, 243, 208, 0.65) 0%, transparent 46%),
+       radial-gradient(circle at 80% 85%, rgba(196, 181, 253, 0.68) 0%, transparent 48%),
+       radial-gradient(circle at 18% 82%, rgba(186, 230, 253, 0.72) 0%, transparent 46%),
+       repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 34px, rgba(236,72,153,0.04) 35px, transparent 36px)`;
+
+  if (authLoading) {
+    return (
+      <div className={`min-h-screen flex flex-col items-center justify-center ${darkMode ? 'bg-[#090b16] text-white' : 'bg-[#fdf6fa] text-slate-900'}`} style={{ backgroundImage: topoPatternBg }}>
+        <Compass className="w-12 h-12 text-pink-500 animate-spin mb-3" />
+        <p className="font-mono text-xs tracking-widest uppercase font-bold">Mengkalibrasi Koordinat LokaPeta...</p>
+      </div>
+    );
   }
 
-  const totalXP = xpEvents.reduce((acc, item) => acc + item.jumlah, 0);
-  const currentRank = PANGKAT_LIST.find(p => totalXP >= p.min && totalXP <= p.max) || PANGKAT_LIST[PANGKAT_LIST.length - 1];
-  const nextRank = PANGKAT_LIST.find(p => p.lvl === currentRank.lvl + 1);
-  const rankProgressPct = nextRank
-    ? Math.min(100, Math.round(((totalXP - currentRank.min) / (nextRank.min - currentRank.min)) * 100))
-    : 100;
-
-  function calculateStreak() {
-    let streak = 0;
-    const map = {};
-    dailySummaries.forEach(d => { map[d.tanggal_wib] = d; });
-    const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
-    for (let i = 0; i < 365; i++) {
-      const dateStr = d.toLocaleDateString('en-CA');
-      const entry = map[dateStr];
-      if (entry && (entry.menit_fokus >= 20 || entry.jeda_dipakai)) {
-        streak++;
-      } else if (i > 0) {
-        break;
-      }
-      d.setDate(d.getDate() - 1);
-    }
-    return streak;
-  }
-  const activeStreak = calculateStreak();
-  const streakInfo = getStreakTier(activeStreak);
-
-  // KALENDER BULANAN ALA ALFAR
-  function buildCalendarGrid(year, month) {
-    const firstDay = new Date(year, month, 1);
-    const startWeekday = (firstDay.getDay() + 6) % 7; // Senin = 0
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const prevMonthDays = new Date(year, month, 0).getDate();
-
-    const minsMap = {};
-    dailySummaries.forEach(d => { minsMap[d.tanggal_wib] = d.menit_fokus; });
-
-    const cells = [];
-    for (let i = startWeekday - 1; i >= 0; i--) {
-      cells.push({ day: prevMonthDays - i, inMonth: false, mins: 0, dateStr: '' });
-    }
-    for (let d = 1; d <= daysInMonth; d++) {
-      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      cells.push({ day: d, inMonth: true, mins: minsMap[dateStr] || 0, dateStr });
-    }
-    while (cells.length % 7 !== 0) {
-      cells.push({ day: cells.length - (startWeekday + daysInMonth) + 1, inMonth: false, mins: 0, dateStr: '' });
-    }
-    return cells;
-  }
-
-  const calendarCells = buildCalendarGrid(calYear, calMonth);
-  const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
-  const monthTotalMins = dailySummaries
-    .filter(d => d.tanggal_wib.startsWith(monthPrefix))
-    .reduce((a, b) => a + b.menit_fokus, 0);
-  const calMonthLabel = new Date(calYear, calMonth, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-
-  function formatTime(secs) {
-    const h = Math.floor(secs / 3600);
-    const m = Math.floor((secs % 3600) / 60);
-    const s = secs % 60;
-    return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
-  }
-
-  function getDaysLeft(dateStr) {
-    const diff = new Date(dateStr) - new Date();
-    return Math.ceil(diff / (1000 * 60 * 60 * 24));
-  }
-
-  const filteredAllCards = flashcards.filter(c => flashFilterKode === 'ALL' || c.kode_materi === flashFilterKode);
-  const dueCards = filteredAllCards.filter(c => c.due_date <= todayWIB);
-  const activeCard = isCramMode
-    ? (filteredAllCards[cramIndex % Math.max(1, filteredAllCards.length)] || null)
-    : (dueCards[0] || null);
-
-  const newCardsCount = flashcards.filter(c => c.repetitions === 0).length;
-  const learningCardsCount = flashcards.filter(c => c.repetitions > 0 && c.interval_days < 21).length;
-  const matureCardsCount = flashcards.filter(c => c.interval_days >= 21).length;
-  const goodReviewsCount = flashReviews.filter(r => r.rating >= 3).length;
-  const retentionRate = flashReviews.length > 0 ? Math.round((goodReviewsCount / flashReviews.length) * 100) : 100;
-
-  // Perhitungan 7 Kalkulator Geografi
-  const skalaVal = Math.max(1, Number(calcSkala) || 50000);
-  const jpVal = Math.max(0, Number(calcJarakPeta) || 0);
-  const jarakSebenarnyaKm = ((jpVal * skalaVal) / 100000).toFixed(2);
-
-  const konturSkalaVal = Math.max(1, Number(calcKonturSkala) || 25000);
-  const contourIntervalM = (konturSkalaVal / 2000).toFixed(1);
-  const bedaTinggiM = (Number(calcBedaKontur) || 0) * Number(contourIntervalM);
-  const jarakDatarM = ((Number(calcKonturJP) || 0) * konturSkalaVal) / 100;
-  const slopePct = jarakDatarM > 0 ? ((bedaTinggiM / jarakDatarM) * 100).toFixed(2) : '0.00';
-  const slopeDeg = jarakDatarM > 0 ? (Math.atan(bedaTinggiM / jarakDatarM) * (180 / Math.PI)).toFixed(2) : '0.00';
-
-  const sfBK = Math.max(0, Number(sfBulanKering) || 0);
-  const sfBB = Math.max(0.1, Number(sfBulanBasah) || 1);
-  const sfRatioQ = ((sfBK / sfBB) * 100).toFixed(1);
-  function getSchmidtFergusonType(q) {
-    if (q < 14.3) return { kode: 'Tipe A', ket: 'Sangat Basah (Hutan Hujan Tropis)' };
-    if (q < 33.3) return { kode: 'Tipe B', ket: 'Basah (Hutan Hujan Tropis)' };
-    if (q < 60.0) return { kode: 'Tipe C', ket: 'Agak Basah (Hutan Rimba / Gugur)' };
-    if (q < 100.0) return { kode: 'Tipe D', ket: 'Sedang (Hutan Musim)' };
-    if (q < 167.0) return { kode: 'Tipe E', ket: 'Agak Kering (Hutan Sabana)' };
-    if (q < 300.0) return { kode: 'Tipe F', ket: 'Kering (Sabana)' };
-    if (q < 700.0) return { kode: 'Tipe G', ket: 'Sangat Kering (Stepa / Padang Rumput)' };
-    return { kode: 'Tipe H', ket: 'Luar Biasa Kering (Gurun / Semi-Arid)' };
-  }
-  const sfResult = getSchmidtFergusonType(Number(sfRatioQ));
-
-  const oldBB = Math.max(0, Number(oldemanBB) || 0);
-  const oldBK = Math.max(0, Number(oldemanBK) || 0);
-  function getOldemanZone(bb, bk) {
-    let utama = 'Zona E';
-    let tanam = 'Hanya 1x palawija (terlalu kering untuk padi sawah tadah hujan)';
-    if (bb > 9) { utama = 'Zona A'; tanam = 'Padi terus-menerus sepanjang tahun (produksi rendah karena radiasi surya kurang)'; }
-    else if (bb >= 7) { utama = 'Zona B'; tanam = 'Padi 2x setahun dengan varietas umur pendek + 1x palawija'; }
-    else if (bb >= 5) { utama = 'Zona C'; tanam = 'Padi 1x setahun + palawija 2x setahun'; }
-    else if (bb >= 3) { utama = 'Zona D'; tanam = 'Padi 1x umur pendek + palawija 1x setahun'; }
-
-    let sub = 'Sub-zona 1 (BK < 2 bulan)';
-    if (bk >= 2 && bk <= 3) sub = 'Sub-zona 2 (BK 2–3 bulan)';
-    else if (bk >= 4 && bk <= 6) sub = 'Sub-zona 3 (BK 4–6 bulan)';
-    else if (bk > 6) sub = 'Sub-zona 4 (BK > 6 bulan)';
-
-    return { zona: `${utama} (${sub})`, tanam };
-  }
-  const oldemanResult = getOldemanZone(oldBB, oldBK);
-
-  const dab = Math.max(0, Number(bpJarakAB) || 0);
-  const pa = Math.max(1, Number(bpPendudukA) || 1);
-  const pb = Math.max(1, Number(bpPendudukB) || 1);
-  const besarP = Math.max(pa, pb);
-  const kecilP = Math.min(pa, pb);
-  const titikHentiKm = (dab / (1 + Math.sqrt(besarP / kecilP))).toFixed(2);
-
-  const bbWeber = Math.max(0, Number(weberBahanBaku) || 0);
-  const pjWeber = Math.max(0.1, Number(weberProdukJadi) || 1);
-  const indeksMaterial = (bbWeber / pjWeber).toFixed(2);
-  const orientasiWeber = Number(indeksMaterial) > 1
-    ? 'Berorientasi Bahan Baku (Weight-losing: dekat sumber bahan baku)'
-    : Number(indeksMaterial) < 1
-      ? 'Berorientasi Pasar (Weight-gaining: dekat konsumen)'
-      : 'Footloose (Bebas di antara bahan baku atau pasar)';
-
-  const pMuda = Math.max(0, Number(demoMuda) || 0);
-  const pProd = Math.max(1, Number(demoProduktif) || 1);
-  const pTua = Math.max(0, Number(demoTua) || 0);
-  const dependencyRatio = (((pMuda + pTua) / pProd) * 100).toFixed(1);
-
-  const quizCorrectCount = quizAttempts.filter(q => q.benar).length;
-  const quizAccuracy = quizAttempts.length > 0 ? Math.round((quizCorrectCount / quizAttempts.length) * 100) : 0;
-
-  const nearestEvent = events[0];
-  const nearestDaysLeft = nearestEvent ? Math.max(0, getDaysLeft(nearestEvent.tanggal_target)) : 0;
-  const completedMissionsCount = missions.filter(m => m.selesai).length;
-  const missionPct = missions.length > 0 ? Math.round((completedMissionsCount / missions.length) * 100) : 0;
-
-  const activeTheme = (activeTab === 'ekspedisi' && timerCategory === 'pomodoro') ? pomoPhase : 'default';
-
-  // STYLING TRUE iOS LIQUID GLASSMORPHISM
-  const liquidCard = darkMode
-    ? 'bg-slate-900/45 backdrop-blur-2xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45)] text-slate-100'
-    : 'bg-white/50 backdrop-blur-2xl border border-white/85 shadow-[0_12px_36px_rgba(31,38,135,0.08)] text-slate-900';
-
-  const liquidInner = darkMode
-    ? 'bg-white/8 backdrop-blur-xl border border-white/12 hover:border-rose-400/40'
-    : 'bg-white/60 backdrop-blur-xl border border-white/90 hover:border-rose-400/50 shadow-[0_2px_12px_rgba(15,23,42,0.03)]';
-
-  const liquidInput = darkMode
-    ? 'bg-slate-950/50 border border-white/15 text-slate-100 placeholder-slate-400 focus:border-rose-400 focus:outline-none backdrop-blur-xl'
-    : 'bg-white/75 border border-white text-slate-900 placeholder-slate-400 focus:border-rose-500 focus:outline-none backdrop-blur-xl shadow-inner';
-
-  // HALAMAN LOGIN
+  // ==========================================
+  // 17. HALAMAN LOGIN
+  // ==========================================
   if (!session) {
     return (
-      <div className="min-h-screen text-slate-900 flex items-center justify-center p-4 relative overflow-hidden">
-        <LiquidGlassBackdrop darkMode={false} activeTheme="default" customBgUrl={customBgUrl} bgBlur={2} />
-        <div className="max-w-md w-full bg-white/55 backdrop-blur-2xl rounded-[32px] shadow-2xl border border-white/90 p-8 relative z-10">
-          <div className="flex items-center justify-center gap-3 mb-2">
-            <div className="p-3.5 bg-gradient-to-br from-rose-500 to-pink-600 text-white rounded-2xl shadow-lg border border-white/40">
-              <Compass className="w-8 h-8" />
+      <div
+        className={`min-h-screen flex items-center justify-center p-4 transition-colors duration-300 ${darkMode ? 'bg-[#090b16] text-slate-100' : 'bg-[#fdf6fa] text-slate-900'}`}
+        style={{ backgroundImage: topoPatternBg }}
+      >
+        <div className={`w-full max-w-md p-8 ${glassCard}`}>
+          <div className="flex justify-between items-start mb-6">
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-500 to-amber-400 text-white shadow-lg">
+                <Compass className="w-7 h-7" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-black tracking-tight">LokaPeta</h1>
+                <p className="text-[11px] font-mono font-bold text-pink-500">06°12'S 106°49'E • OSN GEOGRAFI</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl font-black tracking-tight text-slate-900">LokaPeta</h1>
-              <p className="text-xs text-rose-600 font-bold">{formatTanggalLengkap()}</p>
-            </div>
+            <button onClick={() => setDarkMode(!darkMode)} className={`p-2.5 rounded-full transition ${glassSubCard}`}>
+              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
+            </button>
           </div>
 
-          <form onSubmit={handleAuth} className="space-y-4 mt-6">
+          <div className={`flex mb-6 ${glassPillGroup}`}>
+            <button onClick={() => { setAuthMode('login'); setAuthError(''); }} className={`flex-1 py-2 text-xs font-bold rounded-full transition-all ${authMode === 'login' ? primaryGradBtn : 'opacity-70'}`}>Masuk</button>
+            <button onClick={() => { setAuthMode('register'); setAuthError(''); }} className={`flex-1 py-2 text-xs font-bold rounded-full transition-all ${authMode === 'register' ? primaryGradBtn : 'opacity-70'}`}>Daftar Baru</button>
+          </div>
+
+          {authError && <div className="mb-4 p-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-500 text-xs font-semibold">{authError}</div>}
+          {authSuccess && <div className="mb-4 p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-xs font-semibold">{authSuccess}</div>}
+
+          <form onSubmit={handleAuthSubmit} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-600 mb-1.5">Koordinat Email</label>
-              <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
-                placeholder="penjelajah@email.com"
-                className="w-full px-4 py-3 rounded-2xl bg-white/80 border border-white text-slate-900 focus:outline-none focus:border-rose-500 shadow-inner" />
+              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-75">Email Peserta</label>
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" className={`w-full px-4 py-3 text-sm outline-none transition ${glassInput}`} />
             </div>
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-600 mb-1.5">Kata Sandi</label>
-              <input type="password" required value={password} onChange={e => setPassword(e.target.value)}
-                placeholder="Minimal 6 karakter"
-                className="w-full px-4 py-3 rounded-2xl bg-white/80 border border-white text-slate-900 focus:outline-none focus:border-rose-500 shadow-inner" />
+              <label className="block text-[11px] font-bold uppercase tracking-wider mb-1.5 opacity-75">Kata Sandi</label>
+              <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 6 karakter" className={`w-full px-4 py-3 text-sm outline-none transition ${glassInput}`} />
             </div>
-            {authMsg && <p className="text-sm text-rose-900 bg-rose-400/25 border border-rose-500/40 p-3 rounded-2xl">{authMsg}</p>}
-            <button type="submit" disabled={authLoading}
-              className="w-full py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-bold rounded-2xl shadow-lg transition cursor-pointer">
-              {authLoading ? 'Menghubungkan Satelit...' : isSignUp ? 'Daftarkan Penjelajah' : 'Masuk ke Markas'}
+            <button type="submit" className={`w-full py-3.5 rounded-full text-sm mt-2 ${primaryGradBtn}`}>
+              {authMode === 'login' ? 'Masuk ke LokaPeta' : 'Buat Akun Sekarang'}
             </button>
           </form>
-
-          <button onClick={() => { setIsSignUp(!isSignUp); setAuthMsg(''); }}
-            className="w-full mt-4 text-xs text-rose-600 font-bold hover:underline cursor-pointer">
-            {isSignUp ? 'Sudah terdaftar? Masuk ke Markas' : 'Penjelajah baru? Buat akun ekspedisi'}
-          </button>
         </div>
       </div>
     );
   }
 
+  // ==========================================
+  // 18. DASHBOARD UTAMA LIQUID GLASS
+  // ==========================================
   return (
-    <div className={`min-h-screen pb-32 relative transition-colors duration-500 ${darkMode ? 'text-slate-100' : 'text-slate-900'}`}>
-      <LiquidGlassBackdrop darkMode={darkMode} activeTheme={activeTheme} customBgUrl={customBgUrl} bgBlur={bgBlur} />
-
-      {toastMsg && (
-        <div className="fixed top-16 inset-x-0 z-50 flex justify-center px-4">
-          <div className="bg-slate-900/85 backdrop-blur-2xl text-white border border-white/25 px-4 py-2.5 rounded-full shadow-2xl text-xs font-bold flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-rose-400 shrink-0" /> {toastMsg}
-          </div>
+    <div className={`min-h-screen relative transition-colors duration-500 pb-28 ${darkMode ? 'bg-[#090b16] text-slate-100' : 'bg-[#fdf6fa] text-slate-900'}`}>
+      {/* LAYER LATAR: FOTO PEMANDANGAN / AURORA KONTUR GEOGRAFI */}
+      {activeBgUrl ? (
+        <div className="fixed inset-0 z-0 pointer-events-none">
+          <img src={activeBgUrl} alt="Latar Geografi" className="w-full h-full object-cover scale-105 transition-all duration-700" />
+          <div className={`absolute inset-0 transition-colors duration-500 ${darkMode ? 'bg-gradient-to-b from-[#090b16]/85 via-[#090b16]/75 to-[#090b16]/90 backdrop-blur-[3px]' : 'bg-gradient-to-b from-white/50 via-pink-50/40 to-white/65 backdrop-blur-[2px]'}`} />
         </div>
+      ) : (
+        <div className="fixed inset-0 z-0 pointer-events-none" style={{ backgroundImage: topoPatternBg }} />
       )}
 
-      {/* TOMBOL MELAYANG MENTOR AI */}
-      <button onClick={() => setShowAiModal(true)}
-        title="Mentor AI OSN Geografi"
-        className="fixed bottom-24 right-4 z-30 p-3.5 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-2xl border border-white/50 flex items-center gap-2 cursor-pointer hover:scale-105 transition">
-        <Bot className="w-5 h-5" />
-        <span className="text-xs font-extrabold hidden sm:inline pr-1">AI Tutor</span>
-      </button>
-
-      {/* MODAL CUSTOM BACKGROUND ALA ALFAR */}
-      {showBgModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-md flex items-center justify-center p-4">
-          <div className={`max-w-md w-full rounded-[32px] p-6 space-y-4 ${liquidCard}`}>
-            <div className="flex items-center justify-between">
-              <h3 className="font-extrabold text-base flex items-center gap-2">
-                <Palette className="w-5 h-5 text-rose-500" /> Kustomisasi Latar Liquid Glass
-              </h3>
-              <button onClick={() => setShowBgModal(false)} className="p-2 rounded-full bg-slate-500/15 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              {BG_PRESETS.map(bg => (
-                <button key={bg.id}
-                  onClick={() => {
-                    setCustomBgUrl(bg.url);
-                    localStorage.setItem('lokapeta_bg_url', bg.url);
-                  }}
-                  className={`p-2.5 rounded-2xl text-left border transition cursor-pointer ${
-                    customBgUrl === bg.url ? 'border-rose-500 bg-rose-500/15 font-bold' : liquidInner
-                  }`}>
-                  <div className="h-14 rounded-xl overflow-hidden mb-1.5 bg-gradient-to-br from-emerald-400/30 to-sky-400/30 flex items-center justify-center">
-                    {bg.url ? <img src={bg.url} alt={bg.nama} className="w-full h-full object-cover" /> : <Compass className="w-6 h-6 opacity-60" />}
-                  </div>
-                  <p className="text-xs truncate">{bg.nama}</p>
-                </button>
-              ))}
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold mb-1.5">Unggah Foto Galeri Sendiri</label>
-              <label className={`w-full py-2.5 px-4 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer ${liquidInner}`}>
-                <ImageIcon className="w-4 h-4 text-rose-500" /> Pilih Gambar dari Perangkat
-                <input type="file" accept="image/*" onChange={handleUploadCustomBg} className="hidden" />
-              </label>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs font-bold mb-1">
-                <span>Tingkat Blur Latar</span>
-                <span>{bgBlur}px</span>
-              </div>
-              <input type="range" min="0" max="12" value={bgBlur}
-                onChange={e => {
-                  const v = Number(e.target.value);
-                  setBgBlur(v);
-                  localStorage.setItem('lokapeta_bg_blur', String(v));
-                }}
-                className="w-full accent-rose-500" />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL UNDUH PROGRES BELAJAR ALA ALFAR (LIVE PREVIEW + NAMA + TEMA + GELAP/TERANG) */}
-      {showShareModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-          <div className={`max-w-md w-full max-h-[92vh] overflow-y-auto rounded-[32px] p-5 space-y-4 ${liquidCard}`}>
-            <div className="flex items-center justify-between">
-              <h3 className="font-extrabold text-base">Unduh progres belajar</h3>
-              <button onClick={() => setShowShareModal(false)} className="p-2 rounded-full bg-slate-500/15 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Input Nama Penjelajah */}
-            <input
-              type="text"
-              value={shareUserName}
-              onChange={e => setShareUserName(e.target.value)}
-              placeholder="Masukkan namamu..."
-              className={`w-full px-4 py-2.5 rounded-2xl text-sm font-bold ${liquidInput}`}
-            />
-
-            {/* Pilihan Tema Kartu & Mode Gelap/Terang */}
-            <div className="space-y-2">
-              <p className="text-xs font-bold opacity-75">Tema kartu</p>
-              <div className="flex flex-wrap gap-2">
-                <button onClick={() => setShareCardTheme('photo')}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition ${
-                    shareCardTheme === 'photo' ? 'bg-rose-500 text-white shadow' : liquidInner
-                  }`}>
-                  Latar Geografi
-                </button>
-                <button onClick={() => setShareCardTheme('topo')}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition ${
-                    shareCardTheme === 'topo' ? 'bg-rose-500 text-white shadow' : liquidInner
-                  }`}>
-                  Default
-                </button>
-              </div>
-              <div className="flex gap-2">
-                <button onClick={() => setShareCardDark(true)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition ${
-                    shareCardDark ? 'bg-rose-500 text-white shadow' : liquidInner
-                  }`}>
-                  Gelap
-                </button>
-                <button onClick={() => setShareCardDark(false)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition ${
-                    !shareCardDark ? 'bg-rose-500 text-white shadow' : liquidInner
-                  }`}>
-                  Terang
-                </button>
-              </div>
-            </div>
-
-            {/* LIVE PREVIEW KARTU POTRAIT ALA ALFAR */}
-            <div className="relative rounded-3xl overflow-hidden border border-white/60 shadow-xl p-4 space-y-3"
-              style={{
-                backgroundImage: shareCardTheme === 'photo' && customBgUrl ? `url(${customBgUrl})` : undefined,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }}>
-              <div className={`absolute inset-0 ${
-                shareCardDark ? 'bg-slate-950/78 backdrop-blur-md' : 'bg-white/75 backdrop-blur-md'
-              }`} />
-
-              <div className={`relative z-10 space-y-3 ${shareCardDark ? 'text-white' : 'text-slate-900'}`}>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-rose-500">PROGRES BELAJAR HARI INI</p>
-                    <p className="text-xl font-black leading-tight mt-0.5">{shareUserName || 'Penjelajah OSN'}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[10px] opacity-70">{formatTanggalLengkap()}</p>
-                    <div className="inline-flex items-center gap-1 mt-0.5">
-                      <TikTokStreakMascot streak={activeStreak} size={18} />
-                      <span className="text-xs font-black">{activeStreak} hari</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Kotak Waktu Belajar */}
-                <div className={`p-3.5 rounded-2xl border ${
-                  shareCardDark ? 'bg-white/10 border-white/15' : 'bg-white/80 border-white'
-                }`}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] opacity-70">Total waktu belajar</span>
-                    {todayTotalSecs >= 180 * 60 && (
-                      <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600">
-                        Target 3 jam tercapai
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1">
-                    <span className="text-3xl font-black text-rose-500">{todayHours}</span>{' '}
-                    <span className="text-xs font-semibold">jam</span>{' '}
-                    <span className="text-3xl font-black text-rose-500">{todayMins}</span>{' '}
-                    <span className="text-xs font-semibold">menit</span>
-                  </p>
-                </div>
-
-                {/* Kotak Donut Chart */}
-                <div className={`p-3.5 rounded-2xl border flex items-center gap-3 ${
-                  shareCardDark ? 'bg-white/10 border-white/15' : 'bg-white/80 border-white'
-                }`}>
-                  <DonutChart items={todayBreakdown} totalSecs={todayTotalSecs} darkMode={shareCardDark} size={88} />
-                  <div className="flex-1 space-y-1 text-[11px]">
-                    {todayBreakdown.length === 0 ? (
-                      <p className="opacity-60">Belum ada sesi hari ini</p>
-                    ) : (
-                      todayBreakdown.slice(0, 4).map(item => (
-                        <div key={item.kode} className="flex items-center justify-between">
-                          <span className="flex items-center gap-1.5 font-bold">
-                            <span className="w-2 h-3 rounded-sm" style={{ backgroundColor: item.color }} />
-                            Bab {item.kode}
-                          </span>
-                          <span className="font-mono opacity-75">{item.durasiLabel} • {item.pct}%</span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                {/* Kotak Target Hari Ini */}
-                <div className={`p-3.5 rounded-2xl border space-y-2 ${
-                  shareCardDark ? 'bg-white/10 border-white/15' : 'bg-white/80 border-white'
-                }`}>
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span>Target hari ini</span>
-                    <span className="text-[10px] opacity-70">{completedMissionsCount} dari {missions.length} selesai</span>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-slate-500/15 overflow-hidden">
-                    <div className="h-full bg-rose-500 rounded-full" style={{ width: `${missionPct}%` }} />
-                  </div>
-                  <div className="space-y-1 pt-1">
-                    {missions.map(m => (
-                      <div key={m.id} className="flex items-center justify-between text-[11px]">
-                        <span className="flex items-center gap-1.5 truncate">
-                          <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${m.selesai ? 'text-rose-500' : 'opacity-35'}`} />
-                          <span className="truncate">{m.judul}</span>
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 font-mono text-[9px] font-bold shrink-0">
-                          +{m.xp_reward} XP
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="text-center pt-1">
-                  <span className={`inline-block px-4 py-1 rounded-full text-[11px] font-extrabold text-rose-500 border ${
-                    shareCardDark ? 'bg-white/10 border-white/15' : 'bg-white/85 border-white'
-                  }`}>
-                    LokaPeta • OSN Geografi 2027
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <button onClick={handleDownloadAlfarCard} disabled={downloadingCard}
-              className="w-full py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-extrabold text-sm rounded-2xl shadow-lg cursor-pointer transition">
-              {downloadingCard ? 'Menyiapkan Gambar...' : 'Unduh PNG'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL AI TUTOR GEOGRAFI */}
-      {showAiModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
-          <div className={`max-w-lg w-full h-[82vh] flex flex-col rounded-[32px] overflow-hidden ${liquidCard}`}>
-            <div className="p-4 border-b border-white/20 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white">
-                  <Bot className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-extrabold text-sm">Mentor AI OSN Geografi</h3>
-                  <p className="text-[10px] font-mono opacity-65">{aiProviderLabel}</p>
-                </div>
-              </div>
-              <button onClick={() => setShowAiModal(false)}
-                className="p-2 rounded-full bg-slate-500/15 hover:bg-slate-500/25 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {aiMessages.map((msg, idx) => (
-                <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[88%] p-3.5 rounded-2xl ${
-                    msg.role === 'user'
-                      ? 'bg-gradient-to-r from-rose-500 to-pink-600 text-white font-medium text-xs sm:text-sm'
-                      : liquidInner
-                  }`}>
-                    {msg.role === 'user' ? msg.content : <FormattedAiText text={msg.content} />}
-                  </div>
-                </div>
-              ))}
-              {aiLoading && (
-                <div className="flex justify-start">
-                  <div className={`p-3 rounded-2xl text-xs font-mono opacity-75 ${liquidInner}`}>
-                    Mentor sedang menganalisis peta & konsep...
-                  </div>
-                </div>
-              )}
-              <div ref={aiEndRef} />
-            </div>
-
-            <div className="px-4 py-2 flex gap-1.5 overflow-x-auto border-t border-white/15">
-              {[
-                'Beri 1 soal HOTS Geografi + pembahasan',
-                'Ringkas Teori Von Thünen & Weber',
-                'Cara cepat hitung kemiringan lereng kontur',
-              ].map(p => (
-                <button key={p} onClick={() => handleSendAiMessage(p)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${liquidInner}`}>
-                  {p}
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={(e) => { e.preventDefault(); handleSendAiMessage(); }}
-              className="p-3 border-t border-white/15 flex gap-2">
-              <input type="text" placeholder="Tanyakan materi atau soal OSN..."
-                value={aiInput} onChange={e => setAiInput(e.target.value)}
-                className={`flex-1 px-3.5 py-2.5 text-xs sm:text-sm rounded-2xl ${liquidInput}`} />
-              <button type="submit" disabled={aiLoading}
-                className="px-4 py-2.5 bg-rose-500 hover:bg-rose-400 text-white rounded-2xl cursor-pointer transition">
-                <Send className="w-4 h-4" />
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 12 JENJANG PANGKAT & LOG XP */}
-      {showRankModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
-          <div className={`max-w-lg w-full max-h-[85vh] overflow-y-auto rounded-[32px] p-5 sm:p-6 space-y-5 ${liquidCard}`}>
-            <div className="flex items-center justify-between border-b border-white/15 pb-3">
-              <div>
-                <h3 className="font-extrabold text-base">12 Jenjang Pangkat & Log XP</h3>
-                <p className="text-xs opacity-65">Total XP saat ini: {totalXP.toLocaleString('id-ID')} XP</p>
-              </div>
-              <button onClick={() => setShowRankModal(false)}
-                className="p-2 rounded-full bg-slate-500/15 hover:bg-slate-500/25 cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-              {PANGKAT_LIST.map(p => {
-                const isCurrent = p.lvl === currentRank.lvl;
-                const unlocked = totalXP >= p.min;
-                return (
-                  <div key={p.lvl} className={`p-2.5 rounded-2xl flex items-center justify-between text-xs ${
-                    isCurrent ? 'bg-rose-500/20 border border-rose-500 font-bold' : unlocked ? liquidInner : `${liquidInner} opacity-50`
-                  }`}>
-                    <div>
-                      <span className="font-mono mr-2">#{p.lvl}</span>
-                      <span>{p.nama}</span>
-                    </div>
-                    <div className="text-right font-mono text-[11px]">
-                      <span className="text-rose-500 font-bold mr-2">{p.elevasi}</span>
-                      <span className="opacity-70">{p.min.toLocaleString('id-ID')} XP</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div>
-              <p className="text-xs font-extrabold uppercase tracking-wider opacity-70 mb-2">Log Mutasi XP Terbaru ({xpEvents.length})</p>
-              <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
-                {xpEvents.slice(0, 20).map(ev => (
-                  <div key={ev.id} className={`p-2.5 rounded-xl flex items-center justify-between text-xs ${liquidInner}`}>
-                    <span className="truncate pr-2">{ev.sumber}</span>
-                    <span className="font-mono font-bold text-amber-500 shrink-0">+{ev.jumlah} XP</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TOP BAR LIQUID GLASS ALA ALFAR */}
-      <header className="sticky top-0 z-20 px-4 pt-3 pb-2">
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="font-black text-base sm:text-lg tracking-tight">{formatTanggalPendek()}</span>
-            <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 backdrop-blur-xl border ${
-              darkMode ? 'bg-white/10 border-white/15' : 'bg-white/65 border-white'
-            }`}>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Tersimpan {lastSyncedTime || ''}
+      {/* KONTEN UTAMA */}
+      <div className="relative z-10 max-w-2xl mx-auto px-4 pt-5 space-y-5">
+        {/* TOP HEADER BAR */}
+        <header className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="text-sm sm:text-base font-black tracking-tight">
+              {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </span>
+            <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full ${glassSubCard}`}>
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              {syncStatus}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button onClick={() => setShowBgModal(true)}
-              title="Custom Background"
-              className={`p-2 rounded-full backdrop-blur-xl border cursor-pointer transition ${
-                darkMode ? 'bg-white/10 border-white/15 text-rose-300' : 'bg-white/70 border-white text-rose-600 shadow-sm'
-              }`}>
+          <div className="flex items-center gap-2 relative">
+            <button
+              onClick={() => setShowBgPicker(!showBgPicker)}
+              title="Ganti Latar Geografi"
+              className={`p-2.5 rounded-full transition ${glassSubCard} text-pink-500`}
+            >
               <Palette className="w-4 h-4" />
             </button>
 
-            <button onClick={() => setDarkMode(!darkMode)}
-              className={`px-3 py-1.5 rounded-full backdrop-blur-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition ${
-                darkMode ? 'bg-white/10 border-white/15 text-amber-300' : 'bg-white/70 border-white text-slate-800 shadow-sm'
-              }`}>
-              {darkMode ? <><Sun className="w-3.5 h-3.5" /> Terang</> : <><Moon className="w-3.5 h-3.5" /> Mode</>}
+            <button
+              onClick={() => setDarkMode(!darkMode)}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold transition ${glassSubCard}`}
+            >
+              {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-600" />}
+              <span>{darkMode ? 'Terang' : 'Gelap'}</span>
             </button>
 
-            <button onClick={() => supabase.auth.signOut()}
-              title="Keluar"
-              className={`p-2 rounded-full backdrop-blur-xl border cursor-pointer transition ${
-                darkMode ? 'bg-white/10 border-white/15 text-rose-400' : 'bg-white/70 border-white text-rose-600 shadow-sm'
-              }`}>
-              <LogOut className="w-3.5 h-3.5" />
+            <button onClick={handleLogout} title="Keluar" className={`p-2.5 rounded-full transition ${glassSubCard} opacity-80 hover:opacity-100`}>
+              <LogOut className="w-4 h-4" />
             </button>
+
+            {showBgPicker && (
+              <div className={`absolute right-0 top-12 w-64 p-4 z-50 ${glassCard}`}>
+                <p className="text-[11px] font-black uppercase tracking-wider mb-2.5 opacity-75">Latar Liquid Glass</p>
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  {BG_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      onClick={() => { setBgTheme(preset.id); setShowBgPicker(false); }}
+                      className={`p-2 rounded-xl text-xs font-bold text-left border transition ${bgTheme === preset.id ? 'border-pink-500 bg-pink-500/20 text-pink-500' : 'border-transparent hover:bg-white/10'}`}
+                    >
+                      {preset.nama}
+                    </button>
+                  ))}
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold opacity-70 block">Atau URL Foto Custom:</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="url"
+                      value={customBgUrl}
+                      onChange={(e) => {
+                        setCustomBgUrl(e.target.value);
+                        localStorage.setItem('lokapeta_custom_bg', e.target.value);
+                      }}
+                      placeholder="https://..."
+                      className={`w-full px-2.5 py-1.5 text-xs outline-none ${glassInput}`}
+                    />
+                    <button
+                      onClick={() => { if (customBgUrl) { setBgTheme('custom'); setShowBgPicker(false); } }}
+                      className="px-2.5 py-1.5 rounded-xl bg-pink-500 text-white text-xs font-bold"
+                    >
+                      OK
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="max-w-2xl mx-auto px-4 pt-2 space-y-4 relative z-10">
-        {/* ==================== TAB 1: MARKAS (INSIGHTS ALA ALFAR) ==================== */}
-        {activeTab === 'markas' && (
-          <>
-            {/* 3 KARTU ATAS: COUNTDOWN, MASKOT STREAK TIKTOK, TOTAL XP */}
-            <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className={`p-3.5 rounded-[26px] ${liquidCard}`}>
-                <p className="text-[11px] font-semibold opacity-70">Countdown</p>
-                <p className="text-xl sm:text-2xl font-black text-rose-500 mt-1">{nearestDaysLeft} Hari</p>
-                <p className="text-[10px] font-mono opacity-60 truncate mt-0.5">
-                  {nearestEvent ? nearestEvent.nama_event.split(' ')[0] : 'OSN'}
-                </p>
-              </div>
-
-              <div className={`p-3.5 rounded-[26px] ${liquidCard}`}>
-                <p className="text-[11px] font-semibold opacity-70">Streak</p>
-                <div className="flex items-center justify-center gap-1 mt-1">
-                  <TikTokStreakMascot streak={activeStreak} size={26} />
-                  <span className="text-xl sm:text-2xl font-black">{activeStreak}</span>
-                </div>
-                <p className={`text-[10px] font-bold mt-0.5 ${streakInfo.textClass}`}>{streakInfo.tier}</p>
-              </div>
-
-              <div onClick={() => setShowRankModal(true)} className={`p-3.5 rounded-[26px] cursor-pointer ${liquidCard}`}>
-                <p className="text-[11px] font-semibold opacity-70">Total XP</p>
-                <p className="text-xl sm:text-2xl font-black text-sky-500 mt-1 flex items-center justify-center gap-0.5">
-                  <Zap className="w-4 h-4 text-amber-400 fill-current shrink-0" />
-                  {totalXP.toLocaleString('id-ID')}
-                </p>
-                <p className="text-[10px] font-mono opacity-60 mt-0.5">Log XP ↗</p>
-              </div>
-            </div>
-
-            {/* BANNER PANGKAT ELEVASI ORANYE-EMERALD ALA ALFAR */}
-            <div onClick={() => setShowRankModal(true)}
-              className="p-4 sm:p-5 rounded-[28px] bg-gradient-to-r from-orange-500/90 via-amber-500/90 to-rose-500/90 backdrop-blur-2xl border border-white/50 text-white shadow-xl cursor-pointer transition hover:scale-[1.01]">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider opacity-90">
-                <span>TINGKAT {currentRank.lvl}: {currentRank.nama}</span>
-                <span>{currentRank.elevasi}</span>
-              </div>
-              <div className="flex items-baseline justify-between mt-1">
-                <p className="text-lg sm:text-xl font-black">{currentRank.nama.split(' ')[0]} OSN</p>
-                <p className="text-xs font-mono font-bold">
-                  {totalXP.toLocaleString('id-ID')} / {nextRank ? nextRank.min.toLocaleString('id-ID') : 'MAX'} XP
-                </p>
-              </div>
-              <div className="w-full h-2 bg-black/25 rounded-full overflow-hidden mt-3">
-                <div className="h-full bg-white rounded-full transition-all duration-500" style={{ width: `${rankProgressPct}%` }} />
-              </div>
-            </div>
-
-            {/* RIWAYAT TRYOUT ALA ALFAR */}
-            <div className={`p-5 rounded-[28px] space-y-3 ${liquidCard}`}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold uppercase tracking-wider opacity-75">RIWAYAT TRYOUT</span>
-                <button onClick={() => { setActiveTab('latih'); setLatihSubTab('tryout'); }}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer ${liquidInner}`}>
-                  Mulai Tryout ↗
-                </button>
-              </div>
-
-              {tryoutHistory.length === 0 ? (
-                <div className="py-3">
-                  <p className="text-2xl font-black opacity-40">-- <span className="text-sm font-semibold">/ 100</span></p>
-                  <p className="text-xs opacity-65 mt-1">Belum ada riwayat simulasi tryout. Klik <strong>Mulai Tryout ↗</strong> untuk mencatat skor pertamamu!</p>
-                </div>
-              ) : (() => {
-                const latest = tryoutHistory[tryoutHistory.length - 1];
-                const prev = tryoutHistory.length > 1 ? tryoutHistory[tryoutHistory.length - 2] : null;
-                const delta = prev ? latest.skor - prev.skor : 0;
-                const recent = tryoutHistory.slice(-6);
-                return (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-3xl font-black text-rose-500">
-                          {latest.skor} <span className="text-sm font-semibold opacity-60">/ 100</span>
-                        </p>
-                        <p className="text-[11px] opacity-70">{latest.label} • {latest.tanggal} • benar {latest.benar}/{latest.total}</p>
-                      </div>
-                      {prev && (
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-extrabold ${
-                          delta >= 0 ? 'bg-emerald-500/20 text-emerald-500' : 'bg-rose-500/20 text-rose-500'
-                        }`}>
-                          {delta >= 0 ? `↑ +${delta}` : `↓ ${delta}`}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Mini Line Chart SVG */}
-                    <svg viewBox="0 0 320 75" className="w-full h-20 overflow-visible">
-                      {recent.length > 1 && (
-                        <polyline
-                          fill="none"
-                          stroke="#F43F5E"
-                          strokeWidth="2.5"
-                          points={recent.map((r, i) => {
-                            const x = 20 + (i / (recent.length - 1)) * 280;
-                            const y = 60 - (r.skor / 100) * 45;
-                            return `${x},${y}`;
-                          }).join(' ')}
-                        />
-                      )}
-                      {recent.map((r, i) => {
-                        const x = recent.length === 1 ? 160 : 20 + (i / (recent.length - 1)) * 280;
-                        const y = 60 - (r.skor / 100) * 45;
-                        return (
-                          <g key={r.id}>
-                            <circle cx={x} cy={y} r="4" fill="#F43F5E" />
-                            <text x={x} y={y - 8} textAnchor="middle" fontSize="9" fontWeight="bold" fill="currentColor">{r.skor}</text>
-                            <text x={x} y="73" textAnchor="middle" fontSize="8" opacity="0.65" fill="currentColor">{r.tanggal.slice(0, 6)}</text>
-                          </g>
-                        );
-                      })}
-                    </svg>
-                  </div>
-                );
-              })()}
-            </div>
-
-            {/* TARGET HARI INI */}
-            <div className={`p-5 rounded-[28px] space-y-3 ${liquidCard}`}>
-              <div className="flex items-center justify-between">
-                <h3 className="font-extrabold text-base">Target hari ini</h3>
-                <span className="text-xs font-semibold opacity-70">{completedMissionsCount} dari {missions.length} selesai</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-slate-500/15 overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-rose-500 to-pink-500 rounded-full transition-all duration-500" style={{ width: `${missionPct}%` }} />
-              </div>
-
-              <div className="space-y-2 pt-1">
-                {missions.map(m => (
-                  <div key={m.id} className="flex items-center justify-between text-xs sm:text-sm py-1">
-                    <div className="flex items-center gap-2.5">
-                      {m.selesai
-                        ? <CheckCircle2 className="w-4 h-4 text-rose-500 shrink-0" />
-                        : <Circle className="w-4 h-4 opacity-35 shrink-0" />}
-                      <span className={m.selesai ? 'line-through opacity-70 font-medium' : 'font-semibold'}>{m.judul}</span>
-                    </div>
-                    <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-300 font-mono font-bold text-[10px] shrink-0">
-                      +{m.xp_reward} XP
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* BANNER FLASHCARD */}
-            <div onClick={() => setActiveTab('kartu')}
-              className={`p-5 rounded-[28px] flex items-center justify-between cursor-pointer transition hover:scale-[1.01] ${liquidCard}`}>
-              <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-65">FLASHCARD</p>
-                <p className="text-base font-extrabold mt-0.5">
-                  {dueCards.length > 0 ? `${dueCards.length} kartu jatuh tempo hari ini` : 'Tidak ada kartu jatuh tempo hari ini'}
-                </p>
-                <p className="text-xs opacity-65 mt-0.5">Total dek: {flashcards.length} kartu (SM-2)</p>
-              </div>
-              <span className="text-xs font-extrabold text-rose-500 shrink-0">Buka →</span>
-            </div>
-
-            {/* KALENDER AKTIVITAS HARIAN BULANAN ALA ALFAR */}
-            <div className={`p-5 rounded-[28px] space-y-3 ${liquidCard}`}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <button onClick={() => {
-                    if (calMonth === 0) { setCalMonth(11); setCalYear(calYear - 1); }
-                    else setCalMonth(calMonth - 1);
-                  }} className={`p-1.5 rounded-full cursor-pointer ${liquidInner}`}>
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="font-extrabold text-sm capitalize">{calMonthLabel}</span>
-                  <button onClick={() => {
-                    if (calMonth === 11) { setCalMonth(0); setCalYear(calYear + 1); }
-                    else setCalMonth(calMonth + 1);
-                  }} className={`p-1.5 rounded-full cursor-pointer ${liquidInner}`}>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <span className="text-xs font-bold opacity-70">Aktivitas Harian</span>
-              </div>
-
-              <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold opacity-60 pt-1">
-                {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(d => <span key={d}>{d}</span>)}
-              </div>
-
-              <div className="grid grid-cols-7 gap-1">
-                {calendarCells.map((cell, idx) => {
-                  const isToday = cell.dateStr === todayWIB;
-                  let bgCell = darkMode ? 'bg-white/5' : 'bg-white/45';
-                  let textCell = '';
-                  if (cell.inMonth && cell.mins > 0) {
-                    if (cell.mins >= 240) { bgCell = 'bg-rose-700 text-white'; textCell = 'text-white'; }
-                    else if (cell.mins >= 120) { bgCell = 'bg-rose-500 text-white'; textCell = 'text-white'; }
-                    else if (cell.mins >= 60) { bgCell = 'bg-pink-400/75 text-white'; textCell = 'text-white'; }
-                    else { bgCell = 'bg-pink-300/45'; }
-                  }
-                  const h = Math.floor(cell.mins / 60);
-                  const m = cell.mins % 60;
-                  return (
-                    <div key={idx}
-                      className={`h-11 rounded-xl flex flex-col items-center justify-center text-[10px] transition ${
-                        !cell.inMonth ? 'opacity-25' : bgCell
-                      } ${isToday ? 'ring-2 ring-slate-900 dark:ring-white font-black' : ''}`}>
-                      <span className={`font-bold leading-none ${textCell}`}>{cell.day}</span>
-                      {cell.inMonth && cell.mins > 0 && (
-                        <span className={`text-[8.5px] font-mono mt-0.5 leading-none ${textCell || 'opacity-80'}`}>
-                          {h}:{String(m).padStart(2, '0')}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center justify-between pt-2 text-[10px] font-mono">
-                <div className="flex items-center gap-1">
-                  <span className="px-1.5 py-0.5 rounded bg-white/60 dark:bg-white/10">0</span>
-                  <span className="px-1.5 py-0.5 rounded bg-pink-300/50">20m+</span>
-                  <span className="px-1.5 py-0.5 rounded bg-pink-400/80 text-white">1j+</span>
-                  <span className="px-1.5 py-0.5 rounded bg-rose-500 text-white">2j+</span>
-                  <span className="px-1.5 py-0.5 rounded bg-rose-700 text-white">4j+</span>
-                </div>
-                <span className="font-bold">
-                  Total: {Math.floor(monthTotalMins / 60)}J {monthTotalMins % 60}M
-                </span>
-              </div>
-            </div>
-
-            {/* TOTAL WAKTU HARI INI + DONUT CHART */}
-            <div className={`p-5 rounded-[28px] space-y-4 ${liquidCard}`}>
-              <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-65">TOTAL WAKTU HARI INI</p>
-                <p className="text-2xl sm:text-3xl font-black mt-1">
-                  {todayHours} jam {todayMins} menit {todaySecsRem} detik
-                </p>
-              </div>
-
-              <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-65 mb-3">PROPORSI WAKTU HARI INI:</p>
-                <div className="flex items-center gap-4">
-                  <DonutChart items={todayBreakdown} totalSecs={todayTotalSecs} darkMode={darkMode} size={126} />
-                  <div className="flex-1 space-y-1.5 text-xs">
-                    {todayBreakdown.length === 0 ? (
-                      <p className="opacity-60">Belum ada sesi belajar tercatat hari ini.</p>
-                    ) : (
-                      todayBreakdown.map(item => (
-                        <div key={item.kode} className="flex items-center justify-between">
-                          <span className="flex items-center gap-2 font-bold">
-                            <span className="w-2.5 h-3.5 rounded-sm" style={{ backgroundColor: item.color }} />
-                            Bab {item.kode}
-                          </span>
-                          <span className="font-mono opacity-75">{item.durasiLabel} • {item.pct}%</span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* TOTAL KESELURUHAN WAKTU BELAJAR + DONUT CHART */}
-            <div className={`p-5 rounded-[28px] space-y-4 ${liquidCard}`}>
-              <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-65">TOTAL KESELURUHAN WAKTU BELAJAR</p>
-
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-white/60 dark:border-white/10">
-                {[
-                  { id: 'all', label: 'Seluruhnya' },
-                  { id: 'month', label: 'Bulan ini' },
-                  { id: 'week', label: 'Minggu ini' },
-                ].map(r => (
-                  <button key={r.id} onClick={() => setOverallRange(r.id)}
-                    className={`py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
-                      overallRange === r.id ? 'bg-white dark:bg-white/15 shadow text-rose-600 dark:text-rose-300' : 'opacity-65'
-                    }`}>
-                    {r.label}
-                  </button>
-                ))}
-              </div>
-
-              <p className="text-2xl sm:text-3xl font-black">
-                {overallH} jam {overallM} menit {overallS} detik
-              </p>
-
-              <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider opacity-65 mb-3">PROPORSI WAKTU KESELURUHAN:</p>
-                <div className="flex items-center gap-4">
-                  <DonutChart items={overallBreakdown} totalSecs={overallTotalSecs} darkMode={darkMode} size={126} />
-                  <div className="flex-1 space-y-1.5 text-xs max-h-44 overflow-y-auto pr-1">
-                    {overallBreakdown.length === 0 ? (
-                      <p className="opacity-60">Belum ada data pada rentang ini.</p>
-                    ) : (
-                      overallBreakdown.map(item => (
-                        <div key={item.kode} className="flex items-center justify-between">
-                          <span className="flex items-center gap-2 font-bold">
-                            <span className="w-2.5 h-3.5 rounded-sm" style={{ backgroundColor: item.color }} />
-                            Bab {item.kode}
-                          </span>
-                          <span className="font-mono opacity-75">{item.durasiLabel} • {item.pct}%</span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* TOMBOL PINK BESAR UNDUH PROGRES BELAJAR ALA ALFAR */}
-            <button onClick={() => setShowShareModal(true)}
-              className="w-full py-4 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 hover:from-rose-400 hover:to-pink-500 text-white font-extrabold text-sm sm:text-base shadow-[0_10px_30px_rgba(244,63,94,0.35)] border border-white/40 cursor-pointer transition active:scale-[0.99]">
-              Unduh Progres Belajar
-            </button>
-
-            {/* JADWAL TAHAPAN OSN & JEDA STREAK */}
-            <div className={`p-5 rounded-[28px] space-y-3 ${liquidCard}`}>
-              <div className="flex items-center justify-between">
-                <h3 className="font-extrabold text-sm flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-rose-500" /> Jadwal Tahapan OSN
-                </h3>
-                <button onClick={handleUseStrategicPause}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${liquidInner}`}>
-                  <Shield className="w-3 h-3 text-amber-500" /> Jeda Streak
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                {events.map(ev => {
-                  const days = getDaysLeft(ev.tanggal_target);
-                  const isEditing = editingEventId === ev.id;
-                  if (isEditing) {
-                    return (
-                      <div key={ev.id} className={`p-3 rounded-2xl space-y-2 ${liquidInner}`}>
-                        <input type="text" value={editName} onChange={e => setEditName(e.target.value)}
-                          className={`w-full px-3 py-1.5 text-xs rounded-xl ${liquidInput}`} />
-                        <div className="flex gap-2">
-                          <input type="date" value={editDate} onChange={e => setEditDate(e.target.value)}
-                            className={`flex-1 px-3 py-1.5 text-xs rounded-xl ${liquidInput}`} />
-                          <button onClick={() => handleSaveEditEvent(ev.id)}
-                            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500 text-white cursor-pointer">
-                            Simpan
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  }
-                  return (
-                    <div key={ev.id} className={`p-3 rounded-2xl flex items-center justify-between ${liquidInner}`}>
-                      <div>
-                        <p className="font-bold text-xs sm:text-sm">{ev.nama_event}</p>
-                        <p className="text-[10px] font-mono opacity-65">{ev.tanggal_target}</p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 font-mono font-bold text-xs">
-                          {days > 0 ? `H-${days}` : days === 0 ? 'Hari H' : `H+${Math.abs(days)}`}
-                        </span>
-                        <button onClick={() => startEditingEvent(ev)} className="p-1 opacity-60 hover:opacity-100 cursor-pointer">
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button onClick={() => handleDeleteEvent(ev.id)} className="p-1 opacity-60 hover:opacity-100 hover:text-rose-500 cursor-pointer">
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <form onSubmit={handleAddEvent} className="pt-2 flex gap-2">
-                <input type="text" placeholder="Tambah target baru..." value={newEventName}
-                  onChange={e => setNewEventName(e.target.value)}
-                  className={`flex-1 px-3 py-2 text-xs rounded-xl ${liquidInput}`} />
-                <input type="date" value={newEventDate} onChange={e => setNewEventDate(e.target.value)}
-                  className={`px-3 py-2 text-xs rounded-xl ${liquidInput}`} />
-                <button type="submit" className="px-3.5 py-2 bg-rose-500 text-white text-xs font-bold rounded-xl cursor-pointer">
-                  +
-                </button>
-              </form>
-            </div>
-          </>
-        )}
-
-        {/* ==================== TAB 2: TIMER ALA ALFAR ==================== */}
-        {activeTab === 'ekspedisi' && (
-          <>
+        {/* ======================================================= */}
+        {/* TAB 1: TIMER & SESI BELAJAR                             */}
+        {/* ======================================================= */}
+        {activeTab === 'timer' && (
+          <div className="space-y-5 animate-fadeIn">
             <div className="flex items-center justify-between">
-              <h2 className="font-black text-lg">Sesi Belajar & Timer</h2>
-              {timerCategory === 'pomodoro' && (
-                <button onClick={() => setShowTimerSettings(!showTimerSettings)}
-                  className={`p-2 rounded-full cursor-pointer ${liquidInner}`}>
-                  <Sliders className="w-4 h-4" />
-                </button>
-              )}
+              <h2 className="text-xl font-black tracking-tight">Sesi Belajar & Timer</h2>
+              <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">
+                {currentPangkat.elevasi}
+              </span>
             </div>
 
-            {/* BARIS 1: TIMER BIASA vs POMODORO */}
-            <div className="grid grid-cols-2 gap-2 p-1.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-2xl border border-white/80 dark:border-white/15">
-              <button onClick={() => { if (!isRunning) { setTimerCategory('biasa'); setAccumulatedSecs(0); } }}
-                className={`py-2.5 rounded-full text-xs font-extrabold cursor-pointer transition ${
-                  timerCategory === 'biasa' ? 'bg-white dark:bg-white/20 text-rose-600 dark:text-white shadow' : 'opacity-70'
-                }`}>
+            <div className={`grid grid-cols-2 ${glassPillGroup}`}>
+              <button
+                onClick={() => switchTimerMode('stopwatch')}
+                className={`py-2.5 text-xs font-extrabold rounded-full transition-all ${timerMode !== 'pomodoro' ? (darkMode ? 'bg-white text-slate-900 shadow-md' : 'bg-white text-pink-600 shadow-md') : 'opacity-70'}`}
+              >
                 Timer Biasa
               </button>
-              <button onClick={() => { if (!isRunning) { setTimerCategory('pomodoro'); switchPomoPhase('focus'); } }}
-                className={`py-2.5 rounded-full text-xs font-extrabold cursor-pointer transition ${
-                  timerCategory === 'pomodoro' ? 'bg-white dark:bg-white/20 text-rose-600 dark:text-white shadow' : 'opacity-70'
-                }`}>
+              <button
+                onClick={() => switchTimerMode('pomodoro')}
+                className={`py-2.5 text-xs font-extrabold rounded-full transition-all ${timerMode === 'pomodoro' ? (darkMode ? 'bg-white text-slate-900 shadow-md' : 'bg-white text-pink-600 shadow-md') : 'opacity-70'}`}
+              >
                 Pomodoro
               </button>
             </div>
 
-            {/* BARIS 2: HITUNG MAJU, HITUNG MUNDUR, + WAKTU MANUAL (ATAU FASE POMODORO) */}
-            {timerCategory === 'biasa' ? (
-              <div className="grid grid-cols-3 gap-2 p-1.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-2xl border border-white/80 dark:border-white/15">
-                {[
-                  { id: 'maju', label: 'Hitung Maju' },
-                  { id: 'mundur', label: 'Hitung Mundur' },
-                  { id: 'manual', label: '+ Waktu Manual' },
-                ].map(sub => (
-                  <button key={sub.id}
-                    onClick={() => {
-                      if (!isRunning) {
-                        setBiasaSubMode(sub.id);
-                        setAccumulatedSecs(0);
-                        if (sub.id === 'mundur') setDisplaySecs(countdownTargetMins * 60);
-                        else setDisplaySecs(0);
-                      }
-                    }}
-                    className={`py-2 px-2 rounded-full text-[11px] sm:text-xs font-extrabold cursor-pointer transition ${
-                      biasaSubMode === sub.id ? 'bg-white dark:bg-white/20 text-rose-600 dark:text-white shadow' : 'opacity-70'
-                    }`}>
-                    {sub.label}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-3 gap-2 p-1.5 rounded-full bg-white/40 dark:bg-white/10 backdrop-blur-2xl border border-white/80 dark:border-white/15">
-                {[
-                  { id: 'focus', label: `Fokus (${customFocusMins}m)` },
-                  { id: 'shortBreak', label: `Short (${customShortMins}m)` },
-                  { id: 'longBreak', label: `Long (${customLongMins}m)` },
-                ].map(ph => (
-                  <button key={ph.id} onClick={() => switchPomoPhase(ph.id)}
-                    className={`py-2 rounded-full text-xs font-extrabold cursor-pointer transition ${
-                      pomoPhase === ph.id
-                        ? ph.id === 'focus'
-                          ? 'bg-rose-500 text-white shadow'
-                          : ph.id === 'shortBreak'
-                            ? 'bg-teal-500 text-white shadow'
-                            : 'bg-sky-500 text-white shadow'
-                        : 'opacity-70'
-                    }`}>
-                    {ph.label}
-                  </button>
-                ))}
+            {timerMode !== 'pomodoro' && (
+              <div className={`grid grid-cols-3 ${glassPillGroup}`}>
+                <button
+                  onClick={() => switchTimerMode('stopwatch')}
+                  className={`py-2 text-xs font-bold rounded-full transition-all ${timerMode === 'stopwatch' ? (darkMode ? 'bg-white text-slate-900 shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}
+                >
+                  Hitung Maju
+                </button>
+                <button
+                  onClick={() => switchTimerMode('countdown')}
+                  className={`py-2 text-xs font-bold rounded-full transition-all ${timerMode === 'countdown' ? (darkMode ? 'bg-white text-slate-900 shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}
+                >
+                  Hitung Mundur
+                </button>
+                <button
+                  onClick={() => switchTimerMode('manual')}
+                  className={`py-2 text-xs font-bold rounded-full transition-all ${timerMode === 'manual' ? (darkMode ? 'bg-white text-slate-900 shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}
+                >
+                  + Waktu Manual
+                </button>
               </div>
             )}
 
-            {timerCategory === 'pomodoro' && showTimerSettings && (
-              <div className={`rounded-[28px] p-4 space-y-3 ${liquidCard}`}>
-                <p className="text-xs font-extrabold">Kustomisasi Durasi Siklus (Menit)</p>
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label className="block text-[10px] font-mono opacity-70 mb-1">Fokus</label>
-                    <input type="number" min="1" max="120" value={customFocusMins}
-                      onChange={e => { const v = Math.max(1, Number(e.target.value)); setCustomFocusMins(v); if (!isRunning && pomoPhase === 'focus') setDisplaySecs(v * 60); }}
-                      className={`w-full px-3 py-1.5 text-xs font-mono rounded-xl ${liquidInput}`} />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-mono opacity-70 mb-1">Short Break</label>
-                    <input type="number" min="1" max="60" value={customShortMins}
-                      onChange={e => { const v = Math.max(1, Number(e.target.value)); setCustomShortMins(v); if (!isRunning && pomoPhase === 'shortBreak') setDisplaySecs(v * 60); }}
-                      className={`w-full px-3 py-1.5 text-xs font-mono rounded-xl ${liquidInput}`} />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-mono opacity-70 mb-1">Long Break</label>
-                    <input type="number" min="1" max="60" value={customLongMins}
-                      onChange={e => { const v = Math.max(1, Number(e.target.value)); setCustomLongMins(v); if (!isRunning && pomoPhase === 'longBreak') setDisplaySecs(v * 60); }}
-                      className={`w-full px-3 py-1.5 text-xs font-mono rounded-xl ${liquidInput}`} />
-                  </div>
-                </div>
-                <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                  <input type="checkbox" checked={autoStartNext} onChange={e => setAutoStartNext(e.target.checked)} />
-                  Otomatis mulai fase berikutnya setelah bel berbunyi
-                </label>
-              </div>
-            )}
+            {/* KARTU UTAMA JAM */}
+            <div className={`p-6 sm:p-8 text-center relative overflow-hidden ${glassCard}`}>
+              <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-pink-400/20 blur-2xl pointer-events-none" />
+              <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-emerald-400/20 blur-2xl pointer-events-none" />
 
-            {/* KARTU JAM BESAR + PIL SEKTOR BAB A–M + TOMBOL MULAI BELAJAR */}
-            <div className={`rounded-[32px] p-6 sm:p-7 text-center space-y-5 ${liquidCard}`}>
-              {timerCategory === 'biasa' && biasaSubMode === 'manual' ? (
-                <form onSubmit={handleSaveManualTime} className="space-y-4">
-                  <p className="text-xs font-extrabold uppercase tracking-wider opacity-70">Catat Waktu Belajar Manual</p>
-                  <div className="grid grid-cols-2 gap-3 max-w-xs mx-auto">
-                    <div>
-                      <label className="block text-[11px] font-bold mb-1">Jam</label>
-                      <input type="number" min="0" max="15" value={manualHours} onChange={e => setManualHours(e.target.value)}
-                        className={`w-full px-3 py-2.5 text-center text-xl font-black font-mono rounded-2xl ${liquidInput}`} />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-bold mb-1">Menit</label>
-                      <input type="number" min="0" max="59" value={manualMins} onChange={e => setManualMins(e.target.value)}
-                        className={`w-full px-3 py-2.5 text-center text-xl font-black font-mono rounded-2xl ${liquidInput}`} />
-                    </div>
+              {timerMode === 'manual' ? (
+                <form onSubmit={handleManualLog} className="max-w-sm mx-auto space-y-4 py-2 relative z-10">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-pink-500">Catat Sesi Belajar Manual</p>
+                  <input
+                    type="number"
+                    min="1"
+                    max="600"
+                    required
+                    value={manualMenit}
+                    onChange={(e) => setManualMenit(e.target.value)}
+                    placeholder="Durasi (menit), misal: 60"
+                    className={`w-full px-4 py-3.5 text-center font-mono text-lg font-bold outline-none ${glassInput}`}
+                  />
+                  <input
+                    type="text"
+                    value={manualCatatan}
+                    onChange={(e) => setManualCatatan(e.target.value)}
+                    placeholder="Topik yang dipelajari (opsional)..."
+                    className={`w-full px-4 py-3 text-sm outline-none ${glassInput}`}
+                  />
+                  <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+                    {SILABUS_LENGKAP.map((m) => (
+                      <button
+                        type="button"
+                        key={m.kode}
+                        onClick={() => setSelectedKode(m.kode)}
+                        className={`w-7 h-7 rounded-full text-xs font-bold transition-all ${selectedKode === m.kode ? 'bg-gradient-to-tr from-pink-500 to-amber-400 text-white scale-110 shadow' : `${glassSubCard} opacity-75`}`}
+                      >
+                        {m.kode}
+                      </button>
+                    ))}
                   </div>
+                  <p className="text-xs font-semibold opacity-75">{activeMateri?.nama}</p>
+                  <button type="submit" className={`w-full py-3.5 rounded-full text-sm ${primaryGradBtn}`}>
+                    Simpan ke Log Belajar
+                  </button>
                 </form>
               ) : (
-                <div>
-                  {timerCategory === 'biasa' && biasaSubMode === 'mundur' && !isRunning && accumulatedSecs === 0 && (
-                    <div className="flex items-center justify-center gap-2 mb-3">
-                      <span className="text-xs font-bold opacity-70">Target Menit:</span>
-                      {[25, 45, 60, 90].map(m => (
-                        <button key={m} onClick={() => { setCountdownTargetMins(m); setDisplaySecs(m * 60); }}
-                          className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold cursor-pointer ${
-                            countdownTargetMins === m ? 'bg-rose-500 text-white' : liquidInner
-                          }`}>
-                          {m}m
-                        </button>
-                      ))}
+                <div className="relative z-10">
+                  {/* SETTING HITUNG MUNDUR: PRESET + INPUT MANUAL DURASI */}
+                  {timerMode === 'countdown' && (
+                    <div className="space-y-2.5 mb-4">
+                      <div className="flex flex-wrap items-center justify-center gap-1.5">
+                        <span className="text-xs font-bold opacity-75 mr-1">Target Cepat:</span>
+                        {[25, 45, 60, 90].map((m) => (
+                          <button
+                            key={m}
+                            onClick={() => applyCustomCountdown(m, 0)}
+                            className={`px-3 py-1 rounded-full text-xs font-extrabold transition ${countdownInputMin === m && countdownInputSec === 0 ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow' : glassSubCard}`}
+                          >
+                            {m}m
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* INPUT MANUAL DURASI BEBAS */}
+                      <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs ${glassSubCard}`}>
+                        <span className="font-bold opacity-75">Atur Sendiri:</span>
+                        <input
+                          type="number"
+                          min="0"
+                          max="600"
+                          disabled={isRunning}
+                          value={countdownInputMin}
+                          onChange={(e) => applyCustomCountdown(e.target.value, countdownInputSec)}
+                          className="w-12 text-center font-mono font-black bg-transparent border-b border-pink-400 outline-none"
+                        />
+                        <span className="opacity-70 font-semibold">mnt</span>
+                        <input
+                          type="number"
+                          min="0"
+                          max="59"
+                          disabled={isRunning}
+                          value={countdownInputSec}
+                          onChange={(e) => applyCustomCountdown(countdownInputMin, e.target.value)}
+                          className="w-10 text-center font-mono font-black bg-transparent border-b border-pink-400 outline-none"
+                        />
+                        <span className="opacity-70 font-semibold">dtk</span>
+                      </div>
                     </div>
                   )}
 
-                  <div className="font-mono text-5xl sm:text-6xl font-black tracking-wider">
-                    {formatTime(displaySecs)}
+                  {timerMode === 'pomodoro' && (
+                    <div className="flex items-center justify-center gap-2 mb-3">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold ${pomoPhase === 'focus' ? 'bg-pink-500/20 text-pink-500 border border-pink-500/30' : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30'}`}>
+                        {pomoPhase === 'focus' ? `Fokus (${pomoFocusMin}m)` : `Istirahat (${pomoBreakMin}m)`}
+                      </span>
+                      <button
+                        onClick={() => {
+                          setIsRunning(false);
+                          const nextF = pomoFocusMin === 50 ? 25 : 50;
+                          const nextB = nextF === 50 ? 10 : 5;
+                          setPomoFocusMin(nextF);
+                          setPomoBreakMin(nextB);
+                          setPomoPhase('focus');
+                          setSeconds(nextF * 60);
+                        }}
+                        className={`px-3 py-1 rounded-full text-xs font-bold ${glassSubCard}`}
+                      >
+                        Pola {pomoFocusMin}/{pomoBreakMin}
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="font-mono text-5xl sm:text-7xl font-black tracking-tight my-3 select-none">
+                    {formatTime(seconds)}
                   </div>
-                  <p className="text-xs font-semibold opacity-70 mt-1">
-                    {SILABUS_LENGKAP.find(m => m.kode === selectedKode)?.nama}
+
+                  <p className="text-xs sm:text-sm font-bold opacity-80 mb-5">
+                    {activeMateri?.nama}
                   </p>
-                </div>
-              )}
 
-              {/* PIL SEKTOR SUBTEST A–M ALA ALFAR */}
-              <div className="flex flex-wrap justify-center gap-1.5">
-                {SILABUS_LENGKAP.map(m => (
-                  <button key={m.kode}
-                    disabled={isRunning || accumulatedSecs > 0}
-                    onClick={() => setSelectedKode(m.kode)}
-                    title={m.nama}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer ${
-                      selectedKode === m.kode
-                        ? 'bg-rose-500 text-white shadow-md scale-105'
-                        : `${liquidInner} opacity-80 hover:opacity-100`
-                    }`}>
-                    {m.kode}
-                  </button>
-                ))}
-              </div>
+                  {/* BULATAN HURUF MATERI A - M */}
+                  <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 mb-6">
+                    {SILABUS_LENGKAP.map((m) => (
+                      <button
+                        key={m.kode}
+                        onClick={() => setSelectedKode(m.kode)}
+                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full text-xs font-extrabold transition-all ${selectedKode === m.kode ? 'bg-gradient-to-tr from-pink-500 to-rose-400 text-white scale-110 shadow-md' : `${glassSubCard} opacity-80 hover:opacity-100`}`}
+                      >
+                        {m.kode}
+                      </button>
+                    ))}
+                  </div>
 
-              {/* TOMBOL AKSI UTAMA */}
-              {timerCategory === 'biasa' && biasaSubMode === 'manual' ? (
-                <button onClick={handleSaveManualTime}
-                  className="w-full py-4 rounded-full bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-extrabold text-sm shadow-lg cursor-pointer transition">
-                  + Simpan Waktu Manual ke Markas
-                </button>
-              ) : (
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
-                  {!isRunning ? (
-                    <button onClick={handleStartTimer}
-                      className="w-full sm:w-auto flex-1 py-4 px-8 rounded-full bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-lg cursor-pointer transition">
-                      {timerCategory === 'pomodoro' && pomoPhase !== 'focus'
-                        ? <><Coffee className="w-4 h-4" /> Mulai Istirahat</>
-                        : <><Play className="w-4 h-4 fill-current" /> {accumulatedSecs > 0 ? 'Lanjut Belajar' : 'Mulai Belajar'}</>}
+                  <div className="flex items-center justify-center gap-3">
+                    <button
+                      onClick={() => setIsRunning(!isRunning)}
+                      className={`w-full max-w-xs py-3.5 px-6 rounded-full text-sm flex items-center justify-center gap-2 ${primaryGradBtn}`}
+                    >
+                      {isRunning ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+                      <span>{isRunning ? 'Jeda Sesi' : 'Mulai Belajar'}</span>
                     </button>
-                  ) : (
-                    <button onClick={handlePauseTimer}
-                      className="w-full sm:w-auto flex-1 py-4 px-8 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-lg cursor-pointer transition">
-                      <Pause className="w-4 h-4 fill-current" /> Jeda
-                    </button>
-                  )}
 
-                  {(isRunning || accumulatedSecs > 0) && (
-                    <button onClick={handleManualStopAndSave}
-                      className="py-4 px-6 rounded-full bg-slate-900 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow cursor-pointer transition">
-                      <Square className="w-3.5 h-3.5 fill-current" /> Simpan Sesi
-                    </button>
-                  )}
+                    {(seconds > 0 && timerMode === 'stopwatch') || isRunning ? (
+                      <button
+                        onClick={handleStopAndSave}
+                        title="Selesai & Simpan ke Log"
+                        className={`p-3.5 rounded-full text-emerald-500 hover:scale-105 transition ${glassSubCard}`}
+                      >
+                        <Square className="w-4 h-4 fill-current" />
+                      </button>
+                    ) : null}
 
-                  {timerCategory === 'pomodoro' && (
-                    <button onClick={() => handlePhaseComplete(getTargetSeconds())}
-                      className={`p-4 rounded-full cursor-pointer ${liquidInner}`}>
-                      <SkipForward className="w-4 h-4" />
-                    </button>
-                  )}
+                    {timerMode === 'pomodoro' && (
+                      <button onClick={skipPomodoroPhase} title="Lewati Fase" className={`p-3.5 rounded-full transition ${glassSubCard}`}>
+                        <SkipForward className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* TARGET TUGAS SESI & RIWAYAT */}
-            <div className={`rounded-[28px] p-5 ${liquidCard}`}>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-extrabold text-sm">Target Tugas Sesi</h3>
-                <span className="text-xs font-mono opacity-65">
-                  {sessionTasks.filter(t => t.done).length}/{sessionTasks.length} selesai
+            {/* TARGET TUGAS SESI */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <h3 className="text-base font-black">Target Tugas Sesi</h3>
+                <span className="text-xs font-mono font-bold opacity-75">
+                  {tasks.filter(t => t.selesai).length}/{tasks.length} selesai
                 </span>
               </div>
 
-              <div className="space-y-2 mb-3">
-                {sessionTasks.map(t => (
-                  <div key={t.id} onClick={() => setSessionTasks(sessionTasks.map(item => item.id === t.id ? { ...item, done: !item.done } : item))}
-                    className={`p-3 rounded-2xl flex items-center justify-between cursor-pointer transition ${liquidInner} ${t.done ? 'opacity-60' : ''}`}>
-                    <div className="flex items-center gap-2.5">
-                      {t.done ? <CheckCircle2 className="w-4 h-4 text-rose-500" /> : <Circle className="w-4 h-4 opacity-45" />}
-                      <span className={`text-xs sm:text-sm font-semibold ${t.done ? 'line-through' : ''}`}>{t.text}</span>
-                    </div>
-                    <button onClick={(e) => { e.stopPropagation(); setSessionTasks(sessionTasks.filter(item => item.id !== t.id)); }}
-                      className="opacity-50 hover:opacity-100 hover:text-rose-500 p-1">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-
-              {!showTaskForm ? (
-                <button onClick={() => setShowTaskForm(true)}
-                  className="w-full py-2.5 rounded-2xl border-2 border-dashed border-slate-500/25 font-bold text-xs flex items-center justify-center gap-1.5 opacity-75 hover:opacity-100 cursor-pointer">
-                  <Plus className="w-4 h-4" /> Tambah Target Tugas
-                </button>
-              ) : (
+              <div className={`p-5 space-y-3 ${glassCard}`}>
                 <form onSubmit={handleAddTask} className="flex gap-2">
-                  <input type="text" autoFocus placeholder="Ketik target tugas..."
-                    value={newTaskText} onChange={e => setNewTaskText(e.target.value)}
-                    className={`flex-1 px-3.5 py-2 text-xs rounded-xl ${liquidInput}`} />
-                  <button type="submit" className="px-4 py-2 bg-rose-500 text-white text-xs font-bold rounded-xl cursor-pointer">
-                    Simpan
+                  <select
+                    value={newTaskKode}
+                    onChange={(e) => setNewTaskKode(e.target.value)}
+                    className={`px-3 py-2.5 text-xs font-extrabold outline-none ${glassInput}`}
+                  >
+                    {SILABUS_LENGKAP.map(m => <option key={m.kode} value={m.kode} className="text-slate-900">{m.kode}</option>)}
+                  </select>
+                  <input
+                    type="text"
+                    value={newTaskText}
+                    onChange={(e) => setNewTaskText(e.target.value)}
+                    placeholder="Tambah target soal / bab hari ini..."
+                    className={`flex-1 px-4 py-2.5 text-xs sm:text-sm outline-none ${glassInput}`}
+                  />
+                  <button type="submit" className={`p-2.5 rounded-2xl ${primaryGradBtn}`}>
+                    <Plus className="w-4 h-4" />
                   </button>
                 </form>
-              )}
 
-              <input type="text" placeholder="Catatan lapangan untuk riwayat sesi (opsional)..." value={refleksi}
-                onChange={e => setRefleksi(e.target.value)}
-                className={`w-full mt-3 px-3.5 py-2 text-xs rounded-xl ${liquidInput}`} />
-            </div>
-
-            <div className={`rounded-[28px] p-5 ${liquidCard}`}>
-              <h3 className="font-extrabold text-sm mb-3 flex items-center gap-2">
-                <Clock className="w-4 h-4 text-rose-500" /> Riwayat Sesi Terbaru
-              </h3>
-              {sessions.length === 0 ? (
-                <p className="text-xs opacity-65 text-center py-6">Belum ada catatan belajar. Mulai timer pertamamu di atas!</p>
-              ) : (
-                <div className="space-y-2.5">
-                  {sessions.slice(0, 15).map(s => (
-                    <div key={s.id} className={`p-3.5 rounded-2xl flex items-center justify-between gap-2 ${liquidInner}`}>
-                      <div>
-                        <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-300 mr-2">
-                          {s.kode_materi}
-                        </span>
-                        <span className="font-bold text-sm">{s.nama_materi}</span>
-                        <p className="text-xs opacity-65 mt-1">{s.refleksi}</p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-mono font-bold text-sm text-rose-500">
-                          {formatTime(s.durasi_detik)}
-                        </span>
-                        <button onClick={() => handleDeleteSession(s.id)}
-                          className="p-1.5 rounded-lg opacity-50 hover:opacity-100 hover:text-rose-500 cursor-pointer">
+                {tasks.length === 0 ? (
+                  <p className="text-center text-xs opacity-60 py-4">Belum ada target tugas. Tambahkan misi OSN pertamamu!</p>
+                ) : (
+                  <div className="space-y-2">
+                    {tasks.map(t => (
+                      <div key={t.id} className={`flex items-center justify-between p-3 ${glassSubCard}`}>
+                        <button onClick={() => toggleTask(t)} className="flex items-center gap-3 text-left flex-1">
+                          {t.selesai
+                            ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                            : <Circle className="w-4 h-4 text-pink-500 shrink-0" />}
+                          <span className={`text-xs sm:text-sm font-medium ${t.selesai ? 'line-through opacity-50' : ''}`}>
+                            <strong className="text-pink-500 font-mono mr-1.5">[{t.kode_materi}]</strong>
+                            {t.judul}
+                          </span>
+                        </button>
+                        <button onClick={() => deleteTask(t.id)} className="opacity-50 hover:text-rose-500 p-1">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ======================================================= */}
+        {/* TAB 2: SCORES (EVALUASI TRYOUT & PREDIKSI HARI-H OSN)    */}
+        {/* ======================================================= */}
+        {activeTab === 'scores' && (
+          <div className="space-y-4 animate-fadeIn">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-black tracking-tight">Evaluasi & Prediksi Skor</h2>
+                <p className="text-xs opacity-70">Analisis tren tryout & proyeksi skor Hari-H OSN</p>
+              </div>
+              <button
+                onClick={() => setShowAddTryout(!showAddTryout)}
+                className={`px-3.5 py-2 rounded-full text-xs flex items-center gap-1.5 ${primaryGradBtn}`}
+              >
+                <Plus className="w-3.5 h-3.5" /> Input Tryout
+              </button>
+            </div>
+
+            {showAddTryout && (
+              <form onSubmit={handleAddTryout} className={`p-5 space-y-3.5 ${glassCard}`}>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-black text-pink-500">Catat Hasil Tryout OSN</h3>
+                  <button type="button" onClick={() => setShowAddTryout(false)} className="p-1 opacity-70"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input type="text" value={toNama} onChange={(e) => setToNama(e.target.value)} placeholder="Nama Tryout (misal: TO Nasional #3)" className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+                  <input type="date" value={toTanggal} onChange={(e) => setToTanggal(e.target.value)} className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+                  <input type="number" step="0.1" required value={toSkorTotal} onChange={(e) => setToSkorTotal(e.target.value)} placeholder="Skor Total yang Didapat" className={`px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`} />
+                  <select value={toSkalaMax} onChange={(e) => setToSkalaMax(Number(e.target.value))} className={`px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}>
+                    <option value={100} className="text-slate-900">Skala Maksimal: 100</option>
+                    <option value={1000} className="text-slate-900">Skala Maksimal: 1000</option>
+                  </select>
+                </div>
+
+                <div>
+                  <p className="text-[11px] font-bold opacity-75 mb-2">Skor Per Bab Geografi A–M (Opsional, untuk grafik naik/turun per sektor):</p>
+                  <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+                    {SILABUS_LENGKAP.map((m) => (
+                      <div key={m.kode} className={`p-1.5 text-center ${glassSubCard}`}>
+                        <label className="block text-[10px] font-black text-pink-500">{m.kode}</label>
+                        <input
+                          type="number"
+                          min="0"
+                          max={toSkalaMax}
+                          value={toSubtestScores[m.kode] || ''}
+                          onChange={(e) => setToSubtestScores({ ...toSubtestScores, [m.kode]: e.target.value })}
+                          placeholder="-"
+                          className="w-full text-center text-xs font-mono font-bold bg-transparent outline-none"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <button type="submit" className={`w-full py-3 rounded-full text-xs ${primaryGradBtn}`}>
+                  Simpan & Evaluasi Otomatis
+                </button>
+              </form>
+            )}
+
+            {/* BANNER RINGKAS PREDIKSI */}
+            <div className={`p-4 flex items-center justify-between ${glassCard}`}>
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-pink-500/20 text-pink-500">
+                  <Target className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="text-xs opacity-75 font-semibold">Prediksi tryout berikutnya</p>
+                  <p className="text-lg font-black">
+                    {nTryout > 0 ? prediksiNext : '—'} <span className="text-xs font-normal opacity-70">± {marginNext} · target</span>{' '}
+                    <input
+                      type="number"
+                      min="1"
+                      max="100"
+                      value={targetSkorOsn}
+                      onChange={(e) => setTargetSkorOsn(Number(e.target.value) || 85)}
+                      className="w-10 bg-transparent border-b border-pink-400 text-center font-black text-pink-500 outline-none"
+                    />
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setScoresSubTab(scoresSubTab === 'subtest' ? 'overview' : 'subtest')}
+                className="text-xs font-extrabold text-pink-500 flex items-center gap-1"
+              >
+                <span>{scoresSubTab === 'subtest' ? 'Ringkasan' : 'Per Bab'}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className={`grid grid-cols-3 ${glassPillGroup}`}>
+              <button onClick={() => setScoresSubTab('overview')} className={`py-2 text-xs font-bold rounded-full transition ${scoresSubTab === 'overview' ? (darkMode ? 'bg-white text-slate-900 shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}>
+                Prediksi & Target
+              </button>
+              <button onClick={() => setScoresSubTab('evaluasi')} className={`py-2 text-xs font-bold rounded-full transition ${scoresSubTab === 'evaluasi' ? (darkMode ? 'bg-white text-slate-900 shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}>
+                Evaluasi Sistem
+              </button>
+              <button onClick={() => setScoresSubTab('subtest')} className={`py-2 text-xs font-bold rounded-full transition ${scoresSubTab === 'subtest' ? (darkMode ? 'bg-white text-slate-900 shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}>
+                Per Bab (A–M)
+              </button>
+            </div>
+
+            {scoresSubTab === 'overview' && (
+              <div className={`p-5 space-y-4 ${glassCard}`}>
+                <div>
+                  <h3 className="text-base font-black">Prediksi & Target OSN</h3>
+                  <p className="text-xs opacity-70">Mengacu pada target skor: <strong>{targetSkorOsn}</strong> · {nearestEvent?.nama_event || 'OSN Geografi'}</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className={`p-4 ${glassSubCard}`}>
+                    <p className="text-2xl font-black">{nTryout > 0 ? skorTerakhir : '—'}</p>
+                    <p className="text-xs opacity-70 mt-1">Tryout terakhir</p>
+                  </div>
+                  <div className={`p-4 ${glassSubCard}`}>
+                    <p className="text-2xl font-black">{nTryout > 0 ? rataRata5 : '—'}</p>
+                    <p className="text-xs opacity-70 mt-1">Rata-rata 5 terakhir</p>
+                  </div>
+                  <div className={`p-4 ${glassSubCard}`}>
+                    <p className={`text-2xl font-black ${trenPerTryout >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                      {nTryout >= 2 ? `${trenPerTryout >= 0 ? '+' : ''}${trenPerTryout}` : '—'}
+                    </p>
+                    <p className="text-xs opacity-70 mt-1">Tren per tryout</p>
+                  </div>
+                  <div className={`p-4 ${glassSubCard}`}>
+                    <p className="text-2xl font-black">
+                      {nTryout > 0 ? prediksiNext : '—'}{' '}
+                      {nTryout > 0 && (
+                        <span className="text-[11px] font-normal opacity-65">
+                          ({Math.max(0, Math.round(prediksiNext - marginNext))}–{Math.min(100, Math.round(prediksiNext + marginNext))})
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-xs opacity-70 mt-1">Prediksi tryout berikutnya</p>
+                  </div>
+                  <div className={`p-4 ${glassSubCard}`}>
+                    <p className={`text-2xl font-black ${jarakKeTarget >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                      {nTryout > 0 ? `${jarakKeTarget >= 0 ? '+' : ''}${jarakKeTarget}` : '—'}
+                    </p>
+                    <p className="text-xs opacity-70 mt-1">Jarak ke target</p>
+                  </div>
+                  <div className={`p-4 ${glassSubCard}`}>
+                    <p className="text-2xl font-black text-pink-500">
+                      {nTryout > 0 ? proyeksiHariH : '—'}{' '}
+                      {nTryout > 0 && (
+                        <span className="text-[11px] font-normal opacity-65">
+                          ({Math.max(0, Math.round(proyeksiHariH - marginHariH))}–{Math.min(100, Math.round(proyeksiHariH + marginHariH))})
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-xs opacity-70 mt-1">Proyeksi Hari-H OSN</p>
+                  </div>
+                  <div className={`p-4 ${glassSubCard}`}>
+                    <p className="text-2xl font-black">{nTryout > 0 ? skorTerbaik : '—'}</p>
+                    <p className="text-xs opacity-70 mt-1">Skor terbaik</p>
+                  </div>
+                  <div className={`p-4 ${glassSubCard}`}>
+                    <p className="text-2xl font-black">{nTryout > 0 ? skorTerendah : '—'}</p>
+                    <p className="text-xs opacity-70 mt-1">Skor terendah</p>
+                  </div>
+                  <div className={`p-4 ${glassSubCard}`}>
+                    <p className="text-2xl font-black">±{marginNext}</p>
+                    <p className="text-xs opacity-70 mt-1">Naik-turun dari tren</p>
+                  </div>
+                  <div className={`p-4 ${glassSubCard}`}>
+                    <p className="text-2xl font-black capitalize">{keyakinanPrediksi}</p>
+                    <p className="text-xs opacity-70 mt-1">Keyakinan prediksi</p>
+                  </div>
+                </div>
+
+                <p className="text-[11px] opacity-65 leading-relaxed">
+                  *Catatan: Proyeksi Hari-H dihitung dari regresi tren {nTryout} sesi & sisa {sisaHariOsn} hari menuju OSN. Estimasi statistik ini bersifat panduan belajar dan tidak 100% akurat.
+                </p>
+
+                {tryoutList.length > 0 && (
+                  <div className="pt-2 space-y-2">
+                    <p className="text-xs font-black uppercase tracking-wider opacity-75">Riwayat Tryout Tersimpan</p>
+                    {[...tryoutList].reverse().map(t => (
+                      <div key={t.id} className={`p-3 flex items-center justify-between ${glassSubCard}`}>
+                        <div>
+                          <p className="text-xs font-extrabold">{t.nama}</p>
+                          <p className="text-[10px] opacity-65">{t.tanggal} • Skor asli: {t.skorAsli}/{t.skalaMax}</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-black text-pink-500">{t.skor}</span>
+                          <button onClick={() => deleteTryout(t.id)} className="opacity-50 hover:text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {scoresSubTab === 'evaluasi' && (
+              <div className={`p-5 space-y-3 ${glassCard}`}>
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span>Progres skor terakhir menuju target</span>
+                  <span className="text-pink-500">{progresTargetPersen}%</span>
+                </div>
+                <div className="w-full h-2.5 rounded-full bg-black/10 overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-pink-500 to-rose-400 rounded-full transition-all" style={{ width: `${progresTargetPersen}%` }} />
+                </div>
+
+                {nTryout === 0 ? (
+                  <p className="text-xs opacity-70 py-4 text-center">Belum ada data tryout. Klik tombol <strong>+ Input Tryout</strong> di atas agar sistem dapat mengevaluasi grafik naik/turunmu!</p>
+                ) : (
+                  <div className="space-y-2.5 pt-2">
+                    <div className={`p-4 border-l-4 border-l-pink-500 text-xs leading-relaxed ${glassSubCard}`}>
+                      {proyeksiHariH >= targetSkorOsn
+                        ? `Dengan laju kenaikan sekarang (+${trenPerTryout}/sesi), skormu berpotensi menembus target ${targetSkorOsn} pada Hari-H OSN. Pertahankan konsistensi latihan soal analisis spasial!`
+                        : `Dengan laju kenaikan sekarang, skor proyeksi (${proyeksiHariH}) masih di bawah target ${targetSkorOsn}. Menambah jumlah tryout saja tidak cukup; fokus bedah soal salah pada bab terlemah.`}
+                    </div>
+
+                    <div className={`p-4 border-l-4 border-l-amber-400 text-xs leading-relaxed ${glassSubCard}`}>
+                      Sampai Hari-H OSN skor diperkirakan <strong>{proyeksiHariH}</strong> (kisaran {Math.max(0, Math.round(proyeksiHariH - marginHariH))}–{Math.min(100, Math.round(proyeksiHariH + marginHariH))}), {jarakKeTarget >= 0 ? `unggul ${jarakKeTarget} poin di atas` : `kurang ${Math.abs(jarakKeTarget)} poin dari`} target {targetSkorOsn}.
+                    </div>
+
+                    {nTryout >= 2 && (
+                      <div className={`p-4 border-l-4 ${selisihTerakhir >= 0 ? 'border-l-emerald-500' : 'border-l-rose-500'} text-xs leading-relaxed ${glassSubCard}`}>
+                        Skor {selisihTerakhir >= 0 ? 'naik' : 'turun'} <strong>{Math.abs(selisihTerakhir)} poin</strong> dari tryout sebelumnya ({skorSebelumnya} → {skorTerakhir}). {Math.abs(selisihTerakhir) <= 6 ? 'Selisih sekecil ini masih termasuk fluktuasi tingkat kesulitan paket yang wajar.' : 'Perubahan cukup signifikan, cek distribusi bab yang bergeser!'}
+                      </div>
+                    )}
+
+                    <div className={`p-4 border-l-4 border-l-violet-500 text-xs leading-relaxed ${glassSubCard}`}>
+                      Rata-rata 3 tryout terakhir (<strong>{avgLast3}</strong>) {avgLast3 >= avgPrev3 ? 'lebih tinggi dibanding' : 'sedikit di bawah'} rata-rata 3 tryout sebelumnya (<strong>{avgPrev3}</strong>). Dalam {Math.min(6, Math.max(0, nTryout - 1))} pergantian tryout terakhir, skor naik <strong>{naikCount} kali</strong> dan turun/tetap <strong>{turunCount} kali</strong>.
+                    </div>
+
+                    {subtestTerkuat && subtestTerlemah && (
+                      <div className={`p-4 border-l-4 border-l-emerald-500 text-xs leading-relaxed ${glassSubCard}`}>
+                        Bab terkuat: <strong>{subtestTerkuat.kode} — {subtestTerkuat.nama} ({subtestTerkuat.latest})</strong>, terlemah: <strong>{subtestTerlemah.kode} — {subtestTerlemah.nama} ({subtestTerlemah.latest})</strong>, selisih {subtestTerkuat.latest - subtestTerlemah.latest} poin.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {scoresSubTab === 'subtest' && (
+              <div className={`p-5 space-y-3 ${glassCard}`}>
+                <h3 className="text-base font-black">Performa Per Bab (A–M)</h3>
+                <div className="divide-y divide-slate-400/15">
+                  {subtestAnalysis.map((sub) => (
+                    <div key={sub.kode} className="py-3 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <span
+                          className="px-2.5 py-1 rounded-xl text-xs font-black shrink-0"
+                          style={{ backgroundColor: `${sub.color}22`, color: sub.color }}
+                        >
+                          Bab {sub.kode}
+                        </span>
+                        <span className="text-xs font-bold truncate">{sub.nama}</span>
+                      </div>
+
+                      <Sparkline values={sub.series} color={sub.color} />
+
+                      <div className="flex items-center gap-2 shrink-0 w-24 justify-end">
+                        <span className="text-sm font-black font-mono">{sub.latest !== null ? sub.latest : '—'}</span>
+                        {sub.series.length > 1 && (
+                          <span className={`text-[11px] font-bold font-mono ${sub.delta >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                            {sub.delta >= 0 ? `↑${sub.delta}` : `↓${Math.abs(sub.delta)}`}
+                          </span>
+                        )}
                       </div>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          </>
-        )}
-
-        {/* ==================== TAB 3: SILABUS ==================== */}
-        {activeTab === 'silabus' && (
-          <div className="space-y-3">
-            <div className={`rounded-[28px] p-5 ${liquidCard}`}>
-              <h2 className="font-extrabold text-base flex items-center gap-2">
-                <ListChecks className="w-5 h-5 text-rose-500" /> Atlas Silabus OSN Geografi
-              </h2>
-              <p className="text-xs opacity-70 mt-1">
-                Ketuk status untuk update progres (+40 XP Reviewing, +100 XP Mastered), atau ikon catatan untuk menyimpan ringkasan & link referensi.
-              </p>
-            </div>
-
-            {SILABUS_LENGKAP.map(mat => {
-              const totalSub = mat.submateri.length;
-              const doneSub = mat.submateri.filter(sub => {
-                const p = topicProgress.find(t => t.kode_materi === mat.kode && t.nama_submateri === sub);
-                return p && (p.status === 'Reviewing' || p.status === 'Mastered');
-              }).length;
-              const isOpen = expandedMateri === mat.kode;
-
-              return (
-                <div key={mat.kode} className={`rounded-[28px] overflow-hidden ${liquidCard}`}>
-                  <button onClick={() => setExpandedMateri(isOpen ? '' : mat.kode)}
-                    className="w-full p-4 flex items-center justify-between text-left cursor-pointer">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 font-mono font-bold text-xs">
-                          {mat.kode}
-                        </span>
-                        <span className="font-bold text-sm">{mat.nama}</span>
-                      </div>
-                      <p className="text-xs opacity-65 mt-1">{doneSub}/{totalSub} submateri dikuasai • Target: {mat.targetJam} jam</p>
-                    </div>
-                    <span className={`font-mono text-xs font-bold px-3 py-1 rounded-full ${liquidInner}`}>
-                      {Math.round((doneSub / totalSub) * 100)}%
-                    </span>
-                  </button>
-
-                  {isOpen && (
-                    <div className="px-4 pb-4 space-y-2.5 border-t border-white/15 pt-3">
-                      <div className="flex flex-wrap gap-1.5 pb-1">
-                        <button onClick={() => jumpToSectorTool(mat.kode, 'ekspedisi')}
-                          className="px-3 py-1.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer">
-                          <Clock className="w-3 h-3" /> Timer Bab {mat.kode}
-                        </button>
-                        <button onClick={() => jumpToSectorTool(mat.kode, 'kartu')}
-                          className="px-3 py-1.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer">
-                          <Layers className="w-3 h-3" /> Flashcard Bab {mat.kode}
-                        </button>
-                        <button onClick={() => jumpToSectorTool(mat.kode, 'latih')}
-                          className="px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer">
-                          <HelpCircle className="w-3 h-3" /> Soal Bab {mat.kode}
-                        </button>
-                      </div>
-
-                      {mat.submateri.map(sub => {
-                        const prog = topicProgress.find(t => t.kode_materi === mat.kode && t.nama_submateri === sub);
-                        const status = prog ? prog.status : 'Not Started';
-                        const hasNote = Boolean(prog?.catatan || prog?.tautan);
-                        const subKey = `${mat.kode}::${sub}`;
-                        const isEditingNote = editingSubKey === subKey;
-
-                        const badgeColors = {
-                          'Not Started': 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20',
-                          'Learning': 'bg-amber-500/20 text-amber-900 dark:text-amber-300 border-amber-500/35',
-                          'Reviewing': 'bg-sky-500/20 text-sky-900 dark:text-sky-300 border-sky-500/35',
-                          'Mastered': 'bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 border-emerald-500/35',
-                        };
-
-                        return (
-                          <div key={sub} className={`p-3 rounded-2xl space-y-2 ${liquidInner}`}>
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold">{sub}</span>
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <button onClick={() => openSubNoteEditor(mat.kode, sub)}
-                                  className={`p-1.5 rounded-lg cursor-pointer transition ${
-                                    hasNote ? 'bg-amber-500/20 text-amber-600' : 'opacity-55 hover:opacity-100'
-                                  }`}>
-                                  <FileText className="w-3.5 h-3.5" />
-                                </button>
-                                <button onClick={() => handleCycleTopicStatus(mat.kode, sub)}
-                                  className={`px-3 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition ${badgeColors[status]}`}>
-                                  {status}
-                                </button>
-                              </div>
-                            </div>
-
-                            {hasNote && !isEditingNote && (
-                              <div className="text-[11px] opacity-80 pt-1 border-t border-white/15 space-y-1">
-                                {prog.catatan && <p>{prog.catatan}</p>}
-                                {prog.tautan && (
-                                  <a href={prog.tautan.startsWith('http') ? prog.tautan : `https://${prog.tautan}`}
-                                    target="_blank" rel="noreferrer"
-                                    className="inline-flex items-center gap-1 text-sky-600 font-semibold hover:underline">
-                                    <Link2 className="w-3 h-3" /> Buka Referensi Modul
-                                  </a>
-                                )}
-                              </div>
-                            )}
-
-                            {isEditingNote && (
-                              <div className="pt-2 border-t border-white/15 space-y-2">
-                                <textarea rows="2" placeholder="Catatan ringkas rumus / konsep subbab ini..."
-                                  value={subCatatanInput} onChange={e => setSubCatatanInput(e.target.value)}
-                                  className={`w-full px-3 py-2 text-xs rounded-xl ${liquidInput}`} />
-                                <input type="text" placeholder="Tautan PDF / Google Drive / Web referensi..."
-                                  value={subTautanInput} onChange={e => setSubTautanInput(e.target.value)}
-                                  className={`w-full px-3 py-1.5 text-xs rounded-xl ${liquidInput}`} />
-                                <div className="flex justify-end gap-1.5">
-                                  <button onClick={() => setEditingSubKey(null)}
-                                    className="px-3 py-1 rounded-lg text-xs bg-slate-500/15 cursor-pointer">
-                                    Batal
-                                  </button>
-                                  <button onClick={() => handleSaveSubNote(mat.kode, sub)}
-                                    className="px-3 py-1 rounded-lg text-xs font-bold bg-rose-500 text-white cursor-pointer">
-                                    Simpan
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+              </div>
+            )}
           </div>
         )}
 
-        {/* ==================== TAB 4: FLASHCARD SM-2 ==================== */}
-        {activeTab === 'kartu' && (
-          <div className="space-y-4">
-            <div className={`rounded-[28px] p-5 ${liquidCard}`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div>
-                  <h2 className="font-extrabold text-base flex items-center gap-2">
-                    <Brain className="w-5 h-5 text-rose-500" /> Flashcard Geografi (SM-2)
-                  </h2>
-                  <p className="text-xs opacity-65 mt-0.5">Spaced Repetition • +10 XP setiap review jatuh tempo</p>
-                </div>
-
-                <div className="flex items-center gap-2 font-mono text-xs font-extrabold">
-                  <span className="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600">{newCardsCount}</span>
-                  <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600">{learningCardsCount}</span>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600">{matureCardsCount}</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-slate-900/5 dark:bg-white/5 border border-white/60 dark:border-white/10">
-                {[
-                  { id: 'review', label: `Belajar (${dueCards.length})` },
-                  { id: 'deck', label: `Dek (${flashcards.length})` },
-                  { id: 'stats', label: 'Statistik' },
-                ].map(st => (
-                  <button key={st.id} onClick={() => { setFlashSubTab(st.id); setIsFlipped(false); }}
-                    className={`py-2 rounded-full text-xs font-bold transition cursor-pointer ${
-                      flashSubTab === st.id ? 'bg-rose-500 text-white shadow' : 'opacity-70 hover:opacity-100'
-                    }`}>
-                    {st.label}
-                  </button>
-                ))}
-              </div>
+        {/* ======================================================= */}
+        {/* TAB 3: FLASHCARD ANKIDROID + KUIS HAFALAN               */}
+        {/* ======================================================= */}
+        {activeTab === 'flash' && (
+          <div className="space-y-4 animate-fadeIn">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-black tracking-tight">Flashcard Geografi</h2>
+              <span className="text-xs font-mono font-bold text-pink-500">{flashcards.length} kartu</span>
             </div>
 
-            {flashSubTab === 'review' && (
-              <>
-                <div className="flex items-center gap-2">
-                  <select value={flashFilterKode} onChange={e => { setFlashFilterKode(e.target.value); setIsFlipped(false); setCramIndex(0); }}
-                    className={`flex-1 px-3.5 py-2.5 rounded-2xl text-xs font-bold ${liquidInput}`}>
-                    <option value="ALL" className={darkMode ? 'bg-slate-900' : 'bg-white'}>Semua Sektor Materi (A–M)</option>
-                    {SILABUS_LENGKAP.map(m => (
-                      <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
-                        [{m.kode}] {m.nama}
-                      </option>
-                    ))}
-                  </select>
+            <div className={`grid grid-cols-4 ${glassPillGroup}`}>
+              {[
+                { id: 'belajar', label: 'Belajar' },
+                { id: 'kartu', label: 'Kartu' },
+                { id: 'kuis', label: 'Kuis' },
+                { id: 'statistik', label: 'Statistik' },
+              ].map(t => (
+                <button
+                  key={t.id}
+                  onClick={() => setFlashSubTab(t.id)}
+                  className={`py-2 text-xs font-extrabold rounded-full transition-all ${flashSubTab === t.id ? (darkMode ? 'bg-white text-slate-900 shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
 
-                  {flashcards.length > 0 && (
-                    <button onClick={() => { setIsCramMode(!isCramMode); setIsFlipped(false); setCramIndex(0); }}
-                      className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition shrink-0 ${
-                        isCramMode ? 'bg-amber-400 text-slate-950 shadow' : liquidInner
-                      }`}>
-                      <Shuffle className="w-3.5 h-3.5" /> {isCramMode ? 'Mode Bebas Aktif' : 'Latihan Bebas'}
+            {flashSubTab === 'belajar' && (
+              <div className="space-y-4">
+                <div className={`p-5 space-y-3 ${glassCard}`}>
+                  <p className="text-xs font-extrabold opacity-80">Pilih sektor deck materi</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      onClick={() => { setFcFilterKode('SEMUA'); setFcIndex(0); setFcFlipped(false); }}
+                      className={`px-3 py-1.5 rounded-full text-xs font-extrabold transition ${fcFilterKode === 'SEMUA' ? 'bg-pink-500 text-white shadow' : glassSubCard}`}
+                    >
+                      Semua ({flashcards.length})
                     </button>
-                  )}
+                    {SILABUS_LENGKAP.map(m => (
+                      <button
+                        key={m.kode}
+                        onClick={() => { setFcFilterKode(m.kode); setFcIndex(0); setFcFlipped(false); }}
+                        className={`px-2.5 py-1.5 rounded-full text-xs font-extrabold transition ${fcFilterKode === m.kode ? 'bg-pink-500 text-white shadow' : glassSubCard}`}
+                      >
+                        {m.kode}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-xs font-bold opacity-80">Kartu baru per hari</span>
+                    <select
+                      value={fcDailyLimit}
+                      onChange={(e) => setFcDailyLimit(Number(e.target.value))}
+                      className={`px-3 py-1.5 text-xs font-extrabold outline-none ${glassInput}`}
+                    >
+                      {[10, 20, 30, 50].map(n => <option key={n} value={n} className="text-slate-900">{n} kartu</option>)}
+                    </select>
+                  </div>
                 </div>
 
-                {flashcards.length === 0 ? (
-                  <div className={`rounded-[28px] p-8 text-center ${liquidCard}`}>
-                    <Layers className="w-12 h-12 text-rose-500 mx-auto mb-3" />
-                    <h3 className="font-extrabold text-base">Dek Flashcard Masih Kosong</h3>
-                    <p className="text-xs opacity-70 mt-1 max-w-sm mx-auto">
-                      Muat 26 kartu konsep inti OSN Geografi (mencakup semua bab A–M) atau buat kartu catatanmu sendiri.
+                <div className={`p-4 flex items-center justify-between ${glassCard}`}>
+                  <div>
+                    <h3 className="text-sm font-black">
+                      {fcFilterKode === 'SEMUA' ? 'Deck Geografi OSN Lengkap' : `Bab ${fcFilterKode} — ${SILABUS_LENGKAP.find(m => m.kode === fcFilterKode)?.nama}`}
+                    </h3>
+                    <p className="text-[11px] opacity-70 mt-0.5">
+                      {filteredCards.filter(c => (c.interval_days || 0) > 0).length} dari {filteredCards.length} kartu dipelajari
                     </p>
-                    <button onClick={handleLoadStarterDeck} disabled={loadingStarter}
-                      className="mt-5 px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white font-bold text-xs rounded-full shadow-lg cursor-pointer transition">
-                      {loadingStarter ? 'Memuat Dek...' : 'Muat 26 Kartu Starter OSN (A–M)'}
+                  </div>
+                  <div className="flex items-center gap-3 font-mono text-sm font-black">
+                    <span className="text-blue-500" title="Baru">{Math.min(fcDailyLimit, kartuBaruList.length)}</span>
+                    <span className="text-rose-500" title="Ulang">{kartuUlangList.length}</span>
+                    <span className="text-emerald-500" title="Jatuh Tempo">{kartuJatuhTempoList.length}</span>
+                  </div>
+                </div>
+
+                {dueCards.length === 0 ? (
+                  <div className={`p-8 text-center space-y-3 ${glassCard}`}>
+                    <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
+                    <h4 className="text-base font-black">Semua Kartu Hari Ini Tuntas!</h4>
+                    <p className="text-xs opacity-75">Sistem Spaced Repetition telah menjadwalkan ulang kartumu untuk beberapa hari ke depan.</p>
+                    <button onClick={() => setFlashSubTab('kuis')} className={`px-5 py-2.5 rounded-full text-xs ${primaryGradBtn}`}>
+                      Uji Hafalan di Mode Kuis
                     </button>
                   </div>
-                ) : !activeCard ? (
-                  <div className={`rounded-[28px] p-8 text-center ${liquidCard}`}>
-                    <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
-                    <h3 className="font-extrabold text-base">Semua Kartu Jatuh Tempo Selesai!</h3>
-                    <p className="text-xs opacity-70 mt-1 max-w-sm mx-auto">
-                      Mantap! Klik tombol <strong>Latihan Bebas</strong> di kanan atas jika ingin mengulang semua kartu tanpa mengubah jadwal SM-2.
-                    </p>
-                  </div>
                 ) : (
-                  <div className="space-y-3 pb-6">
-                    <div onClick={() => setIsFlipped(!isFlipped)}
-                      className={`rounded-[32px] p-6 sm:p-7 min-h-[210px] flex flex-col justify-between cursor-pointer transition-all ${liquidCard}`}>
-                      <div className="flex items-center justify-between">
-                        <span className="px-3 py-1 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 font-mono font-bold text-xs">
-                          Sektor {activeCard.kode_materi} • {isCramMode ? `Cram ${(cramIndex % filteredAllCards.length) + 1}/${filteredAllCards.length}` : `EF ${activeCard.ease_factor}`}
-                        </span>
-                        <span className="text-[11px] font-mono opacity-60 flex items-center gap-1">
-                          <RotateCw className="w-3 h-3" /> {isFlipped ? 'JAWABAN' : 'PERTANYAAN'}
-                        </span>
-                      </div>
-
-                      <div className="my-5 text-center">
-                        {!isFlipped ? (
-                          <p className="text-base sm:text-lg font-extrabold leading-relaxed">{activeCard.depan}</p>
-                        ) : (
-                          <div className="space-y-2.5">
-                            <p className="text-xs opacity-65 font-semibold">{activeCard.depan}</p>
-                            <div className="border-t border-white/20 pt-3">
-                              <p className="text-sm sm:text-base font-bold text-rose-600 dark:text-amber-300 leading-relaxed">
-                                {activeCard.belakang}
-                              </p>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      <p className="text-center text-[11px] font-mono opacity-55">
-                        {isFlipped ? 'Ketuk kartu untuk menutup jawaban' : 'Ketuk kartu untuk membalik & melihat jawaban'}
+                  <div className="space-y-4">
+                    <div
+                      onClick={() => setFcFlipped(!fcFlipped)}
+                      className={`min-h-[240px] p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:scale-[1.01] ${glassCard}`}
+                    >
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-widest opacity-55 mb-3">
+                        {fcFlipped ? 'JAWABAN / KONSEP' : 'KETUK UNTUK MEMBALIK'}
+                      </span>
+                      <p className="text-base sm:text-xl font-black leading-relaxed">
+                        {fcFlipped ? dueCards[fcIndex % dueCards.length].belakang : dueCards[fcIndex % dueCards.length].depan}
                       </p>
+                      <span className="mt-4 px-3 py-1 rounded-full text-[11px] font-bold bg-pink-500/15 text-pink-500">
+                        Bab {dueCards[fcIndex % dueCards.length].kode_materi} • Interval: {dueCards[fcIndex % dueCards.length].interval_days || 0} hari
+                      </span>
                     </div>
 
-                    <div className={`rounded-[28px] p-3 ${liquidCard}`}>
-                      {!isFlipped ? (
-                        <button onClick={() => setIsFlipped(true)}
-                          className="w-full py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 text-white font-extrabold text-sm rounded-full shadow-md cursor-pointer transition">
-                          Tampilkan Jawaban
+                    {!fcFlipped ? (
+                      <button onClick={() => setFcFlipped(true)} className={`w-full py-3.5 rounded-full text-sm ${primaryGradBtn}`}>
+                        Tampilkan Jawaban
+                      </button>
+                    ) : (
+                      <div className="grid grid-cols-4 gap-2">
+                        <button onClick={() => rateFlashcard(dueCards[fcIndex % dueCards.length], 'lagi')} className={`py-3 px-2 rounded-2xl text-center transition hover:scale-105 ${glassSubCard} border-rose-400/50`}>
+                          <span className="block text-xs font-black text-rose-500">Lagi</span>
+                          <span className="block text-[10px] opacity-70">1 mnt</span>
                         </button>
-                      ) : isCramMode ? (
-                        <button onClick={() => handleRateFlashcard(activeCard, 4)}
-                          className="w-full py-3.5 bg-amber-400 text-slate-950 font-extrabold text-sm rounded-full shadow-md cursor-pointer transition">
-                          Kartu Berikutnya (Latihan Bebas)
+                        <button onClick={() => rateFlashcard(dueCards[fcIndex % dueCards.length], 'sulit')} className={`py-3 px-2 rounded-2xl text-center transition hover:scale-105 ${glassSubCard} border-amber-400/50`}>
+                          <span className="block text-xs font-black text-amber-500">Sulit</span>
+                          <span className="block text-[10px] opacity-70">1 hari</span>
                         </button>
-                      ) : (
-                        <div className="grid grid-cols-4 gap-2">
-                          {[
-                            { q: 1, label: 'Lagi', sub: '1 hari', color: 'bg-rose-500/15 border-rose-500/35 text-rose-600 dark:text-rose-300' },
-                            { q: 3, label: 'Sulit', sub: `${calculateSM2(activeCard, 3).interval_days} hari`, color: 'bg-amber-500/20 border-amber-500/40 text-amber-800 dark:text-amber-300' },
-                            { q: 4, label: 'Baik', sub: `${calculateSM2(activeCard, 4).interval_days} hari`, color: 'bg-sky-500/20 border-sky-500/40 text-sky-800 dark:text-sky-300' },
-                            { q: 5, label: 'Mudah', sub: `${calculateSM2(activeCard, 5).interval_days} hari`, color: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-800 dark:text-emerald-300' },
-                          ].map(btn => (
-                            <button key={btn.q} onClick={() => handleRateFlashcard(activeCard, btn.q)}
-                              className={`py-2.5 px-2 rounded-2xl border flex flex-col items-center cursor-pointer transition active:scale-95 ${btn.color}`}>
-                              <span className="font-extrabold text-xs sm:text-sm">{btn.label}</span>
-                              <span className="text-[10px] font-mono opacity-85 mt-0.5">{btn.sub}</span>
-                            </button>
+                        <button onClick={() => rateFlashcard(dueCards[fcIndex % dueCards.length], 'baik')} className={`py-3 px-2 rounded-2xl text-center transition hover:scale-105 ${glassSubCard} border-emerald-400/50`}>
+                          <span className="block text-xs font-black text-emerald-500">Baik</span>
+                          <span className="block text-[10px] opacity-70">{(dueCards[fcIndex % dueCards.length].interval_days || 0) === 0 ? '1 hari' : '3 hari'}</span>
+                        </button>
+                        <button onClick={() => rateFlashcard(dueCards[fcIndex % dueCards.length], 'mudah')} className={`py-3 px-2 rounded-2xl text-center transition hover:scale-105 ${glassSubCard} border-blue-400/50`}>
+                          <span className="block text-xs font-black text-blue-500">Mudah</span>
+                          <span className="block text-[10px] opacity-70">4+ hari</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {flashSubTab === 'kartu' && (
+              <div className="space-y-4">
+                <form onSubmit={handleAddFlashcard} className={`p-5 space-y-3 ${glassCard}`}>
+                  <h3 className="text-sm font-black text-pink-500">Buat Flashcard Baru</h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select value={newFcKode} onChange={(e) => setNewFcKode(e.target.value)} className={`px-3 py-2.5 text-xs font-bold outline-none ${glassInput}`}>
+                      {SILABUS_LENGKAP.map(m => <option key={m.kode} value={m.kode} className="text-slate-900">Bab {m.kode} - {m.nama}</option>)}
+                    </select>
+                    <select value={newFcKategori} onChange={(e) => setNewFcKategori(e.target.value)} className={`px-3 py-2.5 text-xs font-bold outline-none ${glassInput}`}>
+                      <option value="Konsep" className="text-slate-900">Tipe: Konsep / Istilah</option>
+                      <option value="Perbedaan X vs Y" className="text-slate-900">Tipe: Perbedaan X vs Y</option>
+                      <option value="Rumus" className="text-slate-900">Tipe: Rumus & Hitungan</option>
+                      <option value="Fenomena" className="text-slate-900">Tipe: Fenomena & Teori</option>
+                    </select>
+                  </div>
+                  <input type="text" required value={newFcDepan} onChange={(e) => setNewFcDepan(e.target.value)} placeholder="Sisi Depan: Pertanyaan / Istilah / Perbedaan X dan Y..." className={`w-full px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+                  <textarea rows="2" required value={newFcBelakang} onChange={(e) => setNewFcBelakang(e.target.value)} placeholder="Sisi Belakang: Definisi, rumus, atau penjelasan lengkap..." className={`w-full px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+                  <button type="submit" className={`w-full py-3 rounded-full text-xs ${primaryGradBtn}`}>
+                    + Tambahkan ke Deck AnkiDroid
+                  </button>
+                </form>
+
+                <div className={`p-5 space-y-2.5 max-h-[380px] overflow-y-auto ${glassCard}`}>
+                  <p className="text-xs font-black uppercase tracking-wider opacity-70">Daftar Semua Kartu ({flashcards.length})</p>
+                  {flashcards.map(c => (
+                    <div key={c.id} className={`p-3 flex items-start justify-between gap-2 ${glassSubCard}`}>
+                      <div>
+                        <span className="text-[10px] font-mono font-bold text-pink-500">Bab {c.kode_materi} • Review: {c.next_review}</span>
+                        <p className="text-xs font-bold mt-0.5">{c.depan}</p>
+                        <p className="text-[11px] opacity-75 mt-1">{c.belakang}</p>
+                      </div>
+                      <button onClick={() => deleteFlashcard(c.id)} className="opacity-50 hover:text-rose-500 p-1 shrink-0">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {flashSubTab === 'kuis' && (
+              <div className={`p-5 space-y-4 ${glassCard}`}>
+                {!fcQuizActive ? (
+                  <>
+                    <h3 className="text-base font-black">Kuis Hafalan Flashcard</h3>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-xs font-bold opacity-75 block mb-1">Sumber kartu</label>
+                        <select value={fcQuizKode} onChange={(e) => setFcQuizKode(e.target.value)} className={`w-full px-3.5 py-3 text-xs font-bold outline-none ${glassInput}`}>
+                          <option value="SEMUA" className="text-slate-900">Semua Bab ({flashcards.length} kartu)</option>
+                          {SILABUS_LENGKAP.map(m => (
+                            <option key={m.kode} value={m.kode} className="text-slate-900">
+                              Bab {m.kode} - {m.nama} ({flashcards.filter(c => c.kode_materi === m.kode).length} kartu)
+                            </option>
                           ))}
-                        </div>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold opacity-75 block mb-1">Jumlah soal</label>
+                        <input type="number" min="3" max="50" value={fcQuizCount} onChange={(e) => setFcQuizCount(Number(e.target.value) || 10)} className={`w-full px-3.5 py-3 text-xs font-bold outline-none ${glassInput}`} />
+                      </div>
+                      <button onClick={startFlashcardQuiz} className={`w-full py-3.5 rounded-full text-sm ${primaryGradBtn}`}>
+                        Mulai Kuis Hafalan
+                      </button>
+                    </div>
+                  </>
+                ) : fcQuizDone ? (
+                  <div className="text-center py-6 space-y-3">
+                    <Trophy className="w-12 h-12 text-amber-400 mx-auto" />
+                    <h4 className="text-lg font-black">Kuis Hafalan Selesai!</h4>
+                    <p className="text-3xl font-black text-pink-500">{fcQuizScore} / {fcQuizQuestions.length}</p>
+                    <button onClick={() => setFcQuizActive(false)} className={`px-6 py-2.5 rounded-full text-xs ${primaryGradBtn}`}>
+                      Kembali ke Pengaturan Kuis
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="flex justify-between text-xs font-bold opacity-75">
+                      <span>Soal {fcQuizIdx + 1} dari {fcQuizQuestions.length}</span>
+                      <span className="text-emerald-500">Benar: {fcQuizScore}</span>
+                    </div>
+                    <div className="py-2">
+                      <p className="text-[11px] font-bold opacity-65 mb-1">Apa definisi / penjelasan yang tepat untuk kartu ini?</p>
+                      <h4 className="text-base sm:text-lg font-black">{fcQuizQuestions[fcQuizIdx].tanya}</h4>
+                    </div>
+                    <div className="space-y-2">
+                      {fcQuizQuestions[fcQuizIdx].opsi.map((opt, idx) => {
+                        const letters = ['A', 'B', 'C', 'D', 'E'];
+                        const isPicked = fcQuizSelected === idx;
+                        const isRight = idx === fcQuizQuestions[fcQuizIdx].jawaban;
+                        let style = glassSubCard;
+                        if (fcQuizSelected !== null) {
+                          if (isRight) style = 'bg-emerald-500/20 border border-emerald-500 text-emerald-500 rounded-2xl';
+                          else if (isPicked) style = 'bg-rose-500/20 border border-rose-500 text-rose-500 rounded-2xl';
+                        }
+                        return (
+                          <button
+                            key={idx}
+                            disabled={fcQuizSelected !== null}
+                            onClick={() => {
+                              setFcQuizSelected(idx);
+                              if (isRight) setFcQuizScore(s => s + 1);
+                            }}
+                            className={`w-full p-3.5 text-left text-xs flex items-start gap-3 transition ${style}`}
+                          >
+                            <span className="font-black font-mono shrink-0">{letters[idx]}</span>
+                            <span className="leading-relaxed">{opt}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="flex justify-between items-center pt-2">
+                      <button onClick={() => setFcQuizActive(false)} className="text-xs underline opacity-65">Berhenti kuis</button>
+                      {fcQuizSelected !== null && (
+                        <button
+                          onClick={() => {
+                            if (fcQuizIdx + 1 < fcQuizQuestions.length) {
+                              setFcQuizIdx(i => i + 1);
+                              setFcQuizSelected(null);
+                            } else {
+                              setFcQuizDone(true);
+                            }
+                          }}
+                          className={`px-5 py-2.5 rounded-full text-xs ${primaryGradBtn}`}
+                        >
+                          {fcQuizIdx + 1 < fcQuizQuestions.length ? 'Lanjut →' : 'Lihat Hasil'}
+                        </button>
                       )}
                     </div>
                   </div>
                 )}
-              </>
+              </div>
             )}
 
-            {flashSubTab === 'deck' && (
+            {flashSubTab === 'statistik' && (
               <div className="space-y-4">
-                <form onSubmit={handleCreateFlashcard} className={`rounded-[28px] p-5 space-y-3 ${liquidCard}`}>
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-extrabold text-sm">Buat Flashcard Baru</h3>
-                    {flashcards.length === 0 && (
-                      <button type="button" onClick={handleLoadStarterDeck}
-                        className="text-xs font-bold text-rose-500 hover:underline cursor-pointer">
-                        + Muat 26 Kartu Starter
-                      </button>
-                    )}
+                <div className={`p-5 ${glassCard}`}>
+                  <p className="text-xs font-black uppercase tracking-wider opacity-70 mb-3">Hari Ini</p>
+                  <div className="grid grid-cols-4 text-center">
+                    <div>
+                      <p className="text-2xl font-black text-blue-500">{fcTodayStat.baru}</p>
+                      <p className="text-[11px] opacity-70">Baru</p>
+                    </div>
+                    <div>
+                      <p className="text-2xl font-black">{fcTodayStat.ulang}</p>
+                      <p className="text-[11px] opacity-70">Ulang</p>
+                    </div>
+                    <div>
+                      <p className="text-2xl font-black text-emerald-500">{fcTodayStat.benar}</p>
+                      <p className="text-[11px] opacity-70">Benar</p>
+                    </div>
+                    <div>
+                      <p className="text-2xl font-black text-rose-500">{fcTodayStat.lagi}</p>
+                      <p className="text-[11px] opacity-70">Lagi</p>
+                    </div>
                   </div>
+                </div>
 
-                  <select value={newCardKode} onChange={e => setNewCardKode(e.target.value)}
-                    className={`w-full p-2.5 rounded-xl text-xs font-bold ${liquidInput}`}>
-                    {SILABUS_LENGKAP.map(m => (
-                      <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
-                        [{m.kode}] {m.nama}
-                      </option>
-                    ))}
-                  </select>
+                <div className={`p-5 ${glassCard}`}>
+                  <p className="text-xs font-black uppercase tracking-wider opacity-70 mb-2">Retensi Memori</p>
+                  <div className="grid grid-cols-2 gap-4 text-center my-2">
+                    <div>
+                      <p className="text-2xl font-black">{retensi7Hari}%</p>
+                      <p className="text-[11px] opacity-70">7 hari terakhir</p>
+                    </div>
+                    <div>
+                      <p className="text-2xl font-black">{retensi7Hari}%</p>
+                      <p className="text-[11px] opacity-70">30 hari terakhir</p>
+                    </div>
+                  </div>
+                </div>
 
-                  <input type="text" required placeholder="Sisi Depan (Pertanyaan / Istilah Geografi)..."
-                    value={newCardFront} onChange={e => setNewCardFront(e.target.value)}
-                    className={`w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl ${liquidInput}`} />
-
-                  <textarea rows="3" required placeholder="Sisi Belakang (Jawaban / Penjelasan Konsep)..."
-                    value={newCardBack} onChange={e => setNewCardBack(e.target.value)}
-                    className={`w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl ${liquidInput}`} />
-
-                  <button type="submit"
-                    className="w-full py-3 bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs rounded-full shadow cursor-pointer transition">
-                    + Simpan ke Dek Flashcard
-                  </button>
-                </form>
-
-                <div className={`rounded-[28px] p-5 space-y-2.5 ${liquidCard}`}>
-                  <h3 className="font-extrabold text-sm mb-2">Semua Kartu di Dek ({flashcards.length})</h3>
-                  {flashcards.map(c => {
-                    const isEditing = editingCardId === c.id;
-                    if (isEditing) {
+                <div className={`p-5 ${glassCard}`}>
+                  <p className="text-xs font-black uppercase tracking-wider opacity-70 mb-4">Jawaban Per Hari (14 Hari)</p>
+                  <div className="h-32 flex items-end justify-between gap-1.5 pt-4">
+                    {last14DaysChart.map((bar, idx) => {
+                      const hBenar = Math.round((bar.benar / maxBar14) * 90);
+                      const hLagi = Math.round((bar.lagi / maxBar14) * 90);
                       return (
-                        <div key={c.id} className={`p-3.5 rounded-2xl space-y-2 ${liquidInner}`}>
-                          <select value={editCardKode} onChange={e => setEditCardKode(e.target.value)}
-                            className={`w-full p-2 rounded-xl text-xs font-bold ${liquidInput}`}>
-                            {SILABUS_LENGKAP.map(m => (
-                              <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
-                                [{m.kode}] {m.nama}
-                              </option>
-                            ))}
-                          </select>
-                          <input type="text" value={editCardFront} onChange={e => setEditCardFront(e.target.value)}
-                            className={`w-full px-3 py-2 text-xs rounded-xl ${liquidInput}`} />
-                          <textarea rows="3" value={editCardBack} onChange={e => setEditCardBack(e.target.value)}
-                            className={`w-full px-3 py-2 text-xs rounded-xl ${liquidInput}`} />
-                          <div className="flex justify-end gap-2">
-                            <button onClick={() => setEditingCardId(null)} className="px-3 py-1.5 rounded-xl text-xs bg-slate-500/15 cursor-pointer">
-                              Batal
-                            </button>
-                            <button onClick={() => handleSaveEditCard(c.id)} className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500 text-white cursor-pointer">
-                              Simpan
-                            </button>
+                        <div key={idx} className="flex-1 flex flex-col items-center gap-1">
+                          <span className="text-[9px] font-mono opacity-65">{bar.total > 0 ? bar.total : '·'}</span>
+                          <div className="w-full max-w-[18px] flex flex-col justify-end rounded-t-md overflow-hidden">
+                            {hLagi > 0 && <div className="w-full bg-rose-500" style={{ height: `${hLagi}px` }} />}
+                            {hBenar > 0 && <div className="w-full bg-emerald-500" style={{ height: `${hBenar}px` }} />}
                           </div>
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <div key={c.id} className={`p-3.5 rounded-2xl flex items-start justify-between gap-3 ${liquidInner}`}>
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-300 font-mono font-bold text-[10px]">
-                              {c.kode_materi}
-                            </span>
-                            <span className="text-[10px] font-mono opacity-60">
-                              Jatuh tempo: {c.due_date}
-                            </span>
-                          </div>
-                          <p className="font-bold text-xs sm:text-sm">{c.depan}</p>
-                          <p className="text-xs opacity-70 mt-1">{c.belakang}</p>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button onClick={() => startEditingCard(c)} className="p-1.5 rounded-lg opacity-55 hover:opacity-100 cursor-pointer">
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                          <button onClick={() => handleDeleteFlashcard(c.id)} className="p-1.5 rounded-lg opacity-55 hover:opacity-100 hover:text-rose-500 cursor-pointer">
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {flashSubTab === 'stats' && (
-              <div className={`rounded-[28px] p-5 ${liquidCard}`}>
-                <h3 className="font-extrabold text-sm mb-3 flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-rose-500" /> Retensi & Status Memori
-                </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className={`p-4 rounded-2xl ${liquidInner}`}>
-                    <p className="text-[11px] font-semibold opacity-65">TINGKAT RETENSI</p>
-                    <p className="text-3xl font-black text-rose-500 mt-1">{retentionRate}%</p>
-                    <p className="text-[10px] font-mono opacity-60 mt-1">{goodReviewsCount}/{flashReviews.length} review berhasil</p>
-                  </div>
-                  <div className={`p-4 rounded-2xl ${liquidInner}`}>
-                    <p className="text-[11px] font-semibold opacity-65">TOTAL DEK KARTU</p>
-                    <p className="text-3xl font-black text-sky-500 mt-1">{flashcards.length}</p>
-                    <p className="text-[10px] font-mono opacity-60 mt-1">{matureCardsCount} matang • {learningCardsCount} proses</p>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ==================== TAB 5: JADWAL MINGGUAN ==================== */}
-        {activeTab === 'rencana' && (
-          <div className="space-y-4">
-            <div className={`rounded-[28px] p-5 ${liquidCard}`}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-extrabold text-base flex items-center gap-2">
-                    <CalendarDays className="w-5 h-5 text-rose-500" /> Rencana Belajar Mingguan
-                  </h2>
-                  <p className="text-xs opacity-65 mt-0.5">Jadwalkan blok belajar A–M (+30 XP setiap target selesai)</p>
-                </div>
-
-                <button onClick={handleAutoGenerateSchedule}
-                  className="px-3.5 py-2 bg-gradient-to-r from-rose-500 to-pink-600 text-white font-bold text-xs rounded-full inline-flex items-center gap-1.5 shadow cursor-pointer transition">
-                  <Sparkles className="w-3.5 h-3.5" /> Auto-Jadwal Bab Tertinggal
-                </button>
-              </div>
-            </div>
-
-            <form onSubmit={handleAddSchedule} className={`rounded-[28px] p-5 space-y-3 ${liquidCard}`}>
-              <h3 className="font-extrabold text-sm">Tambah Slot Jadwal</h3>
-              <div className="grid grid-cols-3 gap-2">
-                <select value={schedHari} onChange={e => setSchedHari(e.target.value)}
-                  className={`p-2.5 rounded-xl text-xs font-bold ${liquidInput}`}>
-                  {HARI_LIST.map(h => <option key={h} value={h} className={darkMode ? 'bg-slate-900' : 'bg-white'}>{h}</option>)}
-                </select>
-                <select value={schedKode} onChange={e => setSchedKode(e.target.value)}
-                  className={`p-2.5 rounded-xl text-xs font-bold ${liquidInput}`}>
-                  {SILABUS_LENGKAP.map(m => (
-                    <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
-                      Bab {m.kode}
-                    </option>
-                  ))}
-                </select>
-                <input type="number" min="10" max="240" value={schedDurasi} onChange={e => setSchedDurasi(e.target.value)}
-                  placeholder="Menit" className={`px-3 py-2 text-xs font-mono rounded-xl ${liquidInput}`} />
-              </div>
-              <div className="flex gap-2">
-                <input type="text" placeholder="Fokus topik..."
-                  value={schedCatatan} onChange={e => setSchedCatatan(e.target.value)}
-                  className={`flex-1 px-3.5 py-2 text-xs rounded-xl ${liquidInput}`} />
-                <button type="submit" className="px-4 py-2 bg-rose-500 text-white text-xs font-bold rounded-xl cursor-pointer">
-                  + Tambah
-                </button>
-              </div>
-            </form>
-
-            <div className="space-y-3">
-              {HARI_LIST.map(hari => {
-                const dayItems = schedules.filter(s => s.hari === hari);
-                if (dayItems.length === 0) return null;
-                return (
-                  <div key={hari} className={`rounded-[28px] p-4 space-y-2 ${liquidCard}`}>
-                    <p className="font-extrabold text-xs uppercase tracking-wider text-rose-500">{hari}</p>
-                    {dayItems.map(item => {
-                      const mat = SILABUS_LENGKAP.find(m => m.kode === item.kode_materi);
-                      return (
-                        <div key={item.id} className={`p-3 rounded-2xl flex items-center justify-between gap-2 ${liquidInner}`}>
-                          <div onClick={() => handleToggleSchedule(item)} className="flex items-center gap-2.5 cursor-pointer">
-                            {item.selesai
-                              ? <CheckCircle2 className="w-4 h-4 text-rose-500 shrink-0" />
-                              : <Circle className="w-4 h-4 opacity-45 shrink-0" />}
-                            <div>
-                              <p className={`text-xs font-bold ${item.selesai ? 'line-through opacity-65' : ''}`}>
-                                [{item.kode_materi}] {mat?.nama} • {item.durasi_menit} mnt
-                              </p>
-                              <p className="text-[11px] opacity-65">{item.catatan}</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button onClick={() => jumpToSectorTool(item.kode_materi, 'ekspedisi')}
-                              className="p-1.5 rounded-lg bg-rose-500/15 text-rose-500 cursor-pointer">
-                              <Play className="w-3 h-3 fill-current" />
-                            </button>
-                            <button onClick={() => handleDeleteSchedule(item.id)}
-                              className="p-1.5 rounded-lg opacity-55 hover:opacity-100 hover:text-rose-500 cursor-pointer">
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
+                          <span className="text-[10px] font-mono opacity-75">{bar.dayLabel}</span>
                         </div>
                       );
                     })}
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        {/* ==================== TAB 6: LATIH, TRYOUT & 7 KALKULATOR ==================== */}
-        {activeTab === 'latih' && (
-          <div className="space-y-4">
-            <div className={`rounded-[28px] p-5 ${liquidCard}`}>
-              <div className="mb-4">
-                <h2 className="font-extrabold text-base flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-rose-500" /> Laboratorium Latih & Scores OSN
-                </h2>
-                <p className="text-xs opacity-65 mt-0.5">
-                  Akurasi Total: <strong>{quizAccuracy}%</strong> ({quizCorrectCount}/{quizAttempts.length}) • {wrongSoalIds.size} soal perlu diulang
-                </p>
+        {/* ======================================================= */}
+        {/* TAB 4: AI TUTOR (MODE TUTOR STEP-BY-STEP, UPLOAD & CHAT) */}
+        {/* ======================================================= */}
+        {activeTab === 'ai' && (
+          <div className="space-y-3 animate-fadeIn">
+            {/* HEADER AI TUTOR + SAKLAR MODE TUTOR + RIWAYAT CHAT + API KEY */}
+            <div className={`p-4 space-y-3 ${glassCard}`}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 text-white shadow">
+                    <Bot className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-black leading-tight">AI Tutor OSN Geografi</h2>
+                    <p className="text-[11px] opacity-70 truncate max-w-[180px] sm:max-w-[260px]">{currentChatSession?.judul}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setShowChatHistoryDrawer(!showChatHistoryDrawer)}
+                    title="Riwayat Percakapan"
+                    className={`px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 ${glassSubCard}`}
+                  >
+                    <MessageSquare className="w-3.5 h-3.5 text-pink-500" />
+                    <span className="hidden sm:inline">Riwayat</span>
+                    <span className="text-[10px] font-mono opacity-75">({chatSessions.length})</span>
+                  </button>
+                  <button
+                    onClick={() => setShowApiModal(true)}
+                    className={`px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 ${glassSubCard}`}
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                    <span>{geminiApiKey ? 'API Aktif' : 'API Key'}</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-slate-900/5 dark:bg-white/5 border border-white/60 dark:border-white/10">
-                <button onClick={() => setLatihSubTab('kuis')}
-                  className={`py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer ${
-                    latihSubTab === 'kuis' ? 'bg-rose-500 text-white shadow' : 'opacity-70 hover:opacity-100'
-                  }`}>
-                  <HelpCircle className="w-3.5 h-3.5" /> Bank Soal
-                </button>
-                <button onClick={() => setLatihSubTab('tryout')}
-                  className={`py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer ${
-                    latihSubTab === 'tryout' ? 'bg-rose-500 text-white shadow' : 'opacity-70 hover:opacity-100'
-                  }`}>
-                  <ClipboardCheck className="w-3.5 h-3.5" /> Tryout Ujian
-                </button>
-                <button onClick={() => setLatihSubTab('kalkulator')}
-                  className={`py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer ${
-                    latihSubTab === 'kalkulator' ? 'bg-rose-500 text-white shadow' : 'opacity-70 hover:opacity-100'
-                  }`}>
-                  <Calculator className="w-3.5 h-3.5" /> 7 Kalkulator
+              {/* SAKLAR MODE TUTOR (SOCRATIC STEP-BY-STEP) VS JAWABAN LANGSUNG */}
+              <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-400/15">
+                <div className="flex items-center gap-2">
+                  {tutorSocraticMode
+                    ? <GraduationCap className="w-4 h-4 text-emerald-500 shrink-0" />
+                    : <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />}
+                  <span className="text-xs font-extrabold">
+                    {tutorSocraticMode ? 'Mode Tutor: Bimbing Step-by-Step' : 'Mode Langsung: Pembahasan Tuntas'}
+                  </span>
+                </div>
+                <button
+                  onClick={() => setTutorSocraticMode(!tutorSocraticMode)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition ${tutorSocraticMode ? 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/35' : 'bg-amber-500/20 text-amber-500 border border-amber-500/35'}`}
+                >
+                  {tutorSocraticMode ? 'Tutor ON' : 'Langsung ON'}
                 </button>
               </div>
             </div>
 
-            {latihSubTab === 'kuis' && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap gap-2">
-                  <select value={quizFilterKode}
-                    onChange={e => { setQuizFilterKode(e.target.value); setQuizIndex(0); setSelectedOption(null); }}
-                    className={`flex-1 px-3.5 py-2.5 rounded-2xl text-xs font-bold ${liquidInput}`}>
-                    <option value="ALL" className={darkMode ? 'bg-slate-900' : 'bg-white'}>Semua Sektor Materi OSN (A–M)</option>
-                    {SILABUS_LENGKAP.map(m => (
-                      <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
-                        [{m.kode}] {m.nama}
-                      </option>
-                    ))}
-                  </select>
-
-                  <button onClick={() => { setOnlyWrongFilter(!onlyWrongFilter); setQuizIndex(0); setSelectedOption(null); }}
-                    className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition ${
-                      onlyWrongFilter ? 'bg-rose-600 text-white shadow' : liquidInner
-                    }`}>
-                    <AlertCircle className="w-3.5 h-3.5" /> Soal Salah ({wrongSoalIds.size})
+            {/* DRAWER RIWAYAT CHAT TERSIMPAN */}
+            {showChatHistoryDrawer && (
+              <div className={`p-4 space-y-2.5 ${glassCard}`}>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black uppercase tracking-wider opacity-75">Riwayat Sesi Chat Tersimpan</span>
+                  <button onClick={createNewChatSession} className={`px-3 py-1.5 rounded-full text-xs flex items-center gap-1 ${primaryGradBtn}`}>
+                    <Plus className="w-3.5 h-3.5" /> Chat Baru
                   </button>
                 </div>
+                <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                  {chatSessions.map((sess) => (
+                    <div
+                      key={sess.id}
+                      className={`p-2.5 flex items-center justify-between gap-2 cursor-pointer transition ${sess.id === currentChatSession.id ? 'bg-pink-500/20 border border-pink-500/40 rounded-2xl' : glassSubCard}`}
+                      onClick={() => { setActiveChatId(sess.id); setShowChatHistoryDrawer(false); }}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold truncate">{sess.judul}</p>
+                        <p className="text-[10px] opacity-60">{sess.messages.length} pesan</p>
+                      </div>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); deleteChatSession(sess.id); }}
+                        className="p-1 opacity-50 hover:text-rose-500"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
-                {!currentQuestion ? (
-                  <div className={`rounded-[28px] p-8 text-center ${liquidCard}`}>
-                    <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2" />
-                    <p className="font-bold text-sm">Tidak Ada Soal pada Filter Ini</p>
+            {/* AREA PESAN CHAT DENGAN RENDERER TABEL & MARKDOWN RAPI */}
+            <div className={`p-4 h-[430px] overflow-y-auto space-y-4 ${glassCard}`}>
+              {chatMessages.map((msg, idx) => (
+                <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  {msg.role === 'user' ? (
+                    <div className="max-w-[85%] p-3.5 rounded-3xl rounded-br-md bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-md space-y-2">
+                      {msg.attachmentPreview && (
+                        <img src={msg.attachmentPreview} alt="Lampiran soal" className="max-h-44 rounded-2xl border border-white/30 object-contain" />
+                      )}
+                      {msg.attachmentName && !msg.attachmentPreview && (
+                        <div className="px-2.5 py-1.5 rounded-xl bg-white/20 text-[11px] font-bold flex items-center gap-1.5">
+                          <Paperclip className="w-3 h-3" /> {msg.attachmentName}
+                        </div>
+                      )}
+                      <p className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                    </div>
+                  ) : (
+                    <div className={`max-w-[94%] p-4 rounded-3xl rounded-bl-md ${glassSubCard}`}>
+                      <FormattedAIMessage content={msg.text} darkMode={darkMode} />
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {chatLoading && (
+                <div className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold text-pink-500 ${glassSubCard}`}>
+                  <Compass className="w-4 h-4 animate-spin" />
+                  <span>{tutorSocraticMode ? 'AI Tutor sedang menyiapkan langkah bimbingan...' : 'AI sedang menyusun pembahasan...'}</span>
+                </div>
+              )}
+              <div ref={chatEndRef} />
+            </div>
+
+            {/* PREVIEW LAMPIRAN GAMBAR / FILE SEBELUM DIKIRIM */}
+            {chatAttachment && (
+              <div className={`px-4 py-2.5 flex items-center justify-between ${glassSubCard}`}>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {chatAttachment.isImage ? (
+                    <img src={chatAttachment.previewUrl} alt="Preview" className="w-10 h-10 rounded-xl object-cover border border-pink-400/40" />
+                  ) : (
+                    <FileText className="w-5 h-5 text-pink-500 shrink-0" />
+                  )}
+                  <span className="text-xs font-bold truncate">{chatAttachment.name}</span>
+                </div>
+                <button onClick={() => setChatAttachment(null)} className="p-1 text-rose-500 hover:bg-rose-500/10 rounded-full">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            {/* FORM INPUT CHAT + TOMBOL UPLOAD GAMBAR/FILE */}
+            <form onSubmit={sendChatToAI} className="flex items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*,.txt,.csv,.md"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="Upload Foto Soal / Peta / File"
+                className={`p-3.5 rounded-full transition hover:scale-105 ${glassCard} text-pink-500`}
+              >
+                <Paperclip className="w-4 h-4" />
+              </button>
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder={tutorSocraticMode ? 'Tulis soal / jawaban langkahmu...' : 'Tanya materi atau soal OSN Geografi...'}
+                className={`flex-1 px-4 py-3.5 text-xs sm:text-sm outline-none ${glassInput}`}
+              />
+              <button type="submit" disabled={chatLoading} className={`p-3.5 rounded-full ${primaryGradBtn}`}>
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+
+            {showApiModal && (
+              <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+                <form onSubmit={saveGeminiKey} className={`w-full max-w-md p-6 space-y-4 ${glassCard}`}>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-black">Google Gemini API Key</h3>
+                    <button type="button" onClick={() => setShowApiModal(false)}><X className="w-4 h-4" /></button>
+                  </div>
+                  <p className="text-xs opacity-75">Masukkan API Key gratis dari Google AI Studio agar AI Tutor dapat menganalisis foto peta/soal dan membimbing semua topik OSN.</p>
+                  <input type="password" value={geminiApiKey} onChange={(e) => setGeminiApiKey(e.target.value)} placeholder="AIzaSy..." className={`w-full px-4 py-3 text-xs font-mono outline-none ${glassInput}`} />
+                  <button type="submit" className={`w-full py-3 rounded-full text-xs ${primaryGradBtn}`}>Simpan API Key</button>
+                </form>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ======================================================= */}
+        {/* TAB 5: SILABUS, CATATAN, LATIHAN & 7 KALKULATOR GEO     */}
+        {/* ======================================================= */}
+        {activeTab === 'silabus' && (
+          <div className="space-y-4 animate-fadeIn">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-black tracking-tight">Lab Geografi & Silabus</h2>
+              <span className="text-xs font-mono font-bold text-emerald-500">{totalJam} Jam Total</span>
+            </div>
+
+            <div className={`grid grid-cols-4 ${glassPillGroup}`}>
+              {[
+                { id: 'silabus', label: 'Silabus' },
+                { id: 'latihan', label: 'Latihan' },
+                { id: 'lab', label: '7 Rumus' },
+                { id: 'catatan', label: 'Catatan' },
+              ].map(t => (
+                <button
+                  key={t.id}
+                  onClick={() => setActiveToolTab(t.id)}
+                  className={`py-2 text-xs font-extrabold rounded-full transition-all ${activeToolTab === t.id ? (darkMode ? 'bg-white text-slate-900 shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {activeToolTab === 'silabus' && (
+              <div className="space-y-2.5">
+                {jamPerMateri.map(m => {
+                  const isOpen = expandedSilabus === m.kode;
+                  return (
+                    <div key={m.kode} className={`overflow-hidden ${glassCard}`}>
+                      <button onClick={() => setExpandedSilabus(isOpen ? null : m.kode)} className="w-full p-4 flex items-center justify-between text-left">
+                        <div className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-2xl flex items-center justify-center text-xs font-black text-white shadow" style={{ backgroundColor: m.color }}>
+                            {m.kode}
+                          </span>
+                          <div>
+                            <p className="text-xs sm:text-sm font-extrabold">{m.nama}</p>
+                            <p className="text-[11px] opacity-70">{m.subSelesai}/{m.subTotal} submateri • {m.jam}j / {m.targetJam}j</p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-mono font-black text-pink-500">{m.persen}%</span>
+                      </button>
+                      {isOpen && (
+                        <div className="px-4 pb-4 pt-2 border-t border-slate-400/15 space-y-2">
+                          {m.submateri.map((sub, i) => {
+                            const checked = submateriDone.some(s => s.kode_materi === m.kode && s.submateri_judul === sub);
+                            return (
+                              <button key={i} onClick={() => toggleSubmateri(m.kode, sub)} className="w-full flex items-center gap-2.5 text-left text-xs py-1">
+                                {checked ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> : <Circle className="w-4 h-4 text-pink-500 shrink-0" />}
+                                <span className={checked ? 'line-through opacity-50' : ''}>{sub}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {activeToolTab === 'latihan' && (
+              <div className={`p-5 space-y-4 ${glassCard}`}>
+                {!quizStarted ? (
+                  <>
+                    <h3 className="text-base font-black">Bank Soal Latihan OSN</h3>
+                    <select value={quizFilterKode} onChange={(e) => setQuizFilterKode(e.target.value)} className={`w-full px-3.5 py-3 text-xs font-bold outline-none ${glassInput}`}>
+                      <option value="SEMUA" className="text-slate-900">Semua Sektor (A - M)</option>
+                      {SILABUS_LENGKAP.map(m => <option key={m.kode} value={m.kode} className="text-slate-900">Bab {m.kode} - {m.nama}</option>)}
+                    </select>
+                    <button onClick={startQuiz} className={`w-full py-3.5 rounded-full text-sm ${primaryGradBtn}`}>Mulai Simulasi Soal</button>
+                  </>
+                ) : quizFinished ? (
+                  <div className="text-center py-6 space-y-3">
+                    <Trophy className="w-12 h-12 text-amber-400 mx-auto" />
+                    <p className="text-3xl font-black text-pink-500">{quizAnswers.filter(a => a.isCorrect).length} / {quizQuestions.length}</p>
+                    <button onClick={() => setQuizStarted(false)} className={`px-6 py-2.5 rounded-full text-xs ${primaryGradBtn}`}>Selesai</button>
                   </div>
                 ) : (
-                  <div className={`rounded-[28px] p-5 sm:p-6 space-y-4 ${liquidCard}`}>
-                    <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 font-mono font-bold text-xs">
-                        Sektor {currentQuestion.kode} • Soal #{currentQuestion.id}
-                      </span>
-                      <span className="text-xs font-mono opacity-65">
-                        {(quizIndex % filteredQuestions.length) + 1} / {filteredQuestions.length}
-                      </span>
-                    </div>
-
-                    <p className="text-sm sm:text-base font-bold leading-relaxed">{currentQuestion.tanya}</p>
-
-                    <div className="space-y-2.5">
-                      {currentQuestion.opsi.map((teksOpsi, idx) => {
-                        const huruf = ['A', 'B', 'C', 'D'][idx];
-                        let styleClass = liquidInner;
-                        if (selectedOption !== null) {
-                          if (idx === currentQuestion.jawaban) {
-                            styleClass = 'bg-emerald-500/25 border border-emerald-500 text-emerald-950 dark:text-emerald-200 font-bold';
-                          } else if (idx === selectedOption) {
-                            styleClass = 'bg-rose-500/25 border border-rose-500 text-rose-950 dark:text-rose-200';
-                          } else {
-                            styleClass = `${liquidInner} opacity-55`;
-                          }
+                  <div className="space-y-3">
+                    <span className="text-xs font-mono font-bold text-pink-500">Soal {quizCurrentIdx + 1}/{quizQuestions.length} • Bab {quizQuestions[quizCurrentIdx].kode}</span>
+                    <p className="text-xs sm:text-sm font-bold leading-relaxed">{quizQuestions[quizCurrentIdx].tanya}</p>
+                    <div className="space-y-2">
+                      {quizQuestions[quizCurrentIdx].opsi.map((opt, idx) => {
+                        const isPicked = quizSelectedOpt === idx;
+                        const isRight = idx === quizQuestions[quizCurrentIdx].jawaban;
+                        let cls = glassSubCard;
+                        if (quizSelectedOpt !== null) {
+                          if (isRight) cls = 'bg-emerald-500/20 border border-emerald-500 text-emerald-500 rounded-2xl';
+                          else if (isPicked) cls = 'bg-rose-500/20 border border-rose-500 text-rose-500 rounded-2xl';
                         }
-
                         return (
-                          <button key={idx} onClick={() => handleAnswerQuiz(idx)}
-                            className={`w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm flex items-start gap-3 transition cursor-pointer ${styleClass}`}>
-                            <span className="w-6 h-6 rounded-lg bg-slate-900/10 dark:bg-white/10 font-mono font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                              {huruf}
-                            </span>
-                            <span className="leading-relaxed">{teksOpsi}</span>
+                          <button key={idx} disabled={quizSelectedOpt !== null} onClick={() => handleQuizAnswer(idx)} className={`w-full p-3 text-left text-xs ${cls}`}>
+                            {opt}
                           </button>
                         );
                       })}
                     </div>
-
-                    {selectedOption !== null && (
-                      <div className="p-4 rounded-2xl bg-sky-500/15 border border-sky-500/30 space-y-2">
-                        <p className="text-xs font-extrabold text-sky-900 dark:text-sky-300">
-                          {selectedOption === currentQuestion.jawaban ? '✓ Benar! (+15 XP)' : '✕ Kurang Tepat — Pembahasan:'}
-                        </p>
-                        <p className="text-xs leading-relaxed opacity-90">{currentQuestion.bahas}</p>
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          <button onClick={handleNextQuestion}
-                            className="px-5 py-2.5 bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs rounded-full inline-flex items-center gap-1.5 cursor-pointer transition">
-                            Soal Berikutnya <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                          <button onClick={() => {
-                            setShowAiModal(true);
-                            handleSendAiMessage(`Tolong jelaskan lebih dalam konsep soal OSN Geografi ini: "${currentQuestion.tanya}"`);
-                          }}
-                            className={`px-4 py-2.5 text-xs font-bold rounded-full inline-flex items-center gap-1.5 cursor-pointer ${liquidInner}`}>
-                            <Bot className="w-3.5 h-3.5 text-rose-500" /> Tanya Mentor AI
-                          </button>
-                        </div>
+                    {quizSelectedOpt !== null && (
+                      <div className={`p-3 text-xs ${glassSubCard}`}>
+                        <p className="font-bold text-emerald-500 mb-1">Pembahasan:</p>
+                        <p>{quizQuestions[quizCurrentIdx].bahas}</p>
+                        <button onClick={nextQuizQuestion} className={`mt-3 w-full py-2.5 rounded-full text-xs ${primaryGradBtn}`}>Lanjut →</button>
                       </div>
                     )}
                   </div>
@@ -3769,293 +2951,247 @@ export default function App() {
               </div>
             )}
 
-            {latihSubTab === 'tryout' && (
-              <div className="space-y-4">
-                {!tryoutActive && !tryoutFinished && (
-                  <div className={`rounded-[28px] p-6 text-center space-y-3 ${liquidCard}`}>
-                    <ClipboardCheck className="w-12 h-12 text-rose-500 mx-auto" />
-                    <h3 className="font-extrabold text-base">Simulasi Paket Tryout OSN (15 Soal • 15 Menit)</h3>
-                    <p className="text-xs opacity-70 max-w-md mx-auto">
-                      Skor simulasi otomatis tercatat di grafik <strong>Riwayat Tryout</strong> di menu Markas (+20 XP per jawaban benar).
-                    </p>
-                    <button onClick={startTryout}
-                      className="px-6 py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white font-extrabold text-xs rounded-full shadow-lg cursor-pointer transition">
-                      Mulai Simulasi Tryout Sekarang
+            {activeToolTab === 'lab' && (
+              <div className={`p-5 space-y-4 ${glassCard}`}>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { id: 'skala', label: 'Skala & CI' },
+                    { id: 'lereng', label: 'Lereng' },
+                    { id: 'braak', label: 'Suhu Ketinggian' },
+                    { id: 'iklim', label: 'Schmidt-Ferguson' },
+                    { id: 'demografi', label: 'Dependency Ratio' },
+                    { id: 'weber', label: 'Indeks Weber' },
+                    { id: 'titikhenti', label: 'Titik Henti' },
+                  ].map(c => (
+                    <button key={c.id} onClick={() => setCalcSubTab(c.id)} className={`px-3 py-1.5 rounded-full text-xs font-bold ${calcSubTab === c.id ? 'bg-pink-500 text-white shadow' : glassSubCard}`}>
+                      {c.label}
                     </button>
+                  ))}
+                </div>
+
+                {calcSubTab === 'skala' && (
+                  <div className="space-y-3 text-xs">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="font-bold opacity-70 block mb-1">Penyebut Skala</label>
+                        <input type="number" value={skalaPenyebut} onChange={(e) => setSkalaPenyebut(Number(e.target.value) || 1)} className={`w-full px-3 py-2 font-mono ${glassInput}`} />
+                      </div>
+                      <div>
+                        <label className="font-bold opacity-70 block mb-1">Jarak di Peta (cm)</label>
+                        <input type="number" value={jarakPetaCm} onChange={(e) => setJarakPetaCm(Number(e.target.value) || 0)} className={`w-full px-3 py-2 font-mono ${glassInput}`} />
+                      </div>
+                    </div>
+                    <div className={`p-4 space-y-1 font-mono ${glassSubCard}`}>
+                      <p>Jarak Lapangan: <strong className="text-pink-500">{((jarakPetaCm * skalaPenyebut) / 100000).toFixed(2)} km</strong></p>
+                      <p>Contour Interval (CI): <strong className="text-emerald-500">{(skalaPenyebut / 2000).toFixed(1)} meter</strong></p>
+                    </div>
                   </div>
                 )}
 
-                {tryoutActive && (
-                  <div className="space-y-4">
-                    <div className={`sticky top-16 z-10 rounded-full px-5 py-3 flex items-center justify-between ${liquidCard}`}>
-                      <span className="text-xs font-bold">
-                        Terjawab: {Object.keys(tryoutAnswers).length} / {tryoutQuestions.length}
-                      </span>
-                      <span className="font-mono font-black text-base text-rose-500">
-                        ⏱ {formatTime(tryoutSecsLeft)}
-                      </span>
-                      <button onClick={finishTryout}
-                        className="px-4 py-1.5 bg-rose-500 text-white font-bold text-xs rounded-full cursor-pointer">
-                        Kumpulkan
-                      </button>
+                {calcSubTab === 'lereng' && (
+                  <div className="space-y-3 text-xs">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div><label className="font-bold opacity-70 block mb-1">Kontur 1 (m)</label><input type="number" value={konturAwal} onChange={(e) => setKonturAwal(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                      <div><label className="font-bold opacity-70 block mb-1">Kontur 2 (m)</label><input type="number" value={konturAkhir} onChange={(e) => setKonturAkhir(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                      <div><label className="font-bold opacity-70 block mb-1">Jarak (cm)</label><input type="number" value={jarakKonturCm} onChange={(e) => setJarakKonturCm(Number(e.target.value) || 1)} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
                     </div>
-
-                    {tryoutQuestions.map((q, qIdx) => (
-                      <div key={q.id} className={`rounded-[28px] p-5 space-y-3 ${liquidCard}`}>
-                        <p className="text-xs font-mono font-bold text-rose-500">
-                          Soal {qIdx + 1} • Sektor {q.kode}
-                        </p>
-                        <p className="text-xs sm:text-sm font-bold leading-relaxed">{q.tanya}</p>
-                        <div className="space-y-2">
-                          {q.opsi.map((op, oIdx) => {
-                            const chosen = tryoutAnswers[qIdx] === oIdx;
-                            return (
-                              <button key={oIdx}
-                                onClick={() => setTryoutAnswers({ ...tryoutAnswers, [qIdx]: oIdx })}
-                                className={`w-full p-3 rounded-2xl text-left text-xs flex items-center gap-2.5 cursor-pointer transition ${
-                                  chosen ? 'bg-rose-500 text-white font-bold' : liquidInner
-                                }`}>
-                                <span className="font-mono font-bold">{['A', 'B', 'C', 'D'][oIdx]}.</span>
-                                <span>{op}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
+                    <div className={`p-4 font-mono ${glassSubCard}`}>
+                      {(() => {
+                        const dh = Math.abs(konturAkhir - konturAwal);
+                        const d = (jarakKonturCm * skalaPenyebut) / 100;
+                        const persen = d > 0 ? ((dh / d) * 100).toFixed(2) : 0;
+                        return <p>Kemiringan Lereng: <strong className="text-pink-500">{persen}%</strong> (Δh = {dh}m, d = {d}m)</p>;
+                      })()}
+                    </div>
                   </div>
                 )}
 
-                {tryoutFinished && (() => {
-                  const benar = tryoutQuestions.filter((q, idx) => tryoutAnswers[idx] === q.jawaban).length;
-                  const skor = Math.round((benar / tryoutQuestions.length) * 100);
-                  const babSalah = [...new Set(tryoutQuestions.filter((q, idx) => tryoutAnswers[idx] !== q.jawaban).map(q => q.kode))];
-                  return (
-                    <div className="space-y-4">
-                      <div className={`rounded-[28px] p-6 text-center space-y-3 ${liquidCard}`}>
-                        <Trophy className="w-12 h-12 text-amber-500 mx-auto" />
-                        <h3 className="font-extrabold text-lg">Hasil Simulasi Tryout OSN</h3>
-                        <p className="text-4xl font-black text-rose-500">{skor} / 100</p>
-                        <p className="text-xs opacity-75">
-                          Benar {benar} dari {tryoutQuestions.length} soal • Bab perlu diperkuat:{' '}
-                          <strong>{babSalah.length > 0 ? babSalah.join(', ') : 'Sempurna!'}</strong>
-                        </p>
-                        <button onClick={startTryout}
-                          className="px-5 py-2.5 bg-rose-500 text-white font-bold text-xs rounded-full cursor-pointer">
-                          Ulangi Paket Tryout Baru
-                        </button>
-                      </div>
+                {calcSubTab === 'braak' && (
+                  <div className="space-y-3 text-xs">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div><label className="font-bold opacity-70 block mb-1">Tinggi Awal (m)</label><input type="number" value={elevasiAwal} onChange={(e) => setElevasiAwal(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                      <div><label className="font-bold opacity-70 block mb-1">Suhu Awal (°C)</label><input type="number" value={suhuAwal} onChange={(e) => setSuhuAwal(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                      <div><label className="font-bold opacity-70 block mb-1">Tinggi Target (m)</label><input type="number" value={elevasiTarget} onChange={(e) => setElevasiTarget(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
                     </div>
-                  );
-                })()}
+                    <div className={`p-4 font-mono ${glassSubCard}`}>
+                      <p>Suhu Target: <strong className="text-pink-500">{(suhuAwal - 0.6 * ((elevasiTarget - elevasiAwal) / 100)).toFixed(2)} °C</strong></p>
+                    </div>
+                  </div>
+                )}
+
+                {calcSubTab === 'iklim' && (
+                  <div className="space-y-3 text-xs">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div><label className="font-bold opacity-70 block mb-1">Bulan Kering (&lt;60mm)</label><input type="number" value={sfBulanKering} onChange={(e) => setSfBulanKering(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                      <div><label className="font-bold opacity-70 block mb-1">Bulan Basah (&gt;100mm)</label><input type="number" value={sfBulanBasah} onChange={(e) => setSfBulanBasah(Number(e.target.value) || 1)} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                    </div>
+                    <div className={`p-4 font-mono ${glassSubCard}`}>
+                      <p>Nilai Q: <strong className="text-pink-500">{((sfBulanKering / (sfBulanBasah || 1)) * 100).toFixed(1)}%</strong></p>
+                    </div>
+                  </div>
+                )}
+
+                {calcSubTab === 'demografi' && (
+                  <div className="space-y-3 text-xs">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div><label className="font-bold opacity-70 block mb-1">0-14 Thn</label><input type="number" value={pendudukMuda} onChange={(e) => setPendudukMuda(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                      <div><label className="font-bold opacity-70 block mb-1">15-64 Thn</label><input type="number" value={pendudukProduktif} onChange={(e) => setPendudukProduktif(Number(e.target.value) || 1)} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                      <div><label className="font-bold opacity-70 block mb-1">&ge;65 Thn</label><input type="number" value={pendudukTua} onChange={(e) => setPendudukTua(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                    </div>
+                    <div className={`p-4 font-mono ${glassSubCard}`}>
+                      <p>Dependency Ratio: <strong className="text-pink-500">{(((pendudukMuda + pendudukTua) / (pendudukProduktif || 1)) * 100).toFixed(2)}</strong></p>
+                    </div>
+                  </div>
+                )}
+
+                {calcSubTab === 'weber' && (
+                  <div className="space-y-3 text-xs">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div><label className="font-bold opacity-70 block mb-1">Berat Bahan Baku</label><input type="number" value={beratBahanBaku} onChange={(e) => setBeratBahanBaku(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                      <div><label className="font-bold opacity-70 block mb-1">Berat Produk Jadi</label><input type="number" value={beratProdukJadi} onChange={(e) => setBeratProdukJadi(Number(e.target.value) || 1)} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                    </div>
+                    <div className={`p-4 font-mono ${glassSubCard}`}>
+                      {(() => {
+                        const im = (beratBahanBaku / (beratProdukJadi || 1)).toFixed(2);
+                        return <p>Indeks Material: <strong className="text-pink-500">{im}</strong> ({im > 1 ? 'Dekat Bahan Baku' : 'Dekat Pasar'})</p>;
+                      })()}
+                    </div>
+                  </div>
+                )}
+
+                {calcSubTab === 'titikhenti' && (
+                  <div className="space-y-3 text-xs">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div><label className="font-bold opacity-70 block mb-1">Pop. Besar (A)</label><input type="number" value={popKotaA} onChange={(e) => setPopKotaA(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                      <div><label className="font-bold opacity-70 block mb-1">Pop. Kecil (B)</label><input type="number" value={popKotaB} onChange={(e) => setPopKotaB(Number(e.target.value) || 1)} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                      <div><label className="font-bold opacity-70 block mb-1">Jarak (km)</label><input type="number" value={jarakABKm} onChange={(e) => setJarakABKm(Number(e.target.value))} className={`w-full px-3 py-2 font-mono ${glassInput}`} /></div>
+                    </div>
+                    <div className={`p-4 font-mono ${glassSubCard}`}>
+                      <p>Titik Henti dari Kota B: <strong className="text-pink-500">{(jarakABKm / (1 + Math.sqrt(popKotaA / (popKotaB || 1)))).toFixed(2)} km</strong></p>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
-            {latihSubTab === 'kalkulator' && (
-              <div className="space-y-4">
-                <div className={`rounded-[28px] p-5 space-y-3 ${liquidCard}`}>
-                  <h3 className="font-extrabold text-sm text-rose-500">1. Kalkulator Skala & Jarak Peta</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Penyebut Skala (1 : ...)</label>
-                      <input type="number" value={calcSkala} onChange={e => setCalcSkala(e.target.value)}
-                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Jarak pada Peta (cm)</label>
-                      <input type="number" step="0.1" value={calcJarakPeta} onChange={e => setCalcJarakPeta(e.target.value)}
-                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${liquidInput}`} />
-                    </div>
+            {activeToolTab === 'catatan' && (
+              <div className={`p-5 space-y-3 ${glassCard}`}>
+                <form onSubmit={handleAddNote} className="space-y-2">
+                  <div className="flex gap-2">
+                    <select value={activeNoteKode} onChange={(e) => setActiveNoteKode(e.target.value)} className={`px-3 py-2 text-xs font-bold outline-none ${glassInput}`}>
+                      {SILABUS_LENGKAP.map(m => <option key={m.kode} value={m.kode} className="text-slate-900">{m.kode}</option>)}
+                    </select>
+                    <input type="text" required value={noteTitle} onChange={(e) => setNoteTitle(e.target.value)} placeholder="Judul catatan / ringkasan..." className={`flex-1 px-3 py-2 text-xs outline-none ${glassInput}`} />
                   </div>
-                  <div className={`p-3.5 rounded-2xl flex items-center justify-between ${liquidInner}`}>
-                    <span className="text-xs font-semibold">Jarak Sebenarnya di Lapangan:</span>
-                    <span className="font-mono font-black text-base text-rose-500">{jarakSebenarnyaKm} km</span>
-                  </div>
-                </div>
-
-                <div className={`rounded-[28px] p-5 space-y-3 ${liquidCard}`}>
-                  <h3 className="font-extrabold text-sm text-rose-500">2. Kalkulator Kontur (CI) & Kemiringan Lereng</h3>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Skala Peta</label>
-                      <input type="number" value={calcKonturSkala} onChange={e => setCalcKonturSkala(e.target.value)}
-                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${liquidInput}`} />
+                  <textarea rows="2" value={noteSummary} onChange={(e) => setNoteSummary(e.target.value)} placeholder="Tulis poin penting..." className={`w-full px-3 py-2 text-xs outline-none ${glassInput}`} />
+                  <button type="submit" className={`w-full py-2.5 rounded-full text-xs ${primaryGradBtn}`}>Simpan Catatan</button>
+                </form>
+                <div className="space-y-2 pt-2">
+                  {materiNotes.map(n => (
+                    <div key={n.id} className={`p-3 flex justify-between items-start ${glassSubCard}`}>
+                      <div>
+                        <span className="text-[10px] font-mono font-bold text-pink-500">Bab {n.kode_materi}</span>
+                        <p className="text-xs font-bold">{n.judul}</p>
+                        <p className="text-[11px] opacity-75 mt-1">{n.ringkasan}</p>
+                      </div>
+                      <button onClick={() => deleteNote(n.id)} className="opacity-50 hover:text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Selisih Kontur</label>
-                      <input type="number" value={calcBedaKontur} onChange={e => setCalcBedaKontur(e.target.value)}
-                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Jarak Peta (cm)</label>
-                      <input type="number" step="0.1" value={calcKonturJP} onChange={e => setCalcKonturJP(e.target.value)}
-                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                  </div>
-                  <div className={`p-3.5 rounded-2xl grid grid-cols-3 gap-2 text-center ${liquidInner}`}>
-                    <div>
-                      <p className="text-[10px] font-mono opacity-65">Contour Interval</p>
-                      <p className="font-mono font-black text-sm text-rose-500">{contourIntervalM} m</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-mono opacity-65">Lereng (%)</p>
-                      <p className="font-mono font-black text-sm text-sky-500">{slopePct}%</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-mono opacity-65">Sudut (°)</p>
-                      <p className="font-mono font-black text-sm text-amber-500">{slopeDeg}°</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={`rounded-[28px] p-5 space-y-3 ${liquidCard}`}>
-                  <h3 className="font-extrabold text-sm text-rose-500">3. Kalkulator Klasifikasi Iklim Schmidt-Ferguson</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Bulan Kering (&lt;60mm)</label>
-                      <input type="number" step="0.1" value={sfBulanKering} onChange={e => setSfBulanKering(e.target.value)}
-                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Bulan Basah (&gt;100mm)</label>
-                      <input type="number" step="0.1" value={sfBulanBasah} onChange={e => setSfBulanBasah(e.target.value)}
-                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                  </div>
-                  <div className={`p-3.5 rounded-2xl flex items-center justify-between ${liquidInner}`}>
-                    <div>
-                      <p className="font-extrabold text-sm text-rose-500">{sfResult.kode}</p>
-                      <p className="text-xs opacity-75">{sfResult.ket}</p>
-                    </div>
-                    <span className="font-mono font-black text-sm px-3 py-1 rounded-xl bg-amber-500/15 text-amber-600">
-                      Q = {sfRatioQ}%
-                    </span>
-                  </div>
-                </div>
-
-                <div className={`rounded-[28px] p-5 space-y-3 ${liquidCard}`}>
-                  <h3 className="font-extrabold text-sm text-rose-500">4. Kalkulator Agroklimat Oldeman</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Bulan Basah (&gt;200mm)</label>
-                      <input type="number" max="12" min="0" value={oldemanBB} onChange={e => setOldemanBB(e.target.value)}
-                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Bulan Kering (&lt;100mm)</label>
-                      <input type="number" max="12" min="0" value={oldemanBK} onChange={e => setOldemanBK(e.target.value)}
-                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                  </div>
-                  <div className={`p-3.5 rounded-2xl space-y-1 ${liquidInner}`}>
-                    <p className="font-extrabold text-sm text-rose-500">{oldemanResult.zona}</p>
-                    <p className="text-xs opacity-80">{oldemanResult.tanam}</p>
-                  </div>
-                </div>
-
-                <div className={`rounded-[28px] p-5 space-y-3 ${liquidCard}`}>
-                  <h3 className="font-extrabold text-sm text-rose-500">5. Kalkulator Titik Henti Wilayah (Breaking Point)</h3>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Jarak A–B (km)</label>
-                      <input type="number" value={bpJarakAB} onChange={e => setBpJarakAB(e.target.value)}
-                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Penduduk A</label>
-                      <input type="number" value={bpPendudukA} onChange={e => setBpPendudukA(e.target.value)}
-                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Penduduk B</label>
-                      <input type="number" value={bpPendudukB} onChange={e => setBpPendudukB(e.target.value)}
-                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                  </div>
-                  <div className={`p-3.5 rounded-2xl flex items-center justify-between ${liquidInner}`}>
-                    <span className="text-xs font-semibold">Titik Henti dari Kota Kecil:</span>
-                    <span className="font-mono font-black text-base text-rose-500">{titikHentiKm} km</span>
-                  </div>
-                </div>
-
-                <div className={`rounded-[28px] p-5 space-y-3 ${liquidCard}`}>
-                  <h3 className="font-extrabold text-sm text-rose-500">6. Kalkulator Lokasi Industri Alfred Weber</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Berat Bahan Baku (ton)</label>
-                      <input type="number" step="0.1" value={weberBahanBaku} onChange={e => setWeberBahanBaku(e.target.value)}
-                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Berat Produk Jadi (ton)</label>
-                      <input type="number" step="0.1" value={weberProdukJadi} onChange={e => setWeberProdukJadi(e.target.value)}
-                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                  </div>
-                  <div className={`p-3.5 rounded-2xl space-y-1 ${liquidInner}`}>
-                    <p className="font-extrabold text-sm text-rose-500">Indeks Material (IM) = {indeksMaterial}</p>
-                    <p className="text-xs opacity-80">{orientasiWeber}</p>
-                  </div>
-                </div>
-
-                <div className={`rounded-[28px] p-5 space-y-3 ${liquidCard}`}>
-                  <h3 className="font-extrabold text-sm text-rose-500">7. Kalkulator Rasio Ketergantungan (Dependency Ratio)</h3>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Usia 0–14</label>
-                      <input type="number" value={demoMuda} onChange={e => setDemoMuda(e.target.value)}
-                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Usia 15–64</label>
-                      <input type="number" value={demoProduktif} onChange={e => setDemoProduktif(e.target.value)}
-                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Usia ≥65</label>
-                      <input type="number" value={demoTua} onChange={e => setDemoTua(e.target.value)}
-                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${liquidInput}`} />
-                    </div>
-                  </div>
-                  <div className={`p-3.5 rounded-2xl flex items-center justify-between ${liquidInner}`}>
-                    <span className="text-xs font-semibold">Rasio Ketergantungan (per 100 produktif):</span>
-                    <span className="font-mono font-black text-base text-sky-500">{dependencyRatio}</span>
-                  </div>
+                  ))}
                 </div>
               </div>
             )}
           </div>
         )}
-      </main>
 
-      {/* FLOATING iOS LIQUID GLASS PILL NAVBAR ALA ALFAR */}
-      <nav className="fixed bottom-3 inset-x-0 z-30 px-2 sm:px-4">
-        <div className={`max-w-lg mx-auto flex justify-around items-center px-2 py-2 rounded-full backdrop-blur-2xl border shadow-[0_12px_40px_rgba(31,38,135,0.16)] ${
-          darkMode
-            ? 'bg-slate-900/65 border-white/20'
-            : 'bg-white/60 border-white/95'
-        }`}>
+        {/* ======================================================= */}
+        {/* TAB 6: SCHEDULE & COUNTDOWN HARI-H OSN                  */}
+        {/* ======================================================= */}
+        {activeTab === 'jadwal' && (
+          <div className="space-y-4 animate-fadeIn">
+            <h2 className="text-xl font-black tracking-tight">Jadwal & Countdown OSN</h2>
+
+            <div className="grid grid-cols-2 gap-3">
+              {eventsOsn.map(ev => {
+                const cd = getHitungMundur(ev.tanggal_target);
+                return (
+                  <div key={ev.id} className={`p-4 ${glassCard}`}>
+                    <div className="flex justify-between items-start">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-500">{ev.status}</span>
+                      <button onClick={() => startEditEvent(ev)} className="opacity-60 hover:text-pink-500"><Pencil className="w-3 h-3" /></button>
+                    </div>
+                    <p className="text-xs font-extrabold mt-2">{ev.nama_event}</p>
+                    {editingEventId === ev.id ? (
+                      <div className="mt-2 space-y-1.5">
+                        <input type="date" value={editEventTanggal} onChange={(e) => setEditEventTanggal(e.target.value)} className={`w-full px-2 py-1 text-xs ${glassInput}`} />
+                        <button onClick={() => saveEditEvent(ev.id)} className="w-full py-1 rounded-full bg-emerald-500 text-white text-[11px] font-bold">Simpan</button>
+                      </div>
+                    ) : (
+                      <>
+                        <p className="text-xl font-black font-mono text-pink-500 mt-1">{cd.lewat ? 'Selesai' : `${cd.hari} Hari`}</p>
+                        <p className="text-[10px] opacity-65">{ev.tanggal_target}</p>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className={`p-5 space-y-3 ${glassCard}`}>
+              <p className="text-xs font-black uppercase tracking-wider opacity-75">Jadwal Belajar Mingguan</p>
+              <div className="flex gap-1.5 overflow-x-auto pb-1">
+                {HARI_LIST.map(h => (
+                  <button key={h} onClick={() => setSelectedHari(h)} className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${selectedHari === h ? 'bg-pink-500 text-white shadow' : glassSubCard}`}>
+                    {h}
+                  </button>
+                ))}
+              </div>
+              <form onSubmit={handleAddJadwal} className="flex gap-2">
+                <select value={newJadwalKode} onChange={(e) => setNewJadwalKode(e.target.value)} className={`px-2.5 py-2 text-xs font-bold outline-none ${glassInput}`}>
+                  {SILABUS_LENGKAP.map(m => <option key={m.kode} value={m.kode} className="text-slate-900">{m.kode}</option>)}
+                </select>
+                <input type="time" value={newJadwalJam} onChange={(e) => setNewJadwalJam(e.target.value)} className={`px-2.5 py-2 text-xs font-mono outline-none ${glassInput}`} />
+                <input type="text" value={newJadwalTopik} onChange={(e) => setNewJadwalTopik(e.target.value)} placeholder="Fokus topik..." className={`flex-1 px-3 py-2 text-xs outline-none ${glassInput}`} />
+                <button type="submit" className={`p-2 rounded-2xl ${primaryGradBtn}`}><Plus className="w-4 h-4" /></button>
+              </form>
+              <div className="space-y-2">
+                {jadwalMingguan.filter(j => j.hari === selectedHari).map(j => (
+                  <div key={j.id} className={`p-3 flex items-center justify-between ${glassSubCard}`}>
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-xs font-mono font-bold text-pink-500">{j.jam_mulai?.slice(0, 5)}</span>
+                      <span className="text-xs font-bold">[{j.kode_materi}] {j.topik_fokus}</span>
+                    </div>
+                    <button onClick={() => deleteJadwal(j.id)} className="opacity-50 hover:text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ======================================================= */}
+      {/* FLOATING BOTTOM LIQUID GLASS DOCK ALA ALFAR             */}
+      {/* ======================================================= */}
+      <nav className="fixed bottom-4 inset-x-0 z-40 px-3 flex justify-center pointer-events-none">
+        <div className={`pointer-events-auto flex items-center justify-around w-full max-w-md px-2 py-2 rounded-full ${darkMode ? 'bg-[#14182e]/85 border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.25)]' : 'bg-white/80 border border-white/95 shadow-[0_12px_36px_rgba(120,70,150,0.18),inset_0_1.5px_1px_rgba(255,255,255,1)]'} backdrop-blur-2xl`}>
           {[
-            { id: 'markas', label: 'Markas', icon: Compass },
-            { id: 'ekspedisi', label: 'Timer', icon: Clock },
-            { id: 'latih', label: 'Scores', icon: BarChart3 },
-            { id: 'kartu', label: 'Flash', icon: Layers },
-            { id: 'silabus', label: 'Silabus', icon: ListChecks },
-            { id: 'rencana', label: 'Jadwal', icon: CalendarDays },
-          ].map(tab => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
+            { id: 'timer', label: 'Timer', icon: Clock },
+            { id: 'scores', label: 'Scores', icon: BarChart3 },
+            { id: 'flash', label: 'Flash', icon: Layers },
+            { id: 'ai', label: 'AI Tutor', icon: Bot },
+            { id: 'silabus', label: 'Silabus', icon: Compass },
+            { id: 'jadwal', label: 'Schedule', icon: Calendar },
+          ].map((nav) => {
+            const IconComp = nav.icon;
+            const isActive = activeTab === nav.id;
             return (
-              <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                className={`flex flex-col items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full transition-all cursor-pointer ${
-                  active
-                    ? darkMode
-                      ? 'bg-white/15 text-rose-400 font-extrabold shadow-inner border border-white/25'
-                      : 'bg-white/90 text-rose-600 font-extrabold shadow-md border border-white'
-                    : 'opacity-65 hover:opacity-100'
-                }`}>
-                <Icon className="w-4 h-4" />
-                <span className="text-[9.5px] sm:text-[10px] mt-0.5 tracking-tight">{tab.label}</span>
+              <button
+                key={nav.id}
+                onClick={() => setActiveTab(nav.id)}
+                className={`flex flex-col items-center justify-center py-1.5 px-2.5 sm:px-3.5 rounded-full transition-all duration-200 ${isActive ? (darkMode ? 'bg-white/15 text-pink-400 scale-105 shadow-inner' : 'bg-gradient-to-b from-pink-50 to-pink-100/80 text-pink-600 scale-105 shadow-sm border border-pink-200/70') : 'opacity-70 hover:opacity-100'}`}
+              >
+                <IconComp className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+                <span className="text-[10px] font-extrabold mt-0.5">{nav.label}</span>
               </button>
             );
           })}
