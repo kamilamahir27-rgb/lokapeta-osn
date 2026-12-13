@@ -6,7 +6,7 @@ import {
   Flame, Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
   Pencil, Check, X, SkipForward, Coffee,
   Trophy, CloudCheck, RotateCw, BarChart3, Brain, Calculator, HelpCircle, ArrowRight,
-  Sliders, Link2, FileText, Medal, Shuffle, ChevronDown, ChevronUp
+  Sliders, Link2, FileText, Medal, Shuffle, Bot, Send, CalendarDays, ClipboardCheck, AlertCircle
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -63,6 +63,8 @@ const SILABUS_LENGKAP = [
     submateri: ['Unsur peta, skala & perhitungan jarak', 'Proyeksi peta & sistem koordinat', 'Peta topografi & garis kontur', 'Penginderaan jauh (Inderaja) & SIG', 'Interpretasi data grafis & diagram']
   },
 ];
+
+const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
 const STARTER_FLASHCARDS = [
   { kode_materi: 'A', depan: 'Apa perbedaan utama kondisi El Niño vs La Niña di wilayah Indonesia?', belakang: 'El Niño: Suhu muka laut Pasifik Timur menghangat, tekanan udara di Indonesia naik → kemarau panjang / kekeringan. La Niña: Pasifik Timur mendingin, uap air menumpuk di Indonesia → curah hujan tinggi / banjir.' },
@@ -455,15 +457,15 @@ export default function App() {
   const [topicProgress, setTopicProgress] = useState([]);
   const [expandedMateri, setExpandedMateri] = useState('A');
 
-  // R4-A Poin 1: Modal 12 Jenjang Pangkat & Log Mutasi XP
+  // R4-A: Modal 12 Jenjang Pangkat & Log Mutasi XP
   const [showRankModal, setShowRankModal] = useState(false);
 
-  // R4-A Poin 3: Catatan & Tautan per Submateri Silabus
+  // R4-A: Catatan & Tautan per Submateri Silabus
   const [editingSubKey, setEditingSubKey] = useState(null);
   const [subCatatanInput, setSubCatatanInput] = useState('');
   const [subTautanInput, setSubTautanInput] = useState('');
 
-  // Data R2 + R4-A Poin 4: Flashcard SM-2, Edit Kartu & Cram Mode
+  // Data Flashcard SM-2, Edit Kartu & Cram Mode
   const [flashcards, setFlashcards] = useState([]);
   const [flashReviews, setFlashReviews] = useState([]);
   const [flashSubTab, setFlashSubTab] = useState('review');
@@ -481,14 +483,22 @@ export default function App() {
   const [editCardFront, setEditCardFront] = useState('');
   const [editCardBack, setEditCardBack] = useState('');
 
-  // Data R3: Bank Soal OSN & 4 Kalkulator Geografi
-  const [latihSubTab, setLatihSubTab] = useState('kuis');
+  // R4-B: Tab Latih (Bank Soal, Filter Soal Salah, Tryout Ujian, 7 Kalkulator Geografi)
+  const [latihSubTab, setLatihSubTab] = useState('kuis'); // 'kuis' | 'tryout' | 'kalkulator'
   const [quizFilterKode, setQuizFilterKode] = useState('ALL');
+  const [onlyWrongFilter, setOnlyWrongFilter] = useState(false);
   const [quizIndex, setQuizIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [quizAttempts, setQuizAttempts] = useState([]);
 
-  // Kalkulator Geografi
+  // State Paket Tryout Ujian Berwaktu (R4-B)
+  const [tryoutActive, setTryoutActive] = useState(false);
+  const [tryoutFinished, setTryoutFinished] = useState(false);
+  const [tryoutQuestions, setTryoutQuestions] = useState([]);
+  const [tryoutAnswers, setTryoutAnswers] = useState({});
+  const [tryoutSecsLeft, setTryoutSecsLeft] = useState(20 * 60);
+
+  // 7 Kalkulator Geografi (4 Lama + 3 Baru R4-B)
   const [calcSkala, setCalcSkala] = useState('50000');
   const [calcJarakPeta, setCalcJarakPeta] = useState('4');
   const [calcKonturSkala, setCalcKonturSkala] = useState('25000');
@@ -498,6 +508,37 @@ export default function App() {
   const [sfBulanBasah, setSfBulanBasah] = useState('7');
   const [oldemanBB, setOldemanBB] = useState('7');
   const [oldemanBK, setOldemanBK] = useState('2');
+  // Kalkulator 5: Titik Henti (Breaking Point)
+  const [bpJarakAB, setBpJarakAB] = useState('60');
+  const [bpPendudukA, setBpPendudukA] = useState('800000');
+  const [bpPendudukB, setBpPendudukB] = useState('200000');
+  // Kalkulator 6: Indeks Material Weber
+  const [weberBahanBaku, setWeberBahanBaku] = useState('8');
+  const [weberProdukJadi, setWeberProdukJadi] = useState('1');
+  // Kalkulator 7: Demografi (Dependency Ratio & Laju Pertumbuhan)
+  const [demoMuda, setDemoMuda] = useState('250000');
+  const [demoProduktif, setDemoProduktif] = useState('650000');
+  const [demoTua, setDemoTua] = useState('100000');
+
+  // R5: Smart Study Schedule (Jadwal Belajar Mingguan)
+  const [schedules, setSchedules] = useState([]);
+  const [schedHari, setSchedHari] = useState('Senin');
+  const [schedKode, setSchedKode] = useState('A');
+  const [schedDurasi, setSchedDurasi] = useState(45);
+  const [schedCatatan, setSchedCatatan] = useState('');
+
+  // R5: AI Tutor Geografi ("Mentor OSN")
+  const [showAiModal, setShowAiModal] = useState(false);
+  const [aiMessages, setAiMessages] = useState([
+    {
+      role: 'assistant',
+      content: 'Halo Penjelajah! Saya **Mentor OSN Geografi LokaPeta**. Tanyakan materi silabus A–M, minta bedah soal hitungan (kontur, iklim, Weber, demografi), atau minta kuis lisan cepat!'
+    }
+  ]);
+  const [aiInput, setAiInput] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiProviderLabel, setAiProviderLabel] = useState('OpenRouter / Groq');
+  const aiEndRef = useRef(null);
 
   // State Tambah & Edit Countdown
   const [newEventName, setNewEventName] = useState('');
@@ -507,7 +548,7 @@ export default function App() {
   const [editDate, setEditDate] = useState('');
   const [editStatus, setEditStatus] = useState('');
 
-  // Timer & Siklus Pomodoro + R4-A Poin 2: Kustomisasi Durasi & Auto-Start
+  // Timer & Siklus Pomodoro
   const [timerMode, setTimerMode] = useState('pomodoro');
   const [pomoPhase, setPomoPhase] = useState('focus');
   const [pomoCycleCount, setPomoCycleCount] = useState(1);
@@ -542,6 +583,25 @@ export default function App() {
     if (session) loadAllData();
   }, [session]);
 
+  useEffect(() => {
+    aiEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [aiMessages, showAiModal]);
+
+  // Countdown Timer untuk Paket Tryout (R4-B)
+  useEffect(() => {
+    if (!tryoutActive || tryoutFinished) return;
+    const t = setInterval(() => {
+      setTryoutSecsLeft(prev => {
+        if (prev <= 1) {
+          finishTryout();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [tryoutActive, tryoutFinished, tryoutAnswers]);
+
   function showToast(msg) {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 4500);
@@ -563,6 +623,7 @@ export default function App() {
       fetchFlashcards(),
       fetchFlashReviews(),
       fetchQuizAttempts(),
+      fetchSchedules(),
     ]);
     updateSyncTimestamp();
   }
@@ -711,6 +772,11 @@ export default function App() {
     if (data) setQuizAttempts(data);
   }
 
+  async function fetchSchedules() {
+    const { data } = await supabase.from('study_schedules').select('*').order('dibuat', { ascending: true });
+    if (data) setSchedules(data);
+  }
+
   async function fetchOrInitMissions() {
     const today = getTodayWIB();
     const { data } = await supabase.from('daily_missions').select('*').eq('tanggal_wib', today);
@@ -741,7 +807,109 @@ export default function App() {
     fetchOrInitMissions();
   }
 
-  // FUNGSI FLASHCARD R2 + R4-A (Edit & Cram Mode)
+  // FUNGSI R5: SMART STUDY SCHEDULE
+  async function handleAddSchedule(e) {
+    e.preventDefault();
+    const { error } = await supabase.from('study_schedules').insert([{
+      user_id: session.user.id,
+      hari: schedHari,
+      kode_materi: schedKode,
+      durasi_menit: Number(schedDurasi) || 45,
+      catatan: schedCatatan.trim() || 'Fokus konsep & latihan soal',
+      selesai: false
+    }]);
+    if (!error) {
+      setSchedCatatan('');
+      fetchSchedules();
+      updateSyncTimestamp();
+      showToast(`Jadwal ${schedHari} ditambahkan!`);
+    }
+  }
+
+  async function handleToggleSchedule(item) {
+    const nextDone = !item.selesai;
+    await supabase.from('study_schedules').update({ selesai: nextDone }).eq('id', item.id);
+    if (nextDone) {
+      await addXp(`Jadwal Mingguan [${item.hari} - ${item.kode_materi}]`, 30);
+      showToast('Jadwal selesai! +30 XP');
+    }
+    fetchSchedules();
+    updateSyncTimestamp();
+  }
+
+  async function handleDeleteSchedule(id) {
+    await supabase.from('study_schedules').delete().eq('id', id);
+    fetchSchedules();
+    updateSyncTimestamp();
+  }
+
+  async function handleAutoGenerateSchedule() {
+    // Cari 7 bab A-M dengan total jam belajar paling rendah untuk diprioritaskan
+    const rankedSectors = [...SILABUS_LENGKAP]
+      .map(m => ({
+        kode: m.kode,
+        nama: m.nama,
+        secs: sessions.filter(s => s.kode_materi === m.kode).reduce((a, b) => a + b.durasi_detik, 0)
+      }))
+      .sort((a, b) => a.secs - b.secs)
+      .slice(0, 7);
+
+    const payload = HARI_LIST.map((hari, idx) => ({
+      user_id: session.user.id,
+      hari,
+      kode_materi: rankedSectors[idx].kode,
+      durasi_menit: idx >= 5 ? 60 : 45,
+      catatan: `Prioritas Otomatis: ${rankedSectors[idx].nama}`,
+      selesai: false
+    }));
+
+    const { error } = await supabase.from('study_schedules').insert(payload);
+    if (!error) {
+      fetchSchedules();
+      updateSyncTimestamp();
+      showToast('7 Jadwal Prioritas Minggu Ini otomatis dibuat!');
+    }
+  }
+
+  // FUNGSI R5: AI TUTOR GEOGRAFI
+  async function handleSendAiMessage(customPrompt) {
+    const text = (customPrompt || aiInput).trim();
+    if (!text || aiLoading) return;
+
+    const updatedMsgs = [...aiMessages, { role: 'user', content: text }];
+    setAiMessages(updatedMsgs);
+    if (!customPrompt) setAiInput('');
+    setAiLoading(true);
+
+    try {
+      const res = await fetch('/api/tutor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: updatedMsgs,
+          contextInfo: `Pangkat ${currentRank.nama} (${totalXP} XP), Streak ${activeStreak} hari, Akurasi Kuis ${quizAccuracy}%, Bab aktif di Timer: [${selectedKode}].`
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.reply) {
+        setAiMessages(prev => [...prev, { role: 'assistant', content: data.reply }]);
+        if (data.provider) setAiProviderLabel(data.provider);
+      } else {
+        setAiMessages(prev => [...prev, {
+          role: 'assistant',
+          content: `⚠️ ${data.error || 'Gagal terhubung ke AI Tutor. Pastikan OPENROUTER_API_KEY atau GROQ_API_KEY sudah diisi di Environment Variables Vercel.'}`
+        }]);
+      }
+    } catch (err) {
+      setAiMessages(prev => [...prev, {
+        role: 'assistant',
+        content: '⚠️ Tidak dapat menjangkau endpoint `/api/tutor`. Pastikan aplikasi sudah dideploy di Vercel.'
+      }]);
+    }
+    setAiLoading(false);
+  }
+
+  // FUNGSI FLASHCARD
   async function handleLoadStarterDeck() {
     setLoadingStarter(true);
     const today = getTodayWIB();
@@ -761,8 +929,6 @@ export default function App() {
       await fetchFlashcards();
       updateSyncTimestamp();
       showToast('26 Kartu Starter OSN Geografi (A–M) berhasil dimuat!');
-    } else {
-      alert('Gagal memuat dek: ' + error.message);
     }
   }
 
@@ -843,12 +1009,17 @@ export default function App() {
     showToast(`+10 XP • Dijadwalkan ulang ${updated.interval_days} hari lagi`);
   }
 
-  // FUNGSI KUIS OSN R3
-  const filteredQuestions = BANK_SOAL_OSN.filter(q => quizFilterKode === 'ALL' || q.kode === quizFilterKode);
-  const currentQuestion = filteredQuestions[quizIndex % Math.max(1, filteredQuestions.length)] || BANK_SOAL_OSN[0];
+  // FUNGSI KUIS & FILTER SOAL SALAH + PAKET TRYOUT (R4-B)
+  const wrongSoalIds = new Set(quizAttempts.filter(a => !a.benar).map(a => a.soal_id));
+  const filteredQuestions = BANK_SOAL_OSN.filter(q => {
+    const matchKode = quizFilterKode === 'ALL' || q.kode === quizFilterKode;
+    const matchWrong = !onlyWrongFilter || wrongSoalIds.has(q.id);
+    return matchKode && matchWrong;
+  });
+  const currentQuestion = filteredQuestions[quizIndex % Math.max(1, filteredQuestions.length)] || null;
 
   async function handleAnswerQuiz(idx) {
-    if (selectedOption !== null) return;
+    if (selectedOption !== null || !currentQuestion) return;
     setSelectedOption(idx);
     const isCorrect = idx === currentQuestion.jawaban;
 
@@ -870,7 +1041,30 @@ export default function App() {
 
   function handleNextQuestion() {
     setSelectedOption(null);
-    setQuizIndex(prev => (prev + 1) % filteredQuestions.length);
+    setQuizIndex(prev => prev + 1);
+  }
+
+  function startTryout() {
+    const shuffled = [...BANK_SOAL_OSN].sort(() => Math.random() - 0.5).slice(0, 15);
+    setTryoutQuestions(shuffled);
+    setTryoutAnswers({});
+    setTryoutSecsLeft(15 * 60);
+    setTryoutFinished(false);
+    setTryoutActive(true);
+  }
+
+  async function finishTryout() {
+    setTryoutActive(false);
+    setTryoutFinished(true);
+    let benarCount = 0;
+    tryoutQuestions.forEach((q, idx) => {
+      if (tryoutAnswers[idx] === q.jawaban) benarCount++;
+    });
+    const xpBonus = benarCount * 20;
+    if (xpBonus > 0) {
+      await addXp(`Paket Tryout OSN (${benarCount}/${tryoutQuestions.length} benar)`, xpBonus);
+      showToast(`Tryout Selesai! Skor ${Math.round((benarCount / tryoutQuestions.length) * 100)} • +${xpBonus} XP`);
+    }
   }
 
   function handleQuickStart5Min() {
@@ -965,7 +1159,6 @@ export default function App() {
     if (xp) showToast(`Tersimpan! +${xp} XP diperoleh!`);
   }
 
-  // R4-A Poin 2: Hapus Riwayat Sesi Belajar
   async function handleDeleteSession(id) {
     await supabase.from('study_sessions').delete().eq('id', id);
     fetchSessions();
@@ -1022,7 +1215,6 @@ export default function App() {
     updateSyncTimestamp();
   }
 
-  // R4-A Poin 3: Simpan Catatan & Tautan Referensi per Subbab
   function openSubNoteEditor(kodeMateri, namaSubmateri) {
     const key = `${kodeMateri}::${namaSubmateri}`;
     if (editingSubKey === key) {
@@ -1054,7 +1246,6 @@ export default function App() {
     showToast('Catatan & tautan materi disimpan!');
   }
 
-  // R4-A Poin 3: Tombol Pintas "Belajar Bab Ini"
   function jumpToSectorTool(kode, targetTab) {
     if (targetTab === 'ekspedisi') {
       if (!isRunning && accumulatedSecs === 0) setSelectedKode(kode);
@@ -1066,6 +1257,7 @@ export default function App() {
       setActiveTab('kartu');
     } else if (targetTab === 'latih') {
       setQuizFilterKode(kode);
+      setOnlyWrongFilter(false);
       setQuizIndex(0);
       setSelectedOption(null);
       setLatihSubTab('kuis');
@@ -1179,7 +1371,6 @@ export default function App() {
     return Math.ceil(diff / (1000 * 60 * 60 * 24));
   }
 
-  // Flashcard Filtering (Due Mode vs Cram Mode)
   const todayWIB = getTodayWIB();
   const filteredAllCards = flashcards.filter(c => flashFilterKode === 'ALL' || c.kode_materi === flashFilterKode);
   const dueCards = filteredAllCards.filter(c => c.due_date <= todayWIB);
@@ -1208,7 +1399,7 @@ export default function App() {
     return arr;
   }
 
-  // Kalkulator Geografi
+  // Perhitungan 7 Kalkulator Geografi
   const skalaVal = Math.max(1, Number(calcSkala) || 50000);
   const jpVal = Math.max(0, Number(calcJarakPeta) || 0);
   const jarakSebenarnyaKm = ((jpVal * skalaVal) / 100000).toFixed(2);
@@ -1254,10 +1445,33 @@ export default function App() {
   }
   const oldemanResult = getOldemanZone(oldBB, oldBK);
 
+  // Kalkulator 5: Titik Henti (Breaking Point)
+  const dab = Math.max(0, Number(bpJarakAB) || 0);
+  const pa = Math.max(1, Number(bpPendudukA) || 1);
+  const pb = Math.max(1, Number(bpPendudukB) || 1);
+  const besarP = Math.max(pa, pb);
+  const kecilP = Math.min(pa, pb);
+  const titikHentiKm = (dab / (1 + Math.sqrt(besarP / kecilP))).toFixed(2);
+
+  // Kalkulator 6: Indeks Material Weber
+  const bbWeber = Math.max(0, Number(weberBahanBaku) || 0);
+  const pjWeber = Math.max(0.1, Number(weberProdukJadi) || 1);
+  const indeksMaterial = (bbWeber / pjWeber).toFixed(2);
+  const orientasiWeber = Number(indeksMaterial) > 1
+    ? 'Berorientasi Bahan Baku (Weight-losing: dekat sumber bahan baku)'
+    : Number(indeksMaterial) < 1
+      ? 'Berorientasi Pasar (Weight-gaining: dekat konsumen)'
+      : 'Footloose (Bebas di antara bahan baku atau pasar)';
+
+  // Kalkulator 7: Rasio Ketergantungan Demografi
+  const pMuda = Math.max(0, Number(demoMuda) || 0);
+  const pProd = Math.max(1, Number(demoProduktif) || 1);
+  const pTua = Math.max(0, Number(demoTua) || 0);
+  const dependencyRatio = (((pMuda + pTua) / pProd) * 100).toFixed(1);
+
   const quizCorrectCount = quizAttempts.filter(q => q.benar).length;
   const quizAccuracy = quizAttempts.length > 0 ? Math.round((quizCorrectCount / quizAttempts.length) * 100) : 0;
 
-  // R4-A Poin 1: Data Lencana Pencapaian & Distribusi Jam per Sektor A–M
   const totalDetikSemua = sessions.reduce((acc, item) => acc + item.durasi_detik, 0);
   const totalJamNum = totalDetikSemua / 3600;
   const totalJam = totalJamNum.toFixed(1);
@@ -1357,7 +1571,85 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL 12 JENJANG PANGKAT & LOG MUTASI XP (R4-A Poin 1) */}
+      {/* TOMBOL MELAYANG AI MENTOR GEOGRAFI (R5) */}
+      <button onClick={() => setShowAiModal(true)}
+        title="Tanya AI Mentor OSN Geografi"
+        className="fixed bottom-24 right-4 z-30 p-3.5 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-900 text-amber-300 shadow-2xl border border-white/40 flex items-center gap-2 cursor-pointer hover:scale-105 transition">
+        <Bot className="w-5 h-5" />
+        <span className="text-xs font-extrabold text-white hidden sm:inline">Mentor AI</span>
+      </button>
+
+      {/* MODAL AI TUTOR GEOGRAFI (R5) */}
+      {showAiModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+          <div className={`max-w-lg w-full h-[82vh] flex flex-col rounded-3xl overflow-hidden ${ceramicCard}`}>
+            <div className="p-4 border-b border-slate-500/15 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-emerald-700 text-amber-300">
+                  <Bot className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-sm">Mentor AI OSN Geografi</h3>
+                  <p className="text-[10px] font-mono opacity-65">{aiProviderLabel}</p>
+                </div>
+              </div>
+              <button onClick={() => setShowAiModal(false)}
+                className="p-2 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {aiMessages.map((msg, idx) => (
+                <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`max-w-[85%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+                    msg.role === 'user'
+                      ? 'bg-emerald-700 text-white font-medium'
+                      : ceramicInner
+                  }`}>
+                    {msg.content}
+                  </div>
+                </div>
+              ))}
+              {aiLoading && (
+                <div className="flex justify-start">
+                  <div className={`p-3 rounded-2xl text-xs font-mono opacity-75 ${ceramicInner}`}>
+                    Mentor sedang menganalisis peta & konsep...
+                  </div>
+                </div>
+              )}
+              <div ref={aiEndRef} />
+            </div>
+
+            {/* Prompt Cepat */}
+            <div className="px-4 py-2 flex gap-1.5 overflow-x-auto border-t border-slate-500/10">
+              {[
+                'Beri 1 soal HOTS Geografi + pembahasan',
+                'Ringkas Teori Von Thünen & Weber',
+                'Cara cepat hitung kemiringan lereng kontur',
+              ].map(p => (
+                <button key={p} onClick={() => handleSendAiMessage(p)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap cursor-pointer ${ceramicInner}`}>
+                  {p}
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={(e) => { e.preventDefault(); handleSendAiMessage(); }}
+              className="p-3 border-t border-slate-500/15 flex gap-2">
+              <input type="text" placeholder="Tanyakan materi atau soal OSN..."
+                value={aiInput} onChange={e => setAiInput(e.target.value)}
+                className={`flex-1 px-3.5 py-2.5 text-xs sm:text-sm rounded-2xl ${ceramicInput}`} />
+              <button type="submit" disabled={aiLoading}
+                className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-2xl cursor-pointer transition">
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 12 JENJANG PANGKAT & LOG MUTASI XP */}
       {showRankModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
           <div className={`max-w-lg w-full max-h-[85vh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-5 ${ceramicCard}`}>
@@ -1502,7 +1794,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Kartu Pangkat (Klik untuk buka 12 Jenjang Pangkat & Log XP) */}
               <div onClick={() => setShowRankModal(true)} className={`mt-4 p-4 rounded-2xl cursor-pointer transition ${ceramicInner}`}>
                 <div className="flex items-center justify-between text-xs mb-1.5">
                   <span className="font-extrabold tracking-wide text-emerald-800 dark:text-emerald-300">
@@ -1588,7 +1879,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Koleksi Lencana Pencapaian (R4-A Poin 1) */}
+            {/* Koleksi Lencana Pencapaian */}
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-extrabold text-sm flex items-center gap-2">
@@ -1611,7 +1902,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Distribusi Jam Belajar per Sektor A–M (R4-A Poin 1) */}
+            {/* Distribusi Jam Belajar per Sektor A–M */}
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-extrabold text-sm flex items-center gap-2">
@@ -1778,7 +2069,6 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Tombol Pengaturan Durasi Pomodoro (R4-A Poin 2) */}
               {timerMode === 'pomodoro' && (
                 <button onClick={() => setShowTimerSettings(!showTimerSettings)}
                   title="Atur Durasi Pomodoro"
@@ -1788,7 +2078,6 @@ export default function App() {
               )}
             </div>
 
-            {/* Panel Pengaturan Durasi Kustom Pomodoro */}
             {timerMode === 'pomodoro' && showTimerSettings && (
               <div className={`rounded-3xl p-4 space-y-3 ${ceramicCard}`}>
                 <p className="text-xs font-extrabold">Kustomisasi Durasi Siklus (Menit)</p>
@@ -1964,7 +2253,6 @@ export default function App() {
                 className={`w-full mt-3 px-3.5 py-2 text-xs rounded-xl ${ceramicInput}`} />
             </div>
 
-            {/* Riwayat Sesi Terbaru + Tombol Hapus (R4-A Poin 2) */}
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
               <h3 className="font-extrabold text-sm mb-3 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-emerald-700 dark:text-emerald-400" /> Riwayat Sesi Terbaru
@@ -2000,7 +2288,7 @@ export default function App() {
           </>
         )}
 
-        {/* TAB 3: SILABUS (DENGAN CATATAN PER SUBBAB & TOMBOL PINTAS BELAJAR BAB INI) */}
+        {/* TAB 3: SILABUS */}
         {activeTab === 'silabus' && (
           <div className="space-y-3">
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -2040,7 +2328,6 @@ export default function App() {
 
                   {isOpen && (
                     <div className="px-4 pb-4 space-y-2.5 border-t border-slate-500/10 pt-3">
-                      {/* Tombol Pintas "Belajar Bab Ini" (R4-A Poin 3) */}
                       <div className="flex flex-wrap gap-1.5 pb-1">
                         <button onClick={() => jumpToSectorTool(mat.kode, 'ekspedisi')}
                           className="px-3 py-1.5 rounded-xl bg-emerald-700/15 hover:bg-emerald-700/25 text-emerald-800 dark:text-emerald-300 font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer">
@@ -2133,7 +2420,7 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 4: FLASHCARD SPACED REPETITION ANKI SM-2 (+ CRAM MODE & EDIT KARTU) */}
+        {/* TAB 4: FLASHCARD SPACED REPETITION ANKI SM-2 */}
         {activeTab === 'kartu' && (
           <div className="space-y-4">
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -2148,15 +2435,9 @@ export default function App() {
                 </div>
 
                 <div className="flex items-center gap-2 font-mono text-xs font-extrabold">
-                  <span className="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300" title="Kartu Baru">
-                    {newCardsCount}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300" title="Sedang Dipelajari">
-                    {learningCardsCount}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" title="Matang (≥21 hari)">
-                    {matureCardsCount}
-                  </span>
+                  <span className="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300">{newCardsCount}</span>
+                  <span className="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300">{learningCardsCount}</span>
+                  <span className="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">{matureCardsCount}</span>
                 </div>
               </div>
 
@@ -2189,7 +2470,6 @@ export default function App() {
                     ))}
                   </select>
 
-                  {/* Toggle Mode Latihan Bebas / Cram Mode (R4-A Poin 4) */}
                   {flashcards.length > 0 && (
                     <button onClick={() => { setIsCramMode(!isCramMode); setIsFlipped(false); setCramIndex(0); }}
                       className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition shrink-0 ${
@@ -2235,9 +2515,7 @@ export default function App() {
 
                       <div className="my-5 text-center">
                         {!isFlipped ? (
-                          <p className="text-base sm:text-lg font-extrabold leading-relaxed">
-                            {activeCard.depan}
-                          </p>
+                          <p className="text-base sm:text-lg font-extrabold leading-relaxed">{activeCard.depan}</p>
                         ) : (
                           <div className="space-y-2.5">
                             <p className="text-xs opacity-65 font-semibold">{activeCard.depan}</p>
@@ -2324,7 +2602,6 @@ export default function App() {
                   </button>
                 </form>
 
-                {/* Daftar Semua Kartu + Edit Kartu (R4-A Poin 4) */}
                 <div className={`rounded-3xl p-5 space-y-2.5 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm mb-2">Semua Kartu di Dek ({flashcards.length})</h3>
                   {flashcards.map(c => {
@@ -2435,7 +2712,108 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 5: BANK SOAL OSN GEOGRAFI & 4 KALKULATOR GEOGRAFI */}
+        {/* TAB 5: RENCANA / SMART STUDY SCHEDULE (R5) */}
+        {activeTab === 'rencana' && (
+          <div className="space-y-4">
+            <div className={`rounded-3xl p-5 ${ceramicCard}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-extrabold text-base flex items-center gap-2">
+                    <CalendarDays className="w-5 h-5 text-emerald-700 dark:text-emerald-400" /> Rencana Belajar Mingguan
+                  </h2>
+                  <p className="text-xs opacity-65 mt-0.5">
+                    Jadwalkan blok belajar A–M (+30 XP setiap target minggu selesai)
+                  </p>
+                </div>
+
+                <button onClick={handleAutoGenerateSchedule}
+                  className="px-3.5 py-2 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs rounded-2xl inline-flex items-center gap-1.5 shadow cursor-pointer transition">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Auto-Jadwal Bab Tertinggal
+                </button>
+              </div>
+            </div>
+
+            {/* Form Tambah Jadwal Mingguan */}
+            <form onSubmit={handleAddSchedule} className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
+              <h3 className="font-extrabold text-sm">Tambah Slot Jadwal</h3>
+              <div className="grid grid-cols-3 gap-2">
+                <select value={schedHari} onChange={e => setSchedHari(e.target.value)}
+                  className={`p-2.5 rounded-xl text-xs font-bold ${ceramicInput}`}>
+                  {HARI_LIST.map(h => <option key={h} value={h} className={darkMode ? 'bg-slate-900' : 'bg-white'}>{h}</option>)}
+                </select>
+                <select value={schedKode} onChange={e => setSchedKode(e.target.value)}
+                  className={`p-2.5 rounded-xl text-xs font-bold ${ceramicInput}`}>
+                  {SILABUS_LENGKAP.map(m => (
+                    <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
+                      Bab {m.kode}
+                    </option>
+                  ))}
+                </select>
+                <input type="number" min="10" max="240" value={schedDurasi} onChange={e => setSchedDurasi(e.target.value)}
+                  placeholder="Menit" className={`px-3 py-2 text-xs font-mono rounded-xl ${ceramicInput}`} />
+              </div>
+              <div className="flex gap-2">
+                <input type="text" placeholder="Fokus topik (misal: Klasifikasi iklim & latihan soal)..."
+                  value={schedCatatan} onChange={e => setSchedCatatan(e.target.value)}
+                  className={`flex-1 px-3.5 py-2 text-xs rounded-xl ${ceramicInput}`} />
+                <button type="submit" className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl cursor-pointer">
+                  + Tambah
+                </button>
+              </div>
+            </form>
+
+            {/* Daftar Jadwal per Hari */}
+            <div className="space-y-3">
+              {HARI_LIST.map(hari => {
+                const dayItems = schedules.filter(s => s.hari === hari);
+                if (dayItems.length === 0) return null;
+                return (
+                  <div key={hari} className={`rounded-3xl p-4 space-y-2 ${ceramicCard}`}>
+                    <p className="font-extrabold text-xs uppercase tracking-wider text-emerald-800 dark:text-emerald-300">{hari}</p>
+                    {dayItems.map(item => {
+                      const mat = SILABUS_LENGKAP.find(m => m.kode === item.kode_materi);
+                      return (
+                        <div key={item.id} className={`p-3 rounded-2xl flex items-center justify-between gap-2 ${ceramicInner}`}>
+                          <div onClick={() => handleToggleSchedule(item)} className="flex items-center gap-2.5 cursor-pointer">
+                            {item.selesai
+                              ? <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              : <Circle className="w-4 h-4 opacity-45 shrink-0" />}
+                            <div>
+                              <p className={`text-xs font-bold ${item.selesai ? 'line-through opacity-65' : ''}`}>
+                                [{item.kode_materi}] {mat?.nama} • {item.durasi_menit} mnt
+                              </p>
+                              <p className="text-[11px] opacity-65">{item.catatan}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button onClick={() => jumpToSectorTool(item.kode_materi, 'ekspedisi')}
+                              title="Mulai Timer Bab Ini"
+                              className="p-1.5 rounded-lg bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 cursor-pointer">
+                              <Play className="w-3 h-3 fill-current" />
+                            </button>
+                            <button onClick={() => handleDeleteSchedule(item.id)}
+                              className="p-1.5 rounded-lg opacity-55 hover:opacity-100 hover:text-rose-500 cursor-pointer">
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+              {schedules.length === 0 && (
+                <div className={`rounded-3xl p-8 text-center ${ceramicCard}`}>
+                  <CalendarDays className="w-10 h-10 text-emerald-600 mx-auto mb-2" />
+                  <p className="font-bold text-sm">Belum Ada Jadwal Mingguan</p>
+                  <p className="text-xs opacity-65 mt-1">Klik tombol <strong>Auto-Jadwal Bab Tertinggal</strong> di atas untuk menyusun rencana belajar otomatis!</p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 6 (R4-B): BANK SOAL, FILTER SOAL SALAH, PAKET TRYOUT & 7 KALKULATOR */}
         {activeTab === 'latih' && (
           <div className="space-y-4">
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -2445,98 +2823,230 @@ export default function App() {
                     <BookOpen className="w-5 h-5 text-emerald-700 dark:text-emerald-400" /> Laboratorium Latih OSN
                   </h2>
                   <p className="text-xs opacity-65 mt-0.5">
-                    Simulasi Soal +15 XP • Akurasi Total: <strong>{quizAccuracy}%</strong> ({quizCorrectCount}/{quizAttempts.length})
+                    Akurasi Total: <strong>{quizAccuracy}%</strong> ({quizCorrectCount}/{quizAttempts.length}) • {wrongSoalIds.size} soal perlu diulang
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-white/60 dark:border-white/10">
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-900/5 dark:bg-white/5 border border-white/60 dark:border-white/10">
                 <button onClick={() => setLatihSubTab('kuis')}
-                  className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer ${
                     latihSubTab === 'kuis' ? 'bg-emerald-700 text-white shadow' : 'opacity-70 hover:opacity-100'
                   }`}>
-                  <HelpCircle className="w-4 h-4" /> Bank Soal OSN (26)
+                  <HelpCircle className="w-3.5 h-3.5" /> Bank Soal
+                </button>
+                <button onClick={() => setLatihSubTab('tryout')}
+                  className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer ${
+                    latihSubTab === 'tryout' ? 'bg-emerald-700 text-white shadow' : 'opacity-70 hover:opacity-100'
+                  }`}>
+                  <ClipboardCheck className="w-3.5 h-3.5" /> Tryout Ujian
                 </button>
                 <button onClick={() => setLatihSubTab('kalkulator')}
-                  className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer ${
                     latihSubTab === 'kalkulator' ? 'bg-emerald-700 text-white shadow' : 'opacity-70 hover:opacity-100'
                   }`}>
-                  <Calculator className="w-4 h-4" /> Kalkulator Geografi
+                  <Calculator className="w-3.5 h-3.5" /> 7 Kalkulator
                 </button>
               </div>
             </div>
 
+            {/* SUB-TAB 1: BANK SOAL + FILTER SOAL SALAH */}
             {latihSubTab === 'kuis' && (
               <div className="space-y-4">
-                <select value={quizFilterKode}
-                  onChange={e => { setQuizFilterKode(e.target.value); setQuizIndex(0); setSelectedOption(null); }}
-                  className={`w-full px-3.5 py-2.5 rounded-2xl text-xs font-bold ${ceramicInput}`}>
-                  <option value="ALL" className={darkMode ? 'bg-slate-900' : 'bg-white'}>Semua Sektor Materi OSN (A–M)</option>
-                  {SILABUS_LENGKAP.map(m => (
-                    <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
-                      [{m.kode}] {m.nama}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex flex-wrap gap-2">
+                  <select value={quizFilterKode}
+                    onChange={e => { setQuizFilterKode(e.target.value); setQuizIndex(0); setSelectedOption(null); }}
+                    className={`flex-1 px-3.5 py-2.5 rounded-2xl text-xs font-bold ${ceramicInput}`}>
+                    <option value="ALL" className={darkMode ? 'bg-slate-900' : 'bg-white'}>Semua Sektor Materi OSN (A–M)</option>
+                    {SILABUS_LENGKAP.map(m => (
+                      <option key={m.kode} value={m.kode} className={darkMode ? 'bg-slate-900' : 'bg-white'}>
+                        [{m.kode}] {m.nama}
+                      </option>
+                    ))}
+                  </select>
 
-                <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${ceramicCard}`}>
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded-xl bg-emerald-600/15 border border-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-xs">
-                      Sektor {currentQuestion.kode} • Soal #{currentQuestion.id}
-                    </span>
-                    <span className="text-xs font-mono opacity-65">
-                      {(quizIndex % filteredQuestions.length) + 1} / {filteredQuestions.length}
-                    </span>
-                  </div>
-
-                  <p className="text-sm sm:text-base font-bold leading-relaxed">
-                    {currentQuestion.tanya}
-                  </p>
-
-                  <div className="space-y-2.5">
-                    {currentQuestion.opsi.map((teksOpsi, idx) => {
-                      const huruf = ['A', 'B', 'C', 'D'][idx];
-                      let styleClass = ceramicInner;
-                      if (selectedOption !== null) {
-                        if (idx === currentQuestion.jawaban) {
-                          styleClass = 'bg-emerald-500/25 border border-emerald-500 text-emerald-950 dark:text-emerald-200 font-bold';
-                        } else if (idx === selectedOption) {
-                          styleClass = 'bg-rose-500/25 border border-rose-500 text-rose-950 dark:text-rose-200';
-                        } else {
-                          styleClass = `${ceramicInner} opacity-55`;
-                        }
-                      }
-
-                      return (
-                        <button key={idx} onClick={() => handleAnswerQuiz(idx)}
-                          className={`w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm flex items-start gap-3 transition cursor-pointer ${styleClass}`}>
-                          <span className="w-6 h-6 rounded-lg bg-slate-900/10 dark:bg-white/10 font-mono font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                            {huruf}
-                          </span>
-                          <span className="leading-relaxed">{teksOpsi}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {selectedOption !== null && (
-                    <div className="p-4 rounded-2xl bg-sky-500/15 border border-sky-500/30 space-y-2">
-                      <p className="text-xs font-extrabold text-sky-900 dark:text-sky-300">
-                        {selectedOption === currentQuestion.jawaban ? '✓ Benar! (+15 XP)' : '✕ Kurang Tepat — Pembahasan:'}
-                      </p>
-                      <p className="text-xs leading-relaxed opacity-90">{currentQuestion.bahas}</p>
-                      <button onClick={handleNextQuestion}
-                        className="mt-2 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl inline-flex items-center gap-1.5 cursor-pointer transition">
-                        Soal Berikutnya <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  )}
+                  <button onClick={() => { setOnlyWrongFilter(!onlyWrongFilter); setQuizIndex(0); setSelectedOption(null); }}
+                    className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition ${
+                      onlyWrongFilter ? 'bg-rose-600 text-white shadow' : ceramicInner
+                    }`}>
+                    <AlertCircle className="w-3.5 h-3.5" /> Soal Salah ({wrongSoalIds.size})
+                  </button>
                 </div>
+
+                {!currentQuestion ? (
+                  <div className={`rounded-3xl p-8 text-center ${ceramicCard}`}>
+                    <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-2" />
+                    <p className="font-bold text-sm">Tidak Ada Soal pada Filter Ini</p>
+                    <p className="text-xs opacity-65 mt-1">Belum ada riwayat jawaban salah pada kategori ini. Mantap!</p>
+                  </div>
+                ) : (
+                  <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${ceramicCard}`}>
+                    <div className="flex items-center justify-between">
+                      <span className="px-2.5 py-1 rounded-xl bg-emerald-600/15 border border-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-mono font-bold text-xs">
+                        Sektor {currentQuestion.kode} • Soal #{currentQuestion.id}
+                      </span>
+                      <span className="text-xs font-mono opacity-65">
+                        {(quizIndex % filteredQuestions.length) + 1} / {filteredQuestions.length}
+                      </span>
+                    </div>
+
+                    <p className="text-sm sm:text-base font-bold leading-relaxed">
+                      {currentQuestion.tanya}
+                    </p>
+
+                    <div className="space-y-2.5">
+                      {currentQuestion.opsi.map((teksOpsi, idx) => {
+                        const huruf = ['A', 'B', 'C', 'D'][idx];
+                        let styleClass = ceramicInner;
+                        if (selectedOption !== null) {
+                          if (idx === currentQuestion.jawaban) {
+                            styleClass = 'bg-emerald-500/25 border border-emerald-500 text-emerald-950 dark:text-emerald-200 font-bold';
+                          } else if (idx === selectedOption) {
+                            styleClass = 'bg-rose-500/25 border border-rose-500 text-rose-950 dark:text-rose-200';
+                          } else {
+                            styleClass = `${ceramicInner} opacity-55`;
+                          }
+                        }
+
+                        return (
+                          <button key={idx} onClick={() => handleAnswerQuiz(idx)}
+                            className={`w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm flex items-start gap-3 transition cursor-pointer ${styleClass}`}>
+                            <span className="w-6 h-6 rounded-lg bg-slate-900/10 dark:bg-white/10 font-mono font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                              {huruf}
+                            </span>
+                            <span className="leading-relaxed">{teksOpsi}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedOption !== null && (
+                      <div className="p-4 rounded-2xl bg-sky-500/15 border border-sky-500/30 space-y-2">
+                        <p className="text-xs font-extrabold text-sky-900 dark:text-sky-300">
+                          {selectedOption === currentQuestion.jawaban ? '✓ Benar! (+15 XP)' : '✕ Kurang Tepat — Pembahasan:'}
+                        </p>
+                        <p className="text-xs leading-relaxed opacity-90">{currentQuestion.bahas}</p>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <button onClick={handleNextQuestion}
+                            className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl inline-flex items-center gap-1.5 cursor-pointer transition">
+                            Soal Berikutnya <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                          <button onClick={() => {
+                            setShowAiModal(true);
+                            handleSendAiMessage(`Tolong jelaskan lebih dalam konsep soal OSN Geografi ini: "${currentQuestion.tanya}"`);
+                          }}
+                            className={`px-4 py-2.5 text-xs font-bold rounded-xl inline-flex items-center gap-1.5 cursor-pointer ${ceramicInner}`}>
+                            <Bot className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" /> Tanya Mentor AI
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
+            {/* SUB-TAB 2: PAKET TRYOUT UJIAN BERWAKTU (R4-B) */}
+            {latihSubTab === 'tryout' && (
+              <div className="space-y-4">
+                {!tryoutActive && !tryoutFinished && (
+                  <div className={`rounded-3xl p-6 text-center space-y-3 ${ceramicCard}`}>
+                    <ClipboardCheck className="w-12 h-12 text-emerald-600 mx-auto" />
+                    <h3 className="font-extrabold text-base">Simulasi Paket Tryout OSN (15 Soal • 15 Menit)</h3>
+                    <p className="text-xs opacity-70 max-w-md mx-auto">
+                      Uji ketahanan dan kecepatan berpikirmu dengan 15 soal acak lintas sektor A–M. Tanpa pembahasan langsung di tengah ujian, skor akhir & evaluasi bab lemah muncul setelah selesai (+20 XP per jawaban benar).
+                    </p>
+                    <button onClick={startTryout}
+                      className="px-6 py-3 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-xs rounded-2xl shadow-lg cursor-pointer transition">
+                      Mulai Simulasi Tryout Sekarang
+                    </button>
+                  </div>
+                )}
+
+                {tryoutActive && (
+                  <div className="space-y-4">
+                    <div className={`sticky top-16 z-10 rounded-2xl p-3.5 flex items-center justify-between ${ceramicCard}`}>
+                      <span className="text-xs font-bold">
+                        Terjawab: {Object.keys(tryoutAnswers).length} / {tryoutQuestions.length}
+                      </span>
+                      <span className="font-mono font-black text-base text-rose-600 dark:text-rose-400">
+                        ⏱ {formatTime(tryoutSecsLeft)}
+                      </span>
+                      <button onClick={finishTryout}
+                        className="px-4 py-1.5 bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer">
+                        Kumpulkan
+                      </button>
+                    </div>
+
+                    {tryoutQuestions.map((q, qIdx) => (
+                      <div key={q.id} className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
+                        <p className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300">
+                          Soal {qIdx + 1} • Sektor {q.kode}
+                        </p>
+                        <p className="text-xs sm:text-sm font-bold leading-relaxed">{q.tanya}</p>
+                        <div className="space-y-2">
+                          {q.opsi.map((op, oIdx) => {
+                            const chosen = tryoutAnswers[qIdx] === oIdx;
+                            return (
+                              <button key={oIdx}
+                                onClick={() => setTryoutAnswers({ ...tryoutAnswers, [qIdx]: oIdx })}
+                                className={`w-full p-3 rounded-2xl text-left text-xs flex items-center gap-2.5 cursor-pointer transition ${
+                                  chosen ? 'bg-emerald-700 text-white font-bold' : ceramicInner
+                                }`}>
+                                <span className="font-mono font-bold">{['A', 'B', 'C', 'D'][oIdx]}.</span>
+                                <span>{op}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {tryoutFinished && (() => {
+                  const benar = tryoutQuestions.filter((q, idx) => tryoutAnswers[idx] === q.jawaban).length;
+                  const skor = Math.round((benar / tryoutQuestions.length) * 100);
+                  const babSalah = [...new Set(tryoutQuestions.filter((q, idx) => tryoutAnswers[idx] !== q.jawaban).map(q => q.kode))];
+                  return (
+                    <div className="space-y-4">
+                      <div className={`rounded-3xl p-6 text-center space-y-3 ${ceramicCard}`}>
+                        <Trophy className="w-12 h-12 text-amber-500 mx-auto" />
+                        <h3 className="font-extrabold text-lg">Hasil Simulasi Tryout OSN</h3>
+                        <p className="text-4xl font-black text-emerald-700 dark:text-amber-300">{skor} / 100</p>
+                        <p className="text-xs opacity-75">
+                          Benar {benar} dari {tryoutQuestions.length} soal • Bab perlu diperkuat:{' '}
+                          <strong>{babSalah.length > 0 ? babSalah.join(', ') : 'Sempurna!'}</strong>
+                        </p>
+                        <button onClick={startTryout}
+                          className="px-5 py-2.5 bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer">
+                          Ulangi Paket Tryout Baru
+                        </button>
+                      </div>
+
+                      {tryoutQuestions.map((q, idx) => {
+                        const isBenar = tryoutAnswers[idx] === q.jawaban;
+                        return (
+                          <div key={q.id} className={`rounded-3xl p-4 space-y-2 ${ceramicCard}`}>
+                            <p className={`text-xs font-extrabold ${isBenar ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-400'}`}>
+                              {idx + 1}. {isBenar ? '✓ Benar' : '✕ Salah'} • [Sektor {q.kode}]
+                            </p>
+                            <p className="text-xs font-semibold">{q.tanya}</p>
+                            <p className="text-xs opacity-80">Jawaban benar: <strong>{q.opsi[q.jawaban]}</strong></p>
+                            <p className="text-[11px] opacity-70">{q.bahas}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
+            {/* SUB-TAB 3: 7 KALKULATOR GEOGRAFI LENGKAP */}
             {latihSubTab === 'kalkulator' && (
               <div className="space-y-4">
+                {/* 1. Skala Peta */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     1. Kalkulator Skala & Jarak Peta
@@ -2555,12 +3065,11 @@ export default function App() {
                   </div>
                   <div className={`p-3.5 rounded-2xl flex items-center justify-between ${ceramicInner}`}>
                     <span className="text-xs font-semibold">Jarak Sebenarnya di Lapangan:</span>
-                    <span className="font-mono font-black text-base text-emerald-700 dark:text-amber-300">
-                      {jarakSebenarnyaKm} km
-                    </span>
+                    <span className="font-mono font-black text-base text-emerald-700 dark:text-amber-300">{jarakSebenarnyaKm} km</span>
                   </div>
                 </div>
 
+                {/* 2. Kontur & Lereng */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     2. Kalkulator Kontur (CI) & Kemiringan Lereng
@@ -2598,6 +3107,7 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* 3. Schmidt-Ferguson */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     3. Kalkulator Klasifikasi Iklim Schmidt-Ferguson
@@ -2625,6 +3135,7 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* 4. Oldeman */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     4. Kalkulator Agroklimat Oldeman
@@ -2646,15 +3157,94 @@ export default function App() {
                     <p className="text-xs opacity-80">{oldemanResult.tanam}</p>
                   </div>
                 </div>
+
+                {/* 5. Titik Henti (Breaking Point) - R4-B */}
+                <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
+                  <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                    5. Kalkulator Titik Henti Wilayah (Breaking Point)
+                  </h3>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Jarak A–B (km)</label>
+                      <input type="number" value={bpJarakAB} onChange={e => setBpJarakAB(e.target.value)}
+                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Penduduk A</label>
+                      <input type="number" value={bpPendudukA} onChange={e => setBpPendudukA(e.target.value)}
+                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Penduduk B</label>
+                      <input type="number" value={bpPendudukB} onChange={e => setBpPendudukB(e.target.value)}
+                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                  </div>
+                  <div className={`p-3.5 rounded-2xl flex items-center justify-between ${ceramicInner}`}>
+                    <span className="text-xs font-semibold">Lokasi Titik Henti dari Kota Berpenduduk Lebih Kecil:</span>
+                    <span className="font-mono font-black text-base text-emerald-700 dark:text-amber-300">{titikHentiKm} km</span>
+                  </div>
+                </div>
+
+                {/* 6. Indeks Material Weber - R4-B */}
+                <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
+                  <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                    6. Kalkulator Lokasi Industri Alfred Weber
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Berat Bahan Baku (ton)</label>
+                      <input type="number" step="0.1" value={weberBahanBaku} onChange={e => setWeberBahanBaku(e.target.value)}
+                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Berat Produk Jadi (ton)</label>
+                      <input type="number" step="0.1" value={weberProdukJadi} onChange={e => setWeberProdukJadi(e.target.value)}
+                        className={`w-full px-3 py-2 text-sm font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                  </div>
+                  <div className={`p-3.5 rounded-2xl space-y-1 ${ceramicInner}`}>
+                    <p className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">Indeks Material (IM) = {indeksMaterial}</p>
+                    <p className="text-xs opacity-80">{orientasiWeber}</p>
+                  </div>
+                </div>
+
+                {/* 7. Rasio Ketergantungan Demografi - R4-B */}
+                <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
+                  <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
+                    7. Kalkulator Rasio Ketergantungan (Dependency Ratio)
+                  </h3>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Usia 0–14</label>
+                      <input type="number" value={demoMuda} onChange={e => setDemoMuda(e.target.value)}
+                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Usia 15–64</label>
+                      <input type="number" value={demoProduktif} onChange={e => setDemoProduktif(e.target.value)}
+                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono uppercase opacity-70 mb-1">Usia ≥65</label>
+                      <input type="number" value={demoTua} onChange={e => setDemoTua(e.target.value)}
+                        className={`w-full px-3 py-2 text-xs font-mono rounded-xl ${ceramicInput}`} />
+                    </div>
+                  </div>
+                  <div className={`p-3.5 rounded-2xl flex items-center justify-between ${ceramicInner}`}>
+                    <span className="text-xs font-semibold">Rasio Ketergantungan (per 100 usia produktif):</span>
+                    <span className="font-mono font-black text-base text-sky-700 dark:text-sky-300">{dependencyRatio}</span>
+                  </div>
+                </div>
               </div>
             )}
           </div>
         )}
       </main>
 
-      {/* Floating Pill Navbar */}
-      <nav className="fixed bottom-3 inset-x-0 z-30 px-4">
-        <div className={`max-w-md mx-auto flex justify-around items-center px-2 py-2 rounded-full backdrop-blur-2xl border shadow-[0_10px_35px_rgba(15,23,42,0.12)] ${
+      {/* Floating Pill Navbar (6 Tab Lengkap) */}
+      <nav className="fixed bottom-3 inset-x-0 z-30 px-2 sm:px-4">
+        <div className={`max-w-lg mx-auto flex justify-around items-center px-1.5 py-2 rounded-full backdrop-blur-2xl border shadow-[0_10px_35px_rgba(15,23,42,0.12)] ${
           darkMode
             ? 'bg-slate-900/75 border-white/15'
             : 'bg-white/75 border-white ring-1 ring-slate-900/5'
@@ -2664,19 +3254,20 @@ export default function App() {
             { id: 'ekspedisi', label: 'Timer', icon: Clock },
             { id: 'silabus', label: 'Silabus', icon: ListChecks },
             { id: 'kartu', label: 'Flash', icon: Layers },
+            { id: 'rencana', label: 'Jadwal', icon: CalendarDays },
             { id: 'latih', label: 'Latih', icon: BookOpen },
           ].map(tab => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
             return (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                className={`flex flex-col items-center justify-center w-14 h-14 rounded-full transition-all cursor-pointer ${
+                className={`flex flex-col items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full transition-all cursor-pointer ${
                   active
                     ? 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-bold shadow-lg -translate-y-1.5 border-2 border-white/80'
                     : 'opacity-60 hover:opacity-100'
                 }`}>
                 <Icon className="w-4 h-4" />
-                <span className="text-[10px] mt-0.5 tracking-tight">{tab.label}</span>
+                <span className="text-[9.5px] sm:text-[10px] mt-0.5 tracking-tight">{tab.label}</span>
               </button>
             );
           })}
