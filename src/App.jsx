@@ -6,7 +6,8 @@ import {
   Flame, Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
   Pencil, Check, X, SkipForward, Coffee,
   Trophy, CloudCheck, RotateCw, BarChart3, Brain, Calculator, HelpCircle, ArrowRight,
-  Sliders, Link2, FileText, Medal, Shuffle, Bot, Send, CalendarDays, ClipboardCheck, AlertCircle
+  Sliders, Link2, FileText, Medal, Shuffle, Bot, Send, CalendarDays, ClipboardCheck, AlertCircle,
+  Download, Share2
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
