@@ -8,7 +8,7 @@ import {
   Trophy, RotateCw, BarChart3, Brain, Calculator, HelpCircle, ArrowRight,
   Sliders, Link2, FileText, Shuffle, Bot, Send, CalendarDays, ClipboardCheck, AlertCircle,
   Palette, ChevronLeft, ChevronRight, Image as ImageIcon, Target, TrendingUp, TrendingDown,
-  Paperclip, MessageSquare, GraduationCap, Lightbulb, FolderOpen
+  Paperclip, MessageSquare, GraduationCap, Lightbulb, FolderOpen, Download, Upload, Award, Flame
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -288,7 +288,6 @@ function Sparkline({ values, color = '#ec4899' }) {
 // ==========================================
 function renderInlineFormat(text, darkMode) {
   if (!text) return null;
-  // Pecah berdasarkan bold (**...**) dan italic (*...*) dan inline code (`...`)
   const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
   return tokens.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) {
@@ -311,7 +310,6 @@ function renderInlineFormat(text, darkMode) {
 function FormattedAIMessage({ content, darkMode }) {
   if (!content) return null;
 
-  // Gabungkan baris tabel markdown multi-baris yang terpotong newline di dalam sel
   const rawLines = content.split('\n');
   const mergedLines = [];
   let bufferTableRow = '';
@@ -343,12 +341,10 @@ function FormattedAIMessage({ content, darkMode }) {
       continue;
     }
 
-    // 1. Deteksi Blok Tabel Markdown (| col1 | col2 |)
     if (line.startsWith('|') && line.includes('|', 1)) {
       const tableRows = [];
       while (i < mergedLines.length && mergedLines[i].trim().startsWith('|')) {
         const rowStr = mergedLines[i].trim();
-        // Lewati baris pemisah |---|---|
         if (!/^\|[\s\-:|]+\|$/.test(rowStr)) {
           const cells = rowStr
             .replace(/^\|/, '')
@@ -365,7 +361,6 @@ function FormattedAIMessage({ content, darkMode }) {
       continue;
     }
 
-    // 2. Deteksi Heading (### atau ## atau Judul dengan titik dua di akhir)
     if (line.startsWith('### ') || line.startsWith('## ') || line.startsWith('# ')) {
       const cleanTitle = line.replace(/^#+\s*/, '');
       blocks.push({ type: 'heading', text: cleanTitle });
@@ -373,7 +368,6 @@ function FormattedAIMessage({ content, darkMode }) {
       continue;
     }
 
-    // 3. Deteksi Bullet List (- , * , • )
     if (/^(\-|\*|•)\s+/.test(line)) {
       const items = [];
       while (i < mergedLines.length && /^(\-|\*|•)\s+/.test(mergedLines[i].trim())) {
@@ -384,7 +378,6 @@ function FormattedAIMessage({ content, darkMode }) {
       continue;
     }
 
-    // 4. Deteksi Numbered List (1. , 2. )
     if (/^\d+\.\s+/.test(line)) {
       const items = [];
       while (i < mergedLines.length && /^\d+\.\s+/.test(mergedLines[i].trim())) {
@@ -395,14 +388,12 @@ function FormattedAIMessage({ content, darkMode }) {
       continue;
     }
 
-    // 5. Deteksi Kotak Rumus / Highlight (baris yang memuat '=' dan simbol matematika atau diawali 'Rumus:')
     if ((line.startsWith('Rumus:') || line.startsWith('Formula:') || /^[A-Za-zΔ∂]+\s*(\([^)]+\))?\s*=\s*.+/.test(line)) && line.length < 130) {
       blocks.push({ type: 'formula', text: line });
       i++;
       continue;
     }
 
-    // 6. Paragraf Biasa
     blocks.push({ type: 'p', text: line });
     i++;
   }
@@ -515,10 +506,12 @@ export default function App() {
     return saved ? saved === 'dark' : false;
   });
   const [bgTheme, setBgTheme] = useState(() => localStorage.getItem('lokapeta_bg') || 'kontur');
-  const [customBgUrl, setCustomBgUrl] = useState(() => localStorage.getItem('lokapeta_custom_bg') || '');
+  const [customBgDataUrl, setCustomBgDataUrl] = useState(() => localStorage.getItem('lokapeta_custom_bg_file') || '');
   const [showBgPicker, setShowBgPicker] = useState(false);
+  const bgUploadInputRef = useRef(null);
 
-  const [activeTab, setActiveTab] = useState('timer');
+  // Default ke tab 'markas' atau 'timer' — seluruh 7 tab lengkap ada di dock!
+  const [activeTab, setActiveTab] = useState('markas');
   const [activeToolTab, setActiveToolTab] = useState('lab');
   const [syncStatus, setSyncStatus] = useState('Tersinkronisasi');
 
@@ -529,6 +522,42 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('lokapeta_bg', bgTheme);
   }, [bgTheme]);
+
+  // Upload File Gambar Background dari Perangkat + Auto-Resize agar muat di localStorage
+  const handleBgFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('Pilih file gambar (JPG, PNG, WEBP) ya!');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 1440;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        try {
+          localStorage.setItem('lokapeta_custom_bg_file', compressedDataUrl);
+          setCustomBgDataUrl(compressedDataUrl);
+          setBgTheme('custom');
+          setShowBgPicker(false);
+        } catch (err) {
+          alert('Ukuran gambar terlalu besar untuk penyimpanan browser. Coba gambar lain yang lebih ringan.');
+        }
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   // ==========================================
   // 2. DATA SUPABASE & LOCAL STORAGE
@@ -606,13 +635,10 @@ export default function App() {
   const [editingEventId, setEditingEventId] = useState(null);
   const [editEventTanggal, setEditEventTanggal] = useState('');
   const [editEventStatus, setEditEventStatus] = useState('Perkiraan');
-  const [newEventNama, setNewEventNama] = useState('');
-  const [newEventTanggal, setNewEventTanggal] = useState('');
 
   const [expandedSilabus, setExpandedSilabus] = useState('A');
   const [activeNoteKode, setActiveNoteKode] = useState('A');
   const [noteTitle, setNoteTitle] = useState('');
-  const [noteUrl, setNoteUrl] = useState('');
   const [noteSummary, setNoteSummary] = useState('');
 
   // ==========================================
@@ -662,10 +688,9 @@ export default function App() {
 
   const [geminiApiKey, setGeminiApiKey] = useState(() => localStorage.getItem('lokapeta_gemini_key') || '');
   const [showApiModal, setShowApiModal] = useState(false);
-  const [tutorSocraticMode, setTutorSocraticMode] = useState(true); // Mode Tutor Step-by-Step!
+  const [tutorSocraticMode, setTutorSocraticMode] = useState(true);
   const [showChatHistoryDrawer, setShowChatHistoryDrawer] = useState(false);
 
-  // Riwayat Sesi Chat Tersimpan di LocalStorage
   const [chatSessions, setChatSessions] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('lokapeta_ai_sessions') || '[]');
@@ -693,7 +718,7 @@ export default function App() {
   });
 
   const [chatInput, setChatInput] = useState('');
-  const [chatAttachment, setChatAttachment] = useState(null); // { name, type, previewUrl, base64Data, textContent }
+  const [chatAttachment, setChatAttachment] = useState(null);
   const [chatLoading, setChatLoading] = useState(false);
   const chatEndRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -895,7 +920,90 @@ export default function App() {
   };
 
   // ==========================================
-  // 10. LOGIKA TIMER & CUSTOM COUNTDOWN
+  // 10. FITUR DOWNLOAD / EXPORT DATA & TRANSKRIP
+  // ==========================================
+  const triggerFileDownload = (filename, content, mimeType) => {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadFullBackup = () => {
+    const backupPayload = {
+      exportedAt: new Date().toISOString(),
+      app: 'LokaPeta OSN Geografi',
+      userEmail: session?.user?.email || 'Peserta OSN',
+      pangkat: currentPangkat.nama,
+      totalXP,
+      totalJamBelajar: totalJam,
+      studyLogs: logs,
+      tryoutScores: tryoutList,
+      flashcards: flashcards,
+      catatanMateri: materiNotes,
+      riwayatChatAI: chatSessions,
+    };
+    triggerFileDownload(
+      `LokaPeta_Backup_${getLocalDateStr()}.json`,
+      JSON.stringify(backupPayload, null, 2),
+      'application/json'
+    );
+  };
+
+  const handleDownloadLaporanRingkas = () => {
+    const lines = [
+      '=================================================',
+      'LAPORAN PROGRES BELAJAR OSN GEOGRAFI - LOKAPETA',
+      `Tanggal Cetak : ${new Date().toLocaleString('id-ID')}`,
+      `Peserta       : ${session?.user?.email || '-'}`,
+      `Pangkat       : ${currentPangkat.nama} (${currentPangkat.elevasi})`,
+      `Total XP      : ${totalXP} XP`,
+      `Total Belajar : ${totalJam} Jam (${logs.length} sesi)`,
+      '=================================================',
+      '',
+      '1. DISTRIBUSI JAM BELAJAR PER BAB (A - M):',
+      ...jamPerMateri.map(m => `- Bab ${m.kode} (${m.nama}): ${m.jam}j / ${m.targetJam}j (${m.persen}%) | Submateri: ${m.subSelesai}/${m.subTotal}`),
+      '',
+      '2. RIWAYAT TRYOUT & PREDIKSI:',
+      ...(tryoutList.length > 0
+        ? tryoutList.map(t => `- [${t.tanggal}] ${t.nama}: Skor ${t.skor} (Asli: ${t.skorAsli}/${t.skalaMax})`)
+        : ['- Belum ada data tryout tersimpan.']),
+      '',
+      '3. CATATAN MATERI:',
+      ...(materiNotes.length > 0
+        ? materiNotes.map(n => `- [Bab ${n.kode_materi}] ${n.judul}: ${n.ringkasan}`)
+        : ['- Belum ada catatan materi.']),
+    ];
+    triggerFileDownload(
+      `Laporan_OSN_Geografi_${getLocalDateStr()}.txt`,
+      lines.join('\n'),
+      'text/plain;charset=utf-8'
+    );
+  };
+
+  const handleDownloadChatTranscript = () => {
+    if (!currentChatSession) return;
+    const textLines = [
+      `TRANSKRIP AI TUTOR LOKAPETA - ${currentChatSession.judul}`,
+      `Diekspor pada: ${new Date().toLocaleString('id-ID')}`,
+      '==================================================',
+      '',
+      ...currentChatSession.messages.map(m => `[${m.role === 'user' ? 'SAYA' : 'AI TUTOR'}]\n${m.text}\n--------------------------------------------------`)
+    ];
+    triggerFileDownload(
+      `AI_Tutor_${currentChatSession.judul.replace(/[^a-zA-Z0-9]/g, '_')}.txt`,
+      textLines.join('\n'),
+      'text/plain;charset=utf-8'
+    );
+  };
+
+  // ==========================================
+  // 11. LOGIKA TIMER & CUSTOM COUNTDOWN
   // ==========================================
   const applyCustomCountdown = (minVal, secVal) => {
     const m = Math.max(0, Math.min(600, Number(minVal) || 0));
@@ -990,6 +1098,11 @@ export default function App() {
     if (data) setLogs([data[0], ...logs]);
   };
 
+  const deleteStudyLog = async (id) => {
+    setLogs(logs.filter(l => l.id !== id));
+    await supabase.from('study_logs').delete().eq('id', id);
+  };
+
   const handleStopAndSave = async () => {
     setIsRunning(false);
     let elapsedSec = 0;
@@ -1030,7 +1143,7 @@ export default function App() {
   };
 
   // ==========================================
-  // 11. HANDLERS AGENDA, SILABUS, CATATAN
+  // 12. HANDLERS AGENDA, SILABUS, CATATAN
   // ==========================================
   const handleAddTask = async (e) => {
     e.preventDefault();
@@ -1092,20 +1205,6 @@ export default function App() {
     await supabase.from('osn_events').update({ tanggal_target: editEventTanggal, status: editEventStatus }).eq('id', id);
   };
 
-  const handleAddEvent = async (e) => {
-    e.preventDefault();
-    if (!newEventNama || !newEventTanggal || !session?.user) return;
-    const { data } = await supabase.from('osn_events').insert([{
-      user_id: session.user.id,
-      nama_event: newEventNama,
-      tanggal_target: newEventTanggal,
-      status: 'Resmi'
-    }]).select();
-    if (data) setEventsOsn([...eventsOsn, data[0]]);
-    setNewEventNama('');
-    setNewEventTanggal('');
-  };
-
   const toggleSubmateri = async (kodeMateri, subJudul) => {
     if (!session?.user) return;
     const existing = submateriDone.find(s => s.kode_materi === kodeMateri && s.submateri_judul === subJudul);
@@ -1130,12 +1229,11 @@ export default function App() {
       user_id: session.user.id,
       kode_materi: activeNoteKode,
       judul: noteTitle,
-      url_referensi: noteUrl,
+      url_referensi: '',
       ringkasan: noteSummary
     }]).select();
     if (data) setMateriNotes([data[0], ...materiNotes]);
     setNoteTitle('');
-    setNoteUrl('');
     setNoteSummary('');
   };
 
@@ -1145,7 +1243,7 @@ export default function App() {
   };
 
   // ==========================================
-  // 12. HANDLER MENU SCORES (TRYOUT & PREDIKSI)
+  // 13. HANDLER MENU SCORES (TRYOUT & PREDIKSI)
   // ==========================================
   const handleAddTryout = (e) => {
     e.preventDefault();
@@ -1260,8 +1358,7 @@ export default function App() {
     const latest = series.length > 0 ? series[series.length - 1] : null;
     const prev = series.length > 1 ? series[series.length - 2] : latest;
     const delta = latest !== null && prev !== null ? Math.round(latest - prev) : 0;
-    const avg = series.length > 0 ? Math.round(series.reduce((a, b) => a + b, 0) / series.length) : null;
-    return { ...m, series, latest, delta, avg };
+    return { ...m, series, latest, delta };
   });
 
   const subtestsWithData = subtestAnalysis.filter(s => s.latest !== null);
@@ -1269,7 +1366,7 @@ export default function App() {
   const subtestTerlemah = [...subtestsWithData].sort((a, b) => a.latest - b.latest)[0];
 
   // ==========================================
-  // 13. FLASHCARD ANKIDROID + KUIS HAFALAN
+  // 14. FLASHCARD ANKIDROID + KUIS HAFALAN
   // ==========================================
   const todayStr = getLocalDateStr();
   const filteredCards = fcFilterKode === 'SEMUA'
@@ -1393,7 +1490,7 @@ export default function App() {
   };
 
   // ==========================================
-  // 14. LATIHAN SOAL & AI TUTOR (GEMINI + VISION + TUTOR MODE)
+  // 15. LATIHAN SOAL & AI TUTOR
   // ==========================================
   const startQuiz = () => {
     const pool = quizFilterKode === 'SEMUA'
@@ -1458,7 +1555,6 @@ export default function App() {
 
     const updatedHistory = [...chatMessages, newUserMsg];
 
-    // Update sesi aktif & otomatis beri judul sesi jika masih default
     setChatSessions(prev => prev.map(s => {
       if (s.id !== currentChatSession.id) return s;
       const autoTitle = s.messages.length <= 1 ? userText.slice(0, 34) + (userText.length > 34 ? '...' : '') : s.judul;
@@ -1494,7 +1590,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
         const systemInstruction = `Kamu adalah AI Tutor khusus Olimpiade Sains Nasional (OSN) Geografi SMA di platform LokaPeta.\n${modeInstruction}\n${formatInstruction}`;
 
-        // Bangun riwayat percakapan multi-turn agar AI ingat konteks sebelumnya
         const contentsPayload = updatedHistory.slice(-8).map((msg, idx, arr) => {
           const isLast = idx === arr.length - 1;
           const parts = [];
@@ -1528,20 +1623,15 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
         const data = await res.json();
         replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Maaf, API Gemini tidak mengembalikan jawaban. Pastikan API Key valid.';
       } else {
-        // Fallback Offline Cerdas yang juga mendukung Mode Tutor Step-by-Step & Format Rapi
         const q = userText.toLowerCase();
         if (tutorSocraticMode) {
           if (q.includes('kontur') || q.includes('lereng') || q.includes('skala') || q.includes('ci')) {
             replyText = '### Langkah 1: Menentukan Contour Interval (CI)\n\nKita bedah pelan-pelan ya! Untuk menghitung kemiringan lereng di peta topografi RBI, kita butuh dua data: **beda tinggi (ΔE)** dan **jarak mendatar sebenarnya (ΔX)**.\n\nRumus: CI = (1 ÷ 2000) × Penyebut Skala Peta\n\n- **Langkah 1:** Coba cek berapa **skala peta** pada soalmu, lalu hitung nilai **CI (dalam meter)** terlebih dahulu!\n- **Langkah 2:** Hitung jarak sebenarnya di lapangan (`Jarak Peta × Skala`, ubah ke meter).\n\nKetik hasil hitungan **CI** dan **jarak lapangan** versi kamu di bawah, nanti kita lanjut ke Langkah 3!';
-          } else if (q.includes('weber') || q.includes('indeks material') || q.includes('industri')) {
-            replyText = '### Langkah 1: Menghitung Indeks Material (IM)\n\nDalam Teori Lokasi Industri **Alfred Weber**, penentuan lokasi pabrik bergantung pada penyusutan berat bahan baku.\n\nRumus: IM = Berat Bahan Baku Terlokalisasi ÷ Berat Produk Jadi\n\n1. Identifikasi berapa ton/kg **bahan baku mentah** yang dipakai.\n2. Identifikasi berapa ton/kg **produk jadi** yang dihasilkan.\n\nMenurut data di soalmu, berapa nilai **IM**-nya? Coba hitung dulu, nanti kita tentukan apakah pabriknya mendekati bahan baku atau pasar!';
-          } else if (q.includes('el nino') || q.includes('la nina') || q.includes('enso')) {
-            replyText = '### Langkah 1: Menganalisis Suhu Muka Laut Pasifik\n\nMari kita pahami mekanisme **ENSO** secara bertahap:\n\n- Saat **El Niño**, massa air hangat di Samudra Pasifik bergeser ke arah timur (dekat Peru/Ekuador), sehingga perairan Indonesia menjadi lebih dingin.\n- Menurutmu, kalau suhu laut Indonesia mendingin, apakah **penguapan & pembentukan awan hujan** di Indonesia bertambah atau berkurang?\n\n*(Catatan: Pasang Gemini API Key di tombol kanan atas agar aku bisa membaca foto soal/peta dan membahas soal kustom apapun!)*';
           } else {
-            replyText = `### Mode Tutor Aktif: Mari Kita Bedah Bertahap!\n\nPertanyaanmu tentang **"${userText}"** sangat menarik untuk persiapan OSN Geografi.\n\n1. **Identifikasi Variabel:** Tuliskan dulu besaran atau fakta wilayah apa saja yang sudah diketahui dari soal.\n2. **Tentukan Konsep / Rumus:** Kira-kira konsep geografi fisik atau manusia mana yang paling berkaitan dengan soal ini?\n\nCoba tuliskan langkah awalamu dulu di bawah! *(Tips: Klik ikon **API Key** di kanan atas halaman AI Tutor untuk menghubungkan Google Gemini gratis sehingga fitur analisis foto/file & bimbingan cerdas aktif 100%).*`;
+            replyText = `### Mode Tutor Aktif: Mari Kita Bedah Bertahap!\n\nPertanyaanmu tentang **"${userText}"** sangat menarik untuk persiapan OSN Geografi.\n\n1. **Identifikasi Variabel:** Tuliskan dulu besaran atau fakta wilayah apa saja yang sudah diketahui dari soal.\n2. **Tentukan Konsep / Rumus:** Kira-kira konsep geografi fisik atau manusia mana yang paling berkaitan dengan soal ini?\n\nCoba tuliskan langkah awalamu dulu di bawah! *(Tips: Klik tombol **API Key** di kanan atas untuk menghubungkan Google Gemini gratis sehingga fitur analisis foto/file & bimbingan cerdas aktif 100%).*`;
           }
         } else {
-          replyText = `### Pembahasan Ringkas OSN Geografi\n\nBerikut ringkasan tabel perbandingan konsep kunci yang sering keluar di OSN:\n\n| Aspek | Kondisi A (El Niño / Hulu) | Kondisi B (La Niña / Hilir) |\n| --- | --- | --- |\n| Karakteristik Utama | Tekanan udara tinggi, curah hujan berkurang | Tekanan udara rendah, curah hujan meningkat |\n| Dampak Spasial | Kekeringan & risiko kebakaran lahan | Banjir & tanah longsor di lereng curam |\n\n*(Hubungkan **Gemini API Key** gratis di tombol **API Key** kanan atas agar AI dapat menjawab semua soal OSN & membaca gambar secara penuh!)*`;
+          replyText = `### Pembahasan Ringkas OSN Geografi\n\n| Aspek | Kondisi A (El Niño / Hulu) | Kondisi B (La Niña / Hilir) |\n| --- | --- | --- |\n| Karakteristik Utama | Tekanan udara tinggi, curah hujan berkurang | Tekanan udara rendah, curah hujan meningkat |\n| Dampak Spasial | Kekeringan & risiko kebakaran lahan | Banjir & tanah longsor di lereng curam |\n\n*(Hubungkan **Gemini API Key** gratis di tombol **API Key** kanan atas agar AI dapat menjawab semua soal OSN & membaca gambar secara penuh!)*`;
         }
       }
 
@@ -1567,7 +1657,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   };
 
   // ==========================================
-  // 15. STATISTIK & GAMIFIKASI
+  // 16. STATISTIK & GAMIFIKASI
   // ==========================================
   const totalMenit = logs.reduce((acc, log) => acc + (log.durasi_menit || 0), 0);
   const totalJam = (totalMenit / 60).toFixed(1);
@@ -1589,7 +1679,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
   const activeMateri = SILABUS_LENGKAP.find(m => m.kode === selectedKode);
   const activeBgObj = BG_PRESETS.find(b => b.id === bgTheme) || BG_PRESETS[0];
-  const activeBgUrl = bgTheme === 'custom' ? customBgUrl : activeBgObj.url;
+  const activeBgUrl = bgTheme === 'custom' ? customBgDataUrl : activeBgObj.url;
 
   const fcTodayStat = flashDailyLog[todayStr] || { baru: 0, ulang: 0, benar: 0, lagi: 0 };
   const last14DaysChart = Array.from({ length: 14 }, (_, idx) => {
@@ -1606,7 +1696,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   const retensi7Hari = last7Total > 0 ? Math.round((last7Benar / last7Total) * 100) : 100;
 
   // ==========================================
-  // 16. STYLING TRUE iOS LIQUID GLASS
+  // 17. STYLING TRUE iOS LIQUID GLASS
   // ==========================================
   const glassCard = darkMode
     ? 'bg-[#121629]/72 backdrop-blur-2xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.22)] rounded-[30px]'
@@ -1648,7 +1738,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   }
 
   // ==========================================
-  // 17. HALAMAN LOGIN
+  // 18. HALAMAN LOGIN
   // ==========================================
   if (!session) {
     return (
@@ -1699,11 +1789,11 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   }
 
   // ==========================================
-  // 18. DASHBOARD UTAMA LIQUID GLASS
+  // 19. DASHBOARD UTAMA LIQUID GLASS
   // ==========================================
   return (
     <div className={`min-h-screen relative transition-colors duration-500 pb-28 ${darkMode ? 'bg-[#090b16] text-slate-100' : 'bg-[#fdf6fa] text-slate-900'}`}>
-      {/* LAYER LATAR: FOTO PEMANDANGAN / AURORA KONTUR GEOGRAFI */}
+      {/* LAYER LATAR: FOTO UPLOAD / PEMANDANGAN / AURORA KONTUR GEOGRAFI */}
       {activeBgUrl ? (
         <div className="fixed inset-0 z-0 pointer-events-none">
           <img src={activeBgUrl} alt="Latar Geografi" className="w-full h-full object-cover scale-105 transition-all duration-700" />
@@ -1730,7 +1820,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
           <div className="flex items-center gap-2 relative">
             <button
               onClick={() => setShowBgPicker(!showBgPicker)}
-              title="Ganti Latar Geografi"
+              title="Ganti Latar / Upload Foto Background"
               className={`p-2.5 rounded-full transition ${glassSubCard} text-pink-500`}
             >
               <Palette className="w-4 h-4" />
@@ -1748,6 +1838,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               <LogOut className="w-4 h-4" />
             </button>
 
+            {/* POPOVER PILIH / UPLOAD FILE BACKGROUND */}
             {showBgPicker && (
               <div className={`absolute right-0 top-12 w-64 p-4 z-50 ${glassCard}`}>
                 <p className="text-[11px] font-black uppercase tracking-wider mb-2.5 opacity-75">Latar Liquid Glass</p>
@@ -1762,31 +1853,176 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     </button>
                   ))}
                 </div>
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold opacity-70 block">Atau URL Foto Custom:</label>
-                  <div className="flex gap-1.5">
-                    <input
-                      type="url"
-                      value={customBgUrl}
-                      onChange={(e) => {
-                        setCustomBgUrl(e.target.value);
-                        localStorage.setItem('lokapeta_custom_bg', e.target.value);
-                      }}
-                      placeholder="https://..."
-                      className={`w-full px-2.5 py-1.5 text-xs outline-none ${glassInput}`}
-                    />
-                    <button
-                      onClick={() => { if (customBgUrl) { setBgTheme('custom'); setShowBgPicker(false); } }}
-                      className="px-2.5 py-1.5 rounded-xl bg-pink-500 text-white text-xs font-bold"
-                    >
-                      OK
-                    </button>
-                  </div>
-                </div>
+
+                <input
+                  ref={bgUploadInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleBgFileUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => bgUploadInputRef.current?.click()}
+                  className={`w-full py-2.5 px-3 rounded-2xl text-xs flex items-center justify-center gap-2 ${primaryGradBtn}`}
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Upload Foto Background</span>
+                </button>
+
+                {customBgDataUrl && (
+                  <button
+                    type="button"
+                    onClick={() => { setBgTheme('custom'); setShowBgPicker(false); }}
+                    className={`w-full mt-2 py-2 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 ${glassSubCard} ${bgTheme === 'custom' ? 'text-pink-500 border-pink-400' : ''}`}
+                  >
+                    <ImageIcon className="w-3.5 h-3.5" />
+                    <span>Gunakan Foto Tersimpan</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
         </header>
+
+        {/* ======================================================= */}
+        {/* TAB 0: MARKAS (PUSAT KOMANDO, XP, ANALITIK & DOWNLOAD)  */}
+        {/* ======================================================= */}
+        {activeTab === 'markas' && (
+          <div className="space-y-4 animate-fadeIn">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h2 className="text-xl font-black tracking-tight">Markas Komando OSN</h2>
+                <p className="text-xs opacity-70">Pantau progres ekspedisi & unduh laporan belajar</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleDownloadLaporanRingkas}
+                  title="Download Laporan .TXT"
+                  className={`px-3 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 ${glassSubCard} text-emerald-500`}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Laporan</span>
+                </button>
+                <button
+                  onClick={handleDownloadFullBackup}
+                  title="Download Backup Lengkap .JSON"
+                  className={`px-3.5 py-2 rounded-full text-xs flex items-center gap-1.5 ${primaryGradBtn}`}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Backup</span>
+                </button>
+              </div>
+            </div>
+
+            {/* KARTU PANGKAT & XP ELEVASI GEOGRAFIS */}
+            <div className={`p-5 relative overflow-hidden ${glassCard}`}>
+              <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-pink-500/20 blur-2xl pointer-events-none" />
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="p-3 rounded-2xl bg-gradient-to-br from-pink-500 to-amber-400 text-white shadow-md">
+                    <Award className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-pink-500">
+                      LEVEL {currentPangkat.lvl} • ELEVASI {currentPangkat.elevasi}
+                    </span>
+                    <h3 className="text-base sm:text-lg font-black">{currentPangkat.nama}</h3>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-lg font-black font-mono text-pink-500">{totalXP.toLocaleString('id-ID')}</p>
+                  <p className="text-[10px] font-bold opacity-65">TOTAL XP</p>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-[11px] font-bold opacity-75">
+                  <span>Menuju {nextPangkat.nama}</span>
+                  <span>{xpProgressPercent}%</span>
+                </div>
+                <div className="w-full h-2.5 rounded-full bg-black/10 overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 rounded-full transition-all duration-500"
+                    style={{ width: `${xpProgressPercent}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 4 KARTU METRIK UTAMA */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className={`p-4 ${glassCard}`}>
+                <p className="text-2xl font-black font-mono text-pink-500">{totalJam}j</p>
+                <p className="text-[11px] font-bold opacity-70 mt-0.5">Total Jam Belajar</p>
+              </div>
+              <div className={`p-4 ${glassCard}`}>
+                <p className="text-2xl font-black font-mono text-emerald-500">{logs.length}</p>
+                <p className="text-[11px] font-bold opacity-70 mt-0.5">Sesi Tercatat</p>
+              </div>
+              <div className={`p-4 ${glassCard}`}>
+                <p className="text-2xl font-black font-mono text-violet-500">{submateriDone.length}</p>
+                <p className="text-[11px] font-bold opacity-70 mt-0.5">Submateri Tuntas</p>
+              </div>
+              <div className={`p-4 ${glassCard}`}>
+                <p className="text-2xl font-black font-mono text-amber-500">{nTryout > 0 ? skorTerakhir : '—'}</p>
+                <p className="text-[11px] font-bold opacity-70 mt-0.5">Skor TO Terakhir</p>
+              </div>
+            </div>
+
+            {/* PETA PENGUASAAN 13 SEKTOR SILABUS */}
+            <div className={`p-5 space-y-3 ${glassCard}`}>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-black">Peta Penguasaan 13 Sektor Geografi</h3>
+                <span className="text-[11px] font-mono opacity-65">Target 118 Jam</span>
+              </div>
+              <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                {jamPerMateri.map((m) => (
+                  <div key={m.kode} className="space-y-1">
+                    <div className="flex justify-between text-xs font-bold">
+                      <span className="truncate pr-2">
+                        <strong style={{ color: m.color }} className="font-mono mr-1.5">[{m.kode}]</strong>
+                        {m.nama}
+                      </span>
+                      <span className="font-mono text-[11px] shrink-0 opacity-80">{m.jam}j / {m.targetJam}j</span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-black/10 overflow-hidden">
+                      <div className="h-full rounded-full transition-all" style={{ width: `${m.persen}%`, backgroundColor: m.color }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* RIWAYAT LOG SESI BELAJAR */}
+            <div className={`p-5 space-y-3 ${glassCard}`}>
+              <h3 className="text-sm font-black">Riwayat Log Sesi Belajar</h3>
+              {logs.length === 0 ? (
+                <p className="text-xs opacity-65 text-center py-4">Belum ada sesi belajar tercatat. Mulai timer di tab Timer!</p>
+              ) : (
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {logs.slice(0, 15).map((l) => (
+                    <div key={l.id} className={`p-3 flex items-center justify-between gap-2 ${glassSubCard}`}>
+                      <div className="min-w-0">
+                        <p className="text-xs font-extrabold truncate">
+                          <span className="text-pink-500 font-mono mr-1.5">[{l.kode_materi}]</span>
+                          {l.nama_materi}
+                        </p>
+                        <p className="text-[10px] opacity-65">{l.tanggal} • {l.catatan || 'Sesi fokus'}</p>
+                      </div>
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className="text-xs font-mono font-black text-emerald-500">+{l.durasi_menit} mnt</span>
+                        <button onClick={() => deleteStudyLog(l.id)} className="opacity-45 hover:text-rose-500">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* ======================================================= */}
         {/* TAB 1: TIMER & SESI BELAJAR                             */}
@@ -1838,7 +2074,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
             )}
 
-            {/* KARTU UTAMA JAM */}
             <div className={`p-6 sm:p-8 text-center relative overflow-hidden ${glassCard}`}>
               <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-pink-400/20 blur-2xl pointer-events-none" />
               <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-emerald-400/20 blur-2xl pointer-events-none" />
@@ -1882,7 +2117,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 </form>
               ) : (
                 <div className="relative z-10">
-                  {/* SETTING HITUNG MUNDUR: PRESET + INPUT MANUAL DURASI */}
                   {timerMode === 'countdown' && (
                     <div className="space-y-2.5 mb-4">
                       <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -1898,7 +2132,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                         ))}
                       </div>
 
-                      {/* INPUT MANUAL DURASI BEBAS */}
                       <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs ${glassSubCard}`}>
                         <span className="font-bold opacity-75">Atur Sendiri:</span>
                         <input
@@ -1955,7 +2188,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     {activeMateri?.nama}
                   </p>
 
-                  {/* BULATAN HURUF MATERI A - M */}
                   <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 mb-6">
                     {SILABUS_LENGKAP.map((m) => (
                       <button
@@ -1997,7 +2229,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               )}
             </div>
 
-            {/* TARGET TUGAS SESI */}
             <div className="space-y-3">
               <div className="flex items-center justify-between px-1">
                 <h3 className="text-base font-black">Target Tugas Sesi</h3>
@@ -2089,7 +2320,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 </div>
 
                 <div>
-                  <p className="text-[11px] font-bold opacity-75 mb-2">Skor Per Bab Geografi A–M (Opsional, untuk grafik naik/turun per sektor):</p>
+                  <p className="text-[11px] font-bold opacity-75 mb-2">Skor Per Bab Geografi A–M (Opsional):</p>
                   <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
                     {SILABUS_LENGKAP.map((m) => (
                       <div key={m.kode} className={`p-1.5 text-center ${glassSubCard}`}>
@@ -2114,7 +2345,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </form>
             )}
 
-            {/* BANNER RINGKAS PREDIKSI */}
             <div className={`p-4 flex items-center justify-between ${glassCard}`}>
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-2xl bg-pink-500/20 text-pink-500">
@@ -2214,14 +2444,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     <p className="text-2xl font-black">{nTryout > 0 ? skorTerendah : '—'}</p>
                     <p className="text-xs opacity-70 mt-1">Skor terendah</p>
                   </div>
-                  <div className={`p-4 ${glassSubCard}`}>
-                    <p className="text-2xl font-black">±{marginNext}</p>
-                    <p className="text-xs opacity-70 mt-1">Naik-turun dari tren</p>
-                  </div>
-                  <div className={`p-4 ${glassSubCard}`}>
-                    <p className="text-2xl font-black capitalize">{keyakinanPrediksi}</p>
-                    <p className="text-xs opacity-70 mt-1">Keyakinan prediksi</p>
-                  </div>
                 </div>
 
                 <p className="text-[11px] opacity-65 leading-relaxed">
@@ -2274,17 +2496,17 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
                     {nTryout >= 2 && (
                       <div className={`p-4 border-l-4 ${selisihTerakhir >= 0 ? 'border-l-emerald-500' : 'border-l-rose-500'} text-xs leading-relaxed ${glassSubCard}`}>
-                        Skor {selisihTerakhir >= 0 ? 'naik' : 'turun'} <strong>{Math.abs(selisihTerakhir)} poin</strong> dari tryout sebelumnya ({skorSebelumnya} → {skorTerakhir}). {Math.abs(selisihTerakhir) <= 6 ? 'Selisih sekecil ini masih termasuk fluktuasi tingkat kesulitan paket yang wajar.' : 'Perubahan cukup signifikan, cek distribusi bab yang bergeser!'}
+                        Skor {selisihTerakhir >= 0 ? 'naik' : 'turun'} <strong>{Math.abs(selisihTerakhir)} poin</strong> dari tryout sebelumnya ({skorSebelumnya} → {skorTerakhir}).
                       </div>
                     )}
 
                     <div className={`p-4 border-l-4 border-l-violet-500 text-xs leading-relaxed ${glassSubCard}`}>
-                      Rata-rata 3 tryout terakhir (<strong>{avgLast3}</strong>) {avgLast3 >= avgPrev3 ? 'lebih tinggi dibanding' : 'sedikit di bawah'} rata-rata 3 tryout sebelumnya (<strong>{avgPrev3}</strong>). Dalam {Math.min(6, Math.max(0, nTryout - 1))} pergantian tryout terakhir, skor naik <strong>{naikCount} kali</strong> dan turun/tetap <strong>{turunCount} kali</strong>.
+                      Rata-rata 3 tryout terakhir (<strong>{avgLast3}</strong>) vs rata-rata 3 tryout sebelumnya (<strong>{avgPrev3}</strong>). Dalam {Math.min(6, Math.max(0, nTryout - 1))} pergantian tryout terakhir, skor naik <strong>{naikCount} kali</strong> dan turun/tetap <strong>{turunCount} kali</strong>.
                     </div>
 
                     {subtestTerkuat && subtestTerlemah && (
                       <div className={`p-4 border-l-4 border-l-emerald-500 text-xs leading-relaxed ${glassSubCard}`}>
-                        Bab terkuat: <strong>{subtestTerkuat.kode} — {subtestTerkuat.nama} ({subtestTerkuat.latest})</strong>, terlemah: <strong>{subtestTerlemah.kode} — {subtestTerlemah.nama} ({subtestTerlemah.latest})</strong>, selisih {subtestTerkuat.latest - subtestTerlemah.latest} poin.
+                        Bab terkuat: <strong>{subtestTerkuat.kode} — {subtestTerkuat.nama} ({subtestTerkuat.latest})</strong>, terlemah: <strong>{subtestTerlemah.kode} — {subtestTerlemah.nama} ({subtestTerlemah.latest})</strong>.
                       </div>
                     )}
                   </div>
@@ -2655,32 +2877,37 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
         )}
 
         {/* ======================================================= */}
-        {/* TAB 4: AI TUTOR (MODE TUTOR STEP-BY-STEP, UPLOAD & CHAT) */}
+        {/* TAB 4: AI TUTOR (MODE TUTOR, UPLOAD, RIWAYAT & DOWNLOAD)*/}
         {/* ======================================================= */}
         {activeTab === 'ai' && (
           <div className="space-y-3 animate-fadeIn">
-            {/* HEADER AI TUTOR + SAKLAR MODE TUTOR + RIWAYAT CHAT + API KEY */}
             <div className={`p-4 space-y-3 ${glassCard}`}>
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 text-white shadow">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="p-2 rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 text-white shadow shrink-0">
                     <Bot className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="text-base font-black leading-tight">AI Tutor OSN Geografi</h2>
-                    <p className="text-[11px] opacity-70 truncate max-w-[180px] sm:max-w-[260px]">{currentChatSession?.judul}</p>
+                    <p className="text-[11px] opacity-70 truncate">{currentChatSession?.judul}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={handleDownloadChatTranscript}
+                    title="Download Transkrip Chat .TXT"
+                    className={`p-2 rounded-full ${glassSubCard} text-emerald-500`}
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                  </button>
                   <button
                     onClick={() => setShowChatHistoryDrawer(!showChatHistoryDrawer)}
                     title="Riwayat Percakapan"
                     className={`px-2.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 ${glassSubCard}`}
                   >
                     <MessageSquare className="w-3.5 h-3.5 text-pink-500" />
-                    <span className="hidden sm:inline">Riwayat</span>
-                    <span className="text-[10px] font-mono opacity-75">({chatSessions.length})</span>
+                    <span className="text-[10px] font-mono opacity-75">{chatSessions.length}</span>
                   </button>
                   <button
                     onClick={() => setShowApiModal(true)}
@@ -2692,7 +2919,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 </div>
               </div>
 
-              {/* SAKLAR MODE TUTOR (SOCRATIC STEP-BY-STEP) VS JAWABAN LANGSUNG */}
               <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-400/15">
                 <div className="flex items-center gap-2">
                   {tutorSocraticMode
@@ -2711,7 +2937,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
             </div>
 
-            {/* DRAWER RIWAYAT CHAT TERSIMPAN */}
             {showChatHistoryDrawer && (
               <div className={`p-4 space-y-2.5 ${glassCard}`}>
                 <div className="flex items-center justify-between">
@@ -2743,7 +2968,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
             )}
 
-            {/* AREA PESAN CHAT DENGAN RENDERER TABEL & MARKDOWN RAPI */}
             <div className={`p-4 h-[430px] overflow-y-auto space-y-4 ${glassCard}`}>
               {chatMessages.map((msg, idx) => (
                 <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
@@ -2776,7 +3000,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               <div ref={chatEndRef} />
             </div>
 
-            {/* PREVIEW LAMPIRAN GAMBAR / FILE SEBELUM DIKIRIM */}
             {chatAttachment && (
               <div className={`px-4 py-2.5 flex items-center justify-between ${glassSubCard}`}>
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -2793,7 +3016,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
             )}
 
-            {/* FORM INPUT CHAT + TOMBOL UPLOAD GAMBAR/FILE */}
             <form onSubmit={sendChatToAI} className="flex items-center gap-2">
               <input
                 ref={fileInputRef}
@@ -3170,11 +3392,12 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
       </div>
 
       {/* ======================================================= */}
-      {/* FLOATING BOTTOM LIQUID GLASS DOCK ALA ALFAR             */}
+      {/* FLOATING BOTTOM LIQUID GLASS DOCK (7 MENU LENGKAP!)     */}
       {/* ======================================================= */}
-      <nav className="fixed bottom-4 inset-x-0 z-40 px-3 flex justify-center pointer-events-none">
-        <div className={`pointer-events-auto flex items-center justify-around w-full max-w-md px-2 py-2 rounded-full ${darkMode ? 'bg-[#14182e]/85 border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.25)]' : 'bg-white/80 border border-white/95 shadow-[0_12px_36px_rgba(120,70,150,0.18),inset_0_1.5px_1px_rgba(255,255,255,1)]'} backdrop-blur-2xl`}>
+      <nav className="fixed bottom-3.5 inset-x-0 z-40 px-2 flex justify-center pointer-events-none">
+        <div className={`pointer-events-auto flex items-center justify-between w-full max-w-lg px-1.5 py-1.5 rounded-full ${darkMode ? 'bg-[#14182e]/88 border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.25)]' : 'bg-white/82 border border-white/95 shadow-[0_12px_36px_rgba(120,70,150,0.18),inset_0_1.5px_1px_rgba(255,255,255,1)]'} backdrop-blur-2xl`}>
           {[
+            { id: 'markas', label: 'Markas', icon: Shield },
             { id: 'timer', label: 'Timer', icon: Clock },
             { id: 'scores', label: 'Scores', icon: BarChart3 },
             { id: 'flash', label: 'Flash', icon: Layers },
@@ -3188,10 +3411,10 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               <button
                 key={nav.id}
                 onClick={() => setActiveTab(nav.id)}
-                className={`flex flex-col items-center justify-center py-1.5 px-2.5 sm:px-3.5 rounded-full transition-all duration-200 ${isActive ? (darkMode ? 'bg-white/15 text-pink-400 scale-105 shadow-inner' : 'bg-gradient-to-b from-pink-50 to-pink-100/80 text-pink-600 scale-105 shadow-sm border border-pink-200/70') : 'opacity-70 hover:opacity-100'}`}
+                className={`flex flex-col items-center justify-center py-1.5 px-2 sm:px-2.5 rounded-full transition-all duration-200 ${isActive ? (darkMode ? 'bg-white/15 text-pink-400 scale-105 shadow-inner' : 'bg-gradient-to-b from-pink-50 to-pink-100/80 text-pink-600 scale-105 shadow-sm border border-pink-200/70') : 'opacity-70 hover:opacity-100'}`}
               >
-                <IconComp className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-                <span className="text-[10px] font-extrabold mt-0.5">{nav.label}</span>
+                <IconComp className="w-4 h-4" />
+                <span className="text-[9.5px] sm:text-[10px] font-extrabold mt-0.5 whitespace-nowrap">{nav.label}</span>
               </button>
             );
           })}
