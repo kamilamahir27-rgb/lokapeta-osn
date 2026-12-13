@@ -8,7 +8,8 @@ import {
   Trophy, BarChart3,
   FileText, Bot, Send,
   Palette, ChevronLeft, ChevronRight, Image as ImageIcon, Target,
-  Paperclip, MessageSquare, GraduationCap, Lightbulb, Download, Upload, Award, Share2
+  Paperclip, MessageSquare, GraduationCap, Lightbulb, Download, Upload, Award, Share2,
+  Flame, Zap, Medal, Star, BookOpen, CalendarDays, Flag
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -658,24 +659,42 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem('lokapeta_flash_daily') || '{}'); } catch { return {}; }
   });
 
+  // Jadwal Tryout Mendatang & Tanggal Penting di Schedule
+  const [upcomingTryouts, setUpcomingTryouts] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('lokapeta_upcoming_tryouts') || '[]');
+      if (saved.length > 0) return saved;
+    } catch {}
+    return [
+      { id: 'to-1', nama: 'Simulasi OSN-K Geografi #1', tanggal: '2026-12-20', jam: '08:00', penyelenggara: 'Pelatnas Mandiri' },
+      { id: 'to-2', nama: 'Tryout Nasional Geosfer #2', tanggal: '2027-01-10', jam: '09:00', penyelenggara: 'Forum Olimpiade' },
+    ];
+  });
+  const [importantDates, setImportantDates] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('lokapeta_important_dates') || '[]'); } catch { return []; }
+  });
+
   const [donutFilter, setDonutFilter] = useState('hari_ini');
   const [calendarMonthDate, setCalendarMonthDate] = useState(() => new Date());
   const [showShareModal, setShowShareModal] = useState(false);
   const [explorerName, setExplorerName] = useState(() => localStorage.getItem('lokapeta_explorer_name') || 'Penjelajah OSN');
   const [shareCardTheme, setShareCardTheme] = useState('nusantara');
   const [shareCardDark, setShareCardDark] = useState(false);
+  const [showAllBadges, setShowAllBadges] = useState(false);
 
   useEffect(() => { localStorage.setItem('lokapeta_explorer_name', explorerName); }, [explorerName]);
   useEffect(() => { localStorage.setItem('lokapeta_tryouts', JSON.stringify(tryoutList)); }, [tryoutList]);
   useEffect(() => { localStorage.setItem('lokapeta_target_skor', String(targetSkorOsn)); }, [targetSkorOsn]);
   useEffect(() => { localStorage.setItem('lokapeta_flash_daily', JSON.stringify(flashDailyLog)); }, [flashDailyLog]);
+  useEffect(() => { localStorage.setItem('lokapeta_upcoming_tryouts', JSON.stringify(upcomingTryouts)); }, [upcomingTryouts]);
+  useEffect(() => { localStorage.setItem('lokapeta_important_dates', JSON.stringify(importantDates)); }, [importantDates]);
 
-  // 3. TIMER ENGINE + POMODORO WARNA + CUSTOM COUNTDOWN
+  // 3. TIMER ENGINE + POMODORO 25/5/15 WARNA & VIBES + CUSTOM COUNTDOWN
   const [timerMode, setTimerMode] = useState('stopwatch');
   const [pomoPhase, setPomoPhase] = useState('focus');
-  const [pomoFocusMin] = useState(50);
-  const [pomoBreakMin] = useState(10);
-  const [pomoLongBreakMin] = useState(20);
+  const [pomoFocusMin] = useState(25);
+  const [pomoBreakMin] = useState(5);
+  const [pomoLongBreakMin] = useState(15);
   const [pomoCycleCount, setPomoCycleCount] = useState(0);
 
   const [countdownInputMin, setCountdownInputMin] = useState(45);
@@ -691,11 +710,30 @@ export default function App() {
   // 4. FORM & MODAL STATE
   const [newTaskText, setNewTaskText] = useState('');
   const [newTaskKode, setNewTaskKode] = useState('A');
+  const [newTaskRepeat, setNewTaskRepeat] = useState('Sekali');
 
-  const [selectedHari, setSelectedHari] = useState('Senin');
+  const [scheduleSubTab, setScheduleSubTab] = useState('jadwal');
+  const [showScheduleCalendar, setShowScheduleCalendar] = useState(false);
+  const [scheduleCalMonth, setScheduleCalMonth] = useState(() => new Date());
+  const [selectedHari, setSelectedHari] = useState(() => {
+    const idx = (new Date().getDay() + 6) % 7;
+    return HARI_LIST[idx] || 'Senin';
+  });
   const [newJadwalKode, setNewJadwalKode] = useState('A');
   const [newJadwalJam, setNewJadwalJam] = useState('19:30');
   const [newJadwalTopik, setNewJadwalTopik] = useState('');
+  const [completedJadwalToday, setCompletedJadwalToday] = useState({});
+
+  const [showAddUpcomingTo, setShowAddUpcomingTo] = useState(false);
+  const [upToNama, setUpToNama] = useState('');
+  const [upToTanggal, setUpToTanggal] = useState(getLocalDateStr());
+  const [upToJam, setUpToJam] = useState('08:00');
+  const [upToPenyelenggara, setUpToPenyelenggara] = useState('');
+  const [tryoutScheduleView, setTryoutScheduleView] = useState('jadwal');
+
+  const [showAddImportantModal, setShowAddImportantModal] = useState(false);
+  const [impDateTitle, setImpDateTitle] = useState('');
+  const [impDateVal, setImpDateVal] = useState(getLocalDateStr());
 
   const [editingEventId, setEditingEventId] = useState(null);
   const [editEventTanggal, setEditEventTanggal] = useState('');
@@ -929,6 +967,7 @@ export default function App() {
         const initEvents = DEFAULT_EVENTS.map(ev => ({ ...ev, user_id: userId }));
         const { data: inserted } = await supabase.from('osn_events').insert(initEvents).select();
         if (inserted) setEventsOsn(inserted);
+        else setEventsOsn(DEFAULT_EVENTS.map((ev, i) => ({ ...ev, id: `local-ev-${i}` })));
       }
 
       if (fcRes.data && fcRes.data.length > 0) {
@@ -996,7 +1035,7 @@ export default function App() {
   const streakDays = computeStreakDays();
   const streakInfo = getStreakTier(streakDays);
 
-  // 11. STATISTIK UMUM (DIPINDAHKAN SEBELUM SHARE PNG AGAR REFERENSI AMAN)
+  // 11. STATISTIK UMUM, LEVEL & BADGES (LENCANA PENCAPAIAN)
   const totalMenit = logs.reduce((acc, log) => acc + (log.durasi_menit || 0), 0);
   const totalJam = (totalMenit / 60).toFixed(1);
   const totalXP = (totalMenit * 10) + (submateriDone.length * 50) + (riwayatLatihan.reduce((a, b) => a + (b.skor * 20), 0)) + (tryoutList.length * 100);
@@ -1005,6 +1044,74 @@ export default function App() {
   const xpProgressPercent = currentPangkat.lvl === 12
     ? 100
     : Math.min(100, Math.round(((totalXP - currentPangkat.min) / (nextPangkat.min - currentPangkat.min)) * 100));
+
+  const BADGES_ACHIEVEMENTS = [
+    {
+      id: 'first_step',
+      nama: 'Langkah Perintis',
+      deskripsi: 'Selesaikan sesi belajar pertama',
+      unlocked: logs.length >= 1,
+      progress: `${Math.min(1, logs.length)}/1 sesi`,
+      color: 'from-amber-400 to-orange-500'
+    },
+    {
+      id: 'streak_3',
+      nama: 'Api Konsisten',
+      deskripsi: 'Pertahankan streak belajar 3 hari berturut-turut',
+      unlocked: streakDays >= 3,
+      progress: `${Math.min(3, streakDays)}/3 hari`,
+      color: 'from-rose-500 to-orange-500'
+    },
+    {
+      id: 'streak_7',
+      nama: 'Penjelajah Sepekan',
+      deskripsi: 'Streak belajar 7 hari tanpa putus',
+      unlocked: streakDays >= 7,
+      progress: `${Math.min(7, streakDays)}/7 hari`,
+      color: 'from-pink-500 to-purple-600'
+    },
+    {
+      id: 'hours_10',
+      nama: 'Maraton 10 Jam',
+      deskripsi: 'Kumpulkan total 10 jam fokus belajar',
+      unlocked: totalMenit >= 600,
+      progress: `${Math.min(10, Number(totalJam))}/10 jam`,
+      color: 'from-emerald-400 to-teal-600'
+    },
+    {
+      id: 'submateri_15',
+      nama: 'Pemeta Silabus',
+      deskripsi: 'Tuntaskan 15 submateri OSN Geografi',
+      unlocked: submateriDone.length >= 15,
+      progress: `${Math.min(15, submateriDone.length)}/15 bab`,
+      color: 'from-sky-400 to-blue-600'
+    },
+    {
+      id: 'flash_20',
+      nama: 'Memori Geospasial',
+      deskripsi: 'Pelajari minimal 20 flashcard aktif',
+      unlocked: flashcards.filter(c => (c.interval_days || 0) > 0).length >= 20,
+      progress: `${Math.min(20, flashcards.filter(c => (c.interval_days || 0) > 0).length)}/20 kartu`,
+      color: 'from-violet-500 to-indigo-600'
+    },
+    {
+      id: 'tryout_1',
+      nama: 'Uji Medan OSN',
+      deskripsi: 'Catat hasil tryout OSN pertamamu',
+      unlocked: tryoutList.length >= 1,
+      progress: `${Math.min(1, tryoutList.length)}/1 tryout`,
+      color: 'from-fuchsia-500 to-pink-600'
+    },
+    {
+      id: 'xp_5000',
+      nama: 'Kandidat Medalis',
+      deskripsi: 'Capai 5.000 XP (Penjelajah Geosfer)',
+      unlocked: totalXP >= 5000,
+      progress: `${Math.min(5000, totalXP)}/5.000 XP`,
+      color: 'from-amber-500 to-yellow-500'
+    }
+  ];
+  const unlockedBadgesCount = BADGES_ACHIEVEMENTS.filter(b => b.unlocked).length;
 
   // 12. RENDER & DOWNLOAD KARTU PROGRES PNG 9:16
   const handleDownloadSharePng = () => {
@@ -1078,7 +1185,7 @@ export default function App() {
 
     ctx.fillStyle = '#ec4899';
     ctx.font = '800 28px monospace';
-    ctx.fillText(`${currentPangkat.nama} (${currentPangkat.elevasi}) • ${totalXP.toLocaleString('id-ID')} XP`, 80, 310);
+    ctx.fillText(`LVL ${currentPangkat.lvl} • ${currentPangkat.nama} • ${totalXP.toLocaleString('id-ID')} XP`, 80, 310);
 
     roundRect(70, 360, W - 140, 260, 44);
     const todayMins = logs.filter(l => l.tanggal === getLocalDateStr()).reduce((a, b) => a + (b.durasi_menit || 0), 0);
@@ -1095,7 +1202,7 @@ export default function App() {
 
     ctx.fillStyle = textMuted;
     ctx.font = '600 26px sans-serif';
-    ctx.fillText(`Akumulasi Total: ${totalJam} Jam`, 120, 580);
+    ctx.fillText(`Akumulasi Total: ${totalJam} Jam • ${unlockedBadgesCount} Lencana`, 120, 580);
 
     ctx.fillStyle = streakInfo.c1;
     ctx.font = '900 56px sans-serif';
@@ -1190,7 +1297,7 @@ export default function App() {
     link.click();
   };
 
-  // 13. LOGIKA TIMER, POMODORO WARNA & CUSTOM COUNTDOWN
+  // 13. LOGIKA TIMER, POMODORO 25/5/15 WARNA & VIBES + CUSTOM COUNTDOWN
   const applyCustomCountdown = (minVal, secVal) => {
     const m = Math.max(0, Math.min(600, Number(minVal) || 0));
     const s = Math.max(0, Math.min(59, Number(secVal) || 0));
@@ -1246,16 +1353,16 @@ export default function App() {
         if (nextCount % 4 === 0) {
           setPomoPhase('long_break');
           setSeconds(pomoLongBreakMin * 60);
-          alert(`4 Siklus Selesai! Waktunya Long Break ${pomoLongBreakMin} menit.`);
+          alert(`4 Siklus Fokus Selesai! Time for a Long Break (${pomoLongBreakMin} menit).`);
         } else {
           setPomoPhase('short_break');
           setSeconds(pomoBreakMin * 60);
-          alert(`Sesi Fokus ${pomoFocusMin} menit selesai! Short Break ${pomoBreakMin} menit.`);
+          alert(`Sesi Fokus ${pomoFocusMin} menit selesai! Time to break (${pomoBreakMin} menit).`);
         }
       } else {
         setPomoPhase('focus');
         setSeconds(pomoFocusMin * 60);
-        alert('Waktu istirahat selesai! Siap lanjut fokus?');
+        alert('Istirahat selesai! Time to focus kembali.');
       }
     }
   };
@@ -1285,6 +1392,9 @@ export default function App() {
     if (pomoPhase === 'focus') {
       setPomoPhase('short_break');
       setSeconds(pomoBreakMin * 60);
+    } else if (pomoPhase === 'short_break') {
+      setPomoPhase('long_break');
+      setSeconds(pomoLongBreakMin * 60);
     } else {
       setPomoPhase('focus');
       setSeconds(pomoFocusMin * 60);
@@ -1330,7 +1440,49 @@ export default function App() {
     return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
-  // 14. HANDLERS AGENDA, SILABUS, CATATAN
+  // Konfigurasi Vibes & Warna Tiap Fase Pomodoro
+  const getPomodoroVibe = () => {
+    if (pomoPhase === 'short_break') {
+      return {
+        badge: 'SHORT BREAK • 5 MENIT',
+        headline: 'Time to break!',
+        subtext: 'Tarik napas dalam, minum air putih, dan istirahatkan mata sejenak.',
+        cardTint: darkMode
+          ? 'bg-emerald-950/60 border-emerald-400/35 shadow-[0_12px_40px_rgba(16,185,129,0.28)]'
+          : 'bg-emerald-50/75 border-emerald-300/90 shadow-[0_12px_36px_rgba(16,185,129,0.18)]',
+        timerColor: darkMode ? 'text-emerald-300' : 'text-emerald-700',
+        btnGrad: 'bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white font-bold shadow-[0_8px_24px_rgba(16,185,129,0.35)]',
+        pillColor: 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30',
+      };
+    }
+    if (pomoPhase === 'long_break') {
+      return {
+        badge: 'LONG BREAK • 15 MENIT',
+        headline: 'Time for a long break!',
+        subtext: 'Kerja bagus! Isi ulang energi, jalan santai, atau camilan sehat dulu.',
+        cardTint: darkMode
+          ? 'bg-indigo-950/65 border-indigo-400/35 shadow-[0_12px_40px_rgba(99,102,241,0.32)]'
+          : 'bg-indigo-50/80 border-indigo-300/90 shadow-[0_12px_36px_rgba(99,102,241,0.2)]',
+        timerColor: darkMode ? 'text-indigo-300' : 'text-indigo-700',
+        btnGrad: 'bg-gradient-to-r from-indigo-500 via-blue-500 to-sky-500 text-white font-bold shadow-[0_8px_24px_rgba(99,102,241,0.35)]',
+        pillColor: 'bg-indigo-500/20 text-indigo-500 border border-indigo-500/30',
+      };
+    }
+    return {
+      badge: 'SESI FOKUS • 25 MENIT',
+      headline: 'Time to focus!',
+      subtext: 'Singkirkan distraksi & selami konsep geografi secara mendalam.',
+      cardTint: darkMode
+        ? 'bg-rose-950/55 border-pink-400/35 shadow-[0_12px_40px_rgba(244,63,94,0.28)]'
+        : 'bg-rose-50/75 border-pink-300/90 shadow-[0_12px_36px_rgba(244,63,94,0.18)]',
+      timerColor: darkMode ? 'text-pink-300' : 'text-rose-600',
+      btnGrad: 'bg-gradient-to-r from-pink-500 via-rose-500 to-orange-400 text-white font-bold shadow-[0_8px_24px_rgba(244,63,94,0.35)]',
+      pillColor: 'bg-pink-500/20 text-pink-500 border border-pink-500/30',
+    };
+  };
+  const pomoVibe = getPomodoroVibe();
+
+  // 14. HANDLERS AGENDA, SCHEDULE, SILABUS, CATATAN
   const handleAddTask = async (e) => {
     e.preventDefault();
     if (!newTaskText.trim() || !session?.user) return;
@@ -1338,7 +1490,7 @@ export default function App() {
       user_id: session.user.id,
       judul: newTaskText,
       kode_materi: newTaskKode,
-      jenis: 'Materi',
+      jenis: newTaskRepeat,
       selesai: false,
       tanggal: getLocalDateStr()
     }]).select();
@@ -1387,7 +1539,37 @@ export default function App() {
   const saveEditEvent = async (id) => {
     setEventsOsn(eventsOsn.map(ev => ev.id === id ? { ...ev, tanggal_target: editEventTanggal } : ev));
     setEditingEventId(null);
-    await supabase.from('osn_events').update({ tanggal_target: editEventTanggal }).eq('id', id);
+    if (!String(id).startsWith('local-')) {
+      await supabase.from('osn_events').update({ tanggal_target: editEventTanggal }).eq('id', id);
+    }
+  };
+
+  const handleAddUpcomingTryout = (e) => {
+    e.preventDefault();
+    if (!upToNama.trim()) return;
+    const item = {
+      id: `up-${Date.now()}`,
+      nama: upToNama.trim(),
+      tanggal: upToTanggal,
+      jam: upToJam,
+      penyelenggara: upToPenyelenggara.trim() || 'Simulasi OSN'
+    };
+    setUpcomingTryouts(prev => [...prev, item].sort((a, b) => a.tanggal.localeCompare(b.tanggal)));
+    setUpToNama('');
+    setUpToPenyelenggara('');
+    setShowAddUpcomingTo(false);
+  };
+
+  const deleteUpcomingTryout = (id) => {
+    setUpcomingTryouts(prev => prev.filter(t => t.id !== id));
+  };
+
+  const handleAddImportantDate = (e) => {
+    e.preventDefault();
+    if (!impDateTitle.trim()) return;
+    setImportantDates(prev => [...prev, { id: `imp-${Date.now()}`, judul: impDateTitle.trim(), tanggal: impDateVal }]);
+    setImpDateTitle('');
+    setShowAddImportantModal(false);
   };
 
   const toggleSubmateri = async (kodeMateri, subJudul) => {
@@ -1510,7 +1692,11 @@ export default function App() {
   const prediksiNext = Math.max(0, Math.min(100, Math.round(rawNextPred * 10) / 10));
   const marginNext = Math.round(stdDevResidual * 10) / 10;
 
-  const nearestEvent = eventsOsn.find(ev => !getHitungMundur(ev.tanggal_target).lewat);
+  const displayEventsOsn = eventsOsn.length > 0
+    ? eventsOsn
+    : DEFAULT_EVENTS.map((ev, i) => ({ ...ev, id: `local-ev-${i}` }));
+
+  const nearestEvent = displayEventsOsn.find(ev => !getHitungMundur(ev.tanggal_target).lewat) || displayEventsOsn[0];
   const sisaHariOsn = nearestEvent ? getHitungMundur(nearestEvent.tanggal_target).hari : 90;
   const estimasiSisaTryout = Math.min(12, Math.max(1, Math.round(sisaHariOsn / 14)));
   const dampedSlope = slopeTren * 0.72;
@@ -1911,55 +2097,60 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   const last7Benar = last14DaysChart.slice(-7).reduce((a, b) => a + b.benar, 0);
   const retensi7Hari = last7Total > 0 ? Math.round((last7Benar / last7Total) * 100) : 100;
 
-  // 19. STYLING TRUE iOS LIQUID GLASS + POMODORO PHASE TINT
+  // 19. STYLING TRUE iOS LIQUID GLASS — VIBES BERBEDA ANTARA LIGHT MODE & DARK MODE
   const glassCard = darkMode
-    ? 'bg-slate-900/45 backdrop-blur-2xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1.5px_1px_rgba(255,255,255,0.22)] rounded-[30px]'
-    : 'bg-white/45 backdrop-blur-2xl border border-white/85 shadow-[0_12px_36px_rgba(120,80,160,0.12),inset_0_1.5px_1px_rgba(255,255,255,0.95)] rounded-[30px]';
+    ? 'bg-[#10162b]/65 backdrop-blur-2xl border border-cyan-400/15 shadow-[0_12px_40px_rgba(2,6,23,0.65),inset_0_1px_1px_rgba(125,211,252,0.18)] rounded-[30px]'
+    : 'bg-white/60 backdrop-blur-2xl border border-white/95 shadow-[0_12px_36px_rgba(219,39,119,0.10),inset_0_1.5px_1px_rgba(255,255,255,1)] rounded-[30px]';
 
   const glassSubCard = darkMode
-    ? 'bg-white/[0.06] backdrop-blur-xl border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] rounded-2xl'
-    : 'bg-white/65 backdrop-blur-xl border border-white/90 shadow-[0_4px_16px_rgba(100,80,140,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] rounded-2xl';
+    ? 'bg-slate-900/55 backdrop-blur-xl border border-indigo-400/15 shadow-[inset_0_1px_0_rgba(148,163,184,0.12)] rounded-2xl'
+    : 'bg-white/75 backdrop-blur-xl border border-white/95 shadow-[0_4px_16px_rgba(236,72,153,0.06),inset_0_1px_0_rgba(255,255,255,1)] rounded-2xl';
 
   const glassPillGroup = darkMode
-    ? 'bg-white/[0.07] backdrop-blur-xl border border-white/12 p-1.5 rounded-full shadow-inner'
-    : 'bg-white/55 backdrop-blur-xl border border-white/85 p-1.5 rounded-full shadow-[0_4px_20px_rgba(100,70,130,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)]';
+    ? 'bg-slate-950/60 backdrop-blur-xl border border-cyan-400/15 p-1.5 rounded-full shadow-inner'
+    : 'bg-white/70 backdrop-blur-xl border border-white/95 p-1.5 rounded-full shadow-[0_4px_20px_rgba(219,39,119,0.08),inset_0_1px_1px_rgba(255,255,255,1)]';
 
   const glassInput = darkMode
-    ? 'bg-white/[0.08] border border-white/15 text-white placeholder-slate-400 focus:border-pink-400 focus:bg-white/[0.12] rounded-2xl'
-    : 'bg-white/80 border border-white/95 text-[#1e1b2e] placeholder-slate-400 focus:border-pink-500 focus:bg-white rounded-2xl shadow-sm';
+    ? 'bg-slate-900/75 border border-cyan-400/20 text-slate-100 placeholder-slate-400 focus:border-cyan-400 focus:bg-slate-900 rounded-2xl'
+    : 'bg-white/90 border border-pink-200/80 text-[#1e1b2e] placeholder-slate-400 focus:border-pink-500 focus:bg-white rounded-2xl shadow-sm';
 
-  const primaryGradBtn = 'bg-gradient-to-r from-pink-500 via-rose-500 to-orange-400 hover:brightness-105 text-white font-bold shadow-[0_8px_24px_rgba(244,63,94,0.35),inset_0_1px_1px_rgba(255,255,255,0.5)] active:scale-[0.98] transition-all';
+  const primaryGradBtn = darkMode
+    ? 'bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 hover:brightness-110 text-white font-bold shadow-[0_8px_24px_rgba(6,182,212,0.35),inset_0_1px_1px_rgba(255,255,255,0.4)] active:scale-[0.98] transition-all'
+    : 'bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 hover:brightness-105 text-white font-bold shadow-[0_8px_24px_rgba(244,63,94,0.32),inset_0_1px_1px_rgba(255,255,255,0.55)] active:scale-[0.98] transition-all';
 
   const getDynamicAuroraBg = () => {
     if (activeTab === 'timer' && timerMode === 'pomodoro') {
       if (pomoPhase === 'short_break') {
         return darkMode
-          ? 'radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.35) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.30) 0%, transparent 50%)'
-          : 'radial-gradient(circle at 20% 20%, rgba(167, 243, 208, 0.9) 0%, transparent 55%), radial-gradient(circle at 80% 80%, rgba(186, 230, 253, 0.9) 0%, transparent 55%)';
+          ? 'radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.38) 0%, transparent 52%), radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.34) 0%, transparent 52%)'
+          : 'radial-gradient(circle at 20% 20%, rgba(167, 243, 208, 0.92) 0%, transparent 55%), radial-gradient(circle at 80% 80%, rgba(186, 230, 253, 0.92) 0%, transparent 55%)';
       }
       if (pomoPhase === 'long_break') {
         return darkMode
-          ? 'radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.38) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.32) 0%, transparent 50%)'
-          : 'radial-gradient(circle at 20% 20%, rgba(199, 210, 254, 0.92) 0%, transparent 55%), radial-gradient(circle at 80% 80%, rgba(221, 214, 254, 0.92) 0%, transparent 55%)';
+          ? 'radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.42) 0%, transparent 52%), radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.35) 0%, transparent 52%)'
+          : 'radial-gradient(circle at 20% 20%, rgba(199, 210, 254, 0.94) 0%, transparent 55%), radial-gradient(circle at 80% 80%, rgba(221, 214, 254, 0.94) 0%, transparent 55%)';
       }
+      return darkMode
+        ? 'radial-gradient(circle at 20% 20%, rgba(244, 63, 94, 0.36) 0%, transparent 52%), radial-gradient(circle at 80% 80%, rgba(249, 115, 22, 0.28) 0%, transparent 52%)'
+        : 'radial-gradient(circle at 20% 20%, rgba(254, 205, 211, 0.92) 0%, transparent 55%), radial-gradient(circle at 80% 80%, rgba(254, 215, 170, 0.9) 0%, transparent 55%)';
     }
     return darkMode
-      ? `radial-gradient(circle at 12% 18%, rgba(236, 72, 153, 0.24) 0%, transparent 42%),
-         radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.20) 0%, transparent 44%),
-         radial-gradient(circle at 75% 84%, rgba(99, 102, 241, 0.24) 0%, transparent 46%),
-         radial-gradient(circle at 22% 85%, rgba(6, 182, 212, 0.16) 0%, transparent 40%),
-         repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 34px, rgba(255,255,255,0.025) 35px, transparent 36px)`
-      : `radial-gradient(circle at 10% 15%, rgba(251, 207, 232, 0.82) 0%, transparent 46%),
-         radial-gradient(circle at 88% 12%, rgba(167, 243, 208, 0.70) 0%, transparent 46%),
-         radial-gradient(circle at 80% 85%, rgba(196, 181, 253, 0.72) 0%, transparent 48%),
+      ? `radial-gradient(circle at 12% 16%, rgba(6, 182, 212, 0.26) 0%, transparent 44%),
+         radial-gradient(circle at 86% 14%, rgba(99, 102, 241, 0.28) 0%, transparent 46%),
+         radial-gradient(circle at 75% 84%, rgba(16, 185, 129, 0.20) 0%, transparent 46%),
+         radial-gradient(circle at 22% 85%, rgba(56, 189, 248, 0.20) 0%, transparent 42%),
+         repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 34px, rgba(56,189,248,0.035) 35px, transparent 36px)`
+      : `radial-gradient(circle at 10% 15%, rgba(251, 207, 232, 0.85) 0%, transparent 48%),
+         radial-gradient(circle at 88% 12%, rgba(254, 215, 170, 0.78) 0%, transparent 46%),
+         radial-gradient(circle at 80% 85%, rgba(245, 208, 254, 0.75) 0%, transparent 48%),
          radial-gradient(circle at 18% 82%, rgba(186, 230, 253, 0.76) 0%, transparent 46%),
          repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 34px, rgba(236,72,153,0.045) 35px, transparent 36px)`;
   };
 
   if (authLoading) {
     return (
-      <div className={`min-h-screen flex flex-col items-center justify-center ${darkMode ? 'bg-[#090b16] text-white' : 'bg-[#fdf6fa] text-[#1e1b2e]'}`} style={{ backgroundImage: getDynamicAuroraBg() }}>
-        <Compass className="w-12 h-12 text-pink-500 animate-spin mb-3" />
+      <div className={`min-h-screen flex flex-col items-center justify-center ${darkMode ? 'bg-[#060918] text-cyan-100' : 'bg-[#fff5f9] text-[#1e1b2e]'}`} style={{ backgroundImage: getDynamicAuroraBg() }}>
+        <Compass className={`w-12 h-12 animate-spin mb-3 ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`} />
         <p className="font-mono text-xs tracking-widest uppercase font-bold">Mengkalibrasi Koordinat LokaPeta...</p>
       </div>
     );
@@ -1969,18 +2160,18 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   if (!session) {
     return (
       <div
-        className={`min-h-screen flex items-center justify-center p-4 transition-colors duration-300 ${darkMode ? 'bg-[#090b16] text-slate-100' : 'bg-[#fdf6fa] text-[#1e1b2e]'}`}
+        className={`min-h-screen flex items-center justify-center p-4 transition-colors duration-300 ${darkMode ? 'bg-[#060918] text-slate-100' : 'bg-[#fff5f9] text-[#1e1b2e]'}`}
         style={{ backgroundImage: getDynamicAuroraBg() }}
       >
         <div className={`w-full max-w-md p-8 ${glassCard}`}>
           <div className="flex justify-between items-start mb-6">
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-pink-500 via-rose-500 to-amber-400 text-white shadow-lg">
+              <div className={`p-3 rounded-2xl text-white shadow-lg ${darkMode ? 'bg-gradient-to-br from-cyan-500 to-indigo-600' : 'bg-gradient-to-br from-pink-500 via-rose-500 to-amber-400'}`}>
                 <Compass className="w-7 h-7" />
               </div>
               <div>
                 <h1 className="text-2xl font-black tracking-tight">LokaPeta</h1>
-                <p className="text-[11px] font-mono font-bold text-pink-500">06°12'S 106°49'E • OSN GEOGRAFI</p>
+                <p className={`text-[11px] font-mono font-bold ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`}>06°12'S 106°49'E • OSN GEOGRAFI</p>
               </div>
             </div>
             <button onClick={() => setDarkMode(!darkMode)} className={`p-2.5 rounded-full transition ${glassSubCard}`}>
@@ -2015,8 +2206,11 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   }
 
   // 21. DASHBOARD UTAMA LIQUID GLASS
+  const scheduleHariList = jadwalMingguan.filter(j => j.hari === selectedHari);
+  const scheduleTotalMins = scheduleHariList.reduce((acc, item) => acc + (item.target_menit || 60), 0);
+
   return (
-    <div className={`min-h-screen relative transition-colors duration-500 pb-28 ${darkMode ? 'bg-[#090b16] text-slate-100' : 'bg-[#fdf6fa] text-[#1e1b2e]'}`}>
+    <div className={`min-h-screen relative transition-colors duration-500 pb-28 ${darkMode ? 'bg-[#060918] text-slate-100' : 'bg-[#fff5f9] text-[#1e1b2e]'}`}>
       {activeBgUrl ? (
         <div className="fixed inset-0 z-0 pointer-events-none">
           <img
@@ -2025,7 +2219,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
             className="w-full h-full object-cover scale-105 transition-all duration-500"
             style={{ filter: `blur(${bgBlurLevel}px)` }}
           />
-          <div className={`absolute inset-0 transition-colors duration-500 ${darkMode ? 'bg-gradient-to-b from-[#090b16]/75 via-[#090b16]/65 to-[#090b16]/85' : 'bg-gradient-to-b from-white/35 via-pink-50/25 to-white/45'}`} />
+          <div className={`absolute inset-0 transition-colors duration-500 ${darkMode ? 'bg-gradient-to-b from-[#060918]/80 via-[#090e24]/70 to-[#060918]/90' : 'bg-gradient-to-b from-white/40 via-pink-50/30 to-white/50'}`} />
         </div>
       ) : (
         <div className="fixed inset-0 z-0 pointer-events-none transition-all duration-700" style={{ backgroundImage: getDynamicAuroraBg() }} />
@@ -2047,7 +2241,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
             <button
               onClick={() => setShowBgPicker(!showBgPicker)}
               title="Custom Wallpaper & Tingkat Blur"
-              className={`p-2.5 rounded-full transition ${glassSubCard} text-pink-500`}
+              className={`p-2.5 rounded-full transition ${glassSubCard} ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`}
             >
               <Palette className="w-4 h-4" />
             </button>
@@ -2056,8 +2250,8 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               onClick={() => setDarkMode(!darkMode)}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold transition ${glassSubCard}`}
             >
-              {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-600" />}
-              <span>{darkMode ? 'Terang' : 'Gelap'}</span>
+              {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-rose-500" />}
+              <span>{darkMode ? 'Light' : 'Dark'}</span>
             </button>
 
             <button onClick={handleLogout} title="Keluar" className={`p-2.5 rounded-full transition ${glassSubCard} opacity-80 hover:opacity-100`}>
@@ -2132,12 +2326,15 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
         {/* TAB 0: MARKAS */}
         {activeTab === 'markas' && (
           <div className="space-y-4 animate-fadeIn">
+            {/* 3 KARTU RINGKASAN ATAS */}
             <div className="grid grid-cols-3 gap-2.5">
               <div onClick={() => setActiveTab('jadwal')} className={`p-3.5 cursor-pointer hover:scale-[1.02] transition ${glassCard}`}>
-                <p className="text-[10px] font-black uppercase tracking-wider opacity-65">Menuju OSN</p>
-                <p className="text-xl sm:text-2xl font-black font-mono text-pink-500 mt-1">H-{sisaHariOsn}</p>
+                <p className="text-[10px] font-black uppercase tracking-wider opacity-65">Countdown</p>
+                <p className={`text-xl sm:text-2xl font-black font-mono mt-1 ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`}>
+                  {sisaHariOsn} Hari
+                </p>
                 <p className="text-[10px] font-bold opacity-70 truncate mt-0.5">
-                  {nearestEvent?.nama_event?.split(' ')[0] || 'OSN Geografi'}
+                  {nearestEvent?.nama_event?.split(' ')[0] || 'OSN-S'}
                 </p>
               </div>
 
@@ -2151,36 +2348,132 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
               <div className={`p-3.5 text-right ${glassCard}`}>
                 <p className="text-[10px] font-black uppercase tracking-wider opacity-65">Total XP</p>
-                <p className="text-xl sm:text-2xl font-black font-mono text-emerald-500 mt-1">
-                  {totalXP >= 1000 ? `${(totalXP / 1000).toFixed(1)}k` : totalXP}
+                <p className="text-xl sm:text-2xl font-black font-mono text-amber-500 mt-1 flex items-center justify-end gap-1">
+                  <Zap className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0" />
+                  <span>{totalXP.toLocaleString('id-ID')}</span>
                 </p>
                 <p className="text-[10px] font-bold opacity-70 mt-0.5">{totalJam}j total</p>
               </div>
             </div>
 
-            <div className={`p-4 flex items-center justify-between gap-3 ${glassCard}`}>
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="p-2.5 rounded-2xl bg-gradient-to-br from-pink-500 to-amber-400 text-white shadow shrink-0">
-                  <Award className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-mono font-black text-pink-500 uppercase">
-                    TINGKAT {currentPangkat.lvl} • ELEVASI {currentPangkat.elevasi}
-                  </p>
-                  <p className="text-sm font-black truncate">{currentPangkat.nama}</p>
-                </div>
+            {/* BANNER LEVEL & XP */}
+            <div className={`p-4 sm:p-5 rounded-[30px] text-white shadow-lg relative overflow-hidden ${darkMode ? 'bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-700 border border-cyan-300/30' : 'bg-gradient-to-r from-orange-500 via-rose-500 to-pink-500 border border-white/60'}`}>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-[10px] font-mono font-black uppercase tracking-widest opacity-90">
+                  TINGKAT {currentPangkat.lvl}: {currentPangkat.nama} • {currentPangkat.elevasi}
+                </span>
+                <span className="text-[11px] font-mono font-black bg-black/20 px-2.5 py-0.5 rounded-full">
+                  {xpProgressPercent}%
+                </span>
               </div>
-              <div className="w-24 sm:w-32 shrink-0">
-                <div className="flex justify-between text-[10px] font-mono font-bold mb-1">
-                  <span>XP</span>
-                  <span>{xpProgressPercent}%</span>
-                </div>
-                <div className="w-full h-2 rounded-full bg-black/10 overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-pink-500 to-amber-400 rounded-full" style={{ width: `${xpProgressPercent}%` }} />
-                </div>
+              <div className="flex items-baseline justify-between gap-2 flex-wrap my-1.5">
+                <h3 className="text-lg sm:text-xl font-black tracking-tight">{currentPangkat.nama}</h3>
+                <p className="text-xs sm:text-sm font-mono font-extrabold">
+                  {totalXP.toLocaleString('id-ID')} / {nextPangkat.max.toLocaleString('id-ID')} XP
+                </p>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-black/25 overflow-hidden mt-2">
+                <div className="h-full bg-white rounded-full transition-all duration-500" style={{ width: `${xpProgressPercent}%` }} />
               </div>
             </div>
 
+            {/* KARTU D-DAY 4 TAHAP OSN (OSN-S, OSN-K, OSN-P, OSN) BISA DIEDIT */}
+            <div className={`p-5 space-y-3 ${glassCard}`}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-black flex items-center gap-1.5">
+                    <Flag className={`w-4 h-4 ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`} />
+                    <span>D-Day Tahapan OSN Geografi</span>
+                  </h3>
+                  <p className="text-[11px] opacity-70">Klik ikon pensil untuk menyesuaikan tanggal resmi</p>
+                </div>
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-500">
+                  Editable
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {displayEventsOsn.map((ev) => {
+                  const cd = getHitungMundur(ev.tanggal_target);
+                  const shortCode = ev.nama_event.split(' ')[0];
+                  return (
+                    <div key={ev.id} className={`p-3 flex flex-col justify-between ${glassSubCard}`}>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className={`text-xs font-black ${darkMode ? 'text-cyan-400' : 'text-pink-600'}`}>{shortCode}</span>
+                        <button onClick={() => startEditEvent(ev)} title="Edit tanggal" className="opacity-60 hover:opacity-100 hover:text-pink-500 p-0.5">
+                          <Pencil className="w-3 h-3" />
+                        </button>
+                      </div>
+
+                      {editingEventId === ev.id ? (
+                        <div className="mt-1.5 space-y-1">
+                          <input
+                            type="date"
+                            value={editEventTanggal}
+                            onChange={(e) => setEditEventTanggal(e.target.value)}
+                            className={`w-full px-1.5 py-1 text-[10px] font-mono ${glassInput}`}
+                          />
+                          <button
+                            onClick={() => saveEditEvent(ev.id)}
+                            className="w-full py-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold"
+                          >
+                            Simpan
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <p className="text-lg font-black font-mono mt-1 leading-tight">
+                            {cd.lewat ? 'Selesai' : `H-${cd.hari}`}
+                          </p>
+                          <p className="text-[9.5px] opacity-65 truncate mt-0.5">{ev.tanggal_target}</p>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* LENCANA & PENCAPAIAN (BADGES) */}
+            <div className={`p-5 space-y-3 ${glassCard}`}>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Medal className="w-4 h-4 text-amber-500" />
+                  <h3 className="text-sm font-black">Lencana & Pencapaian</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-mono font-bold text-amber-500">
+                    {unlockedBadgesCount}/{BADGES_ACHIEVEMENTS.length} Terbuka
+                  </span>
+                  <button
+                    onClick={() => setShowAllBadges(!showAllBadges)}
+                    className={`text-xs font-extrabold ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`}
+                  >
+                    {showAllBadges ? 'Tutup' : 'Semua'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {(showAllBadges ? BADGES_ACHIEVEMENTS : BADGES_ACHIEVEMENTS.slice(0, 4)).map((b) => (
+                  <div
+                    key={b.id}
+                    className={`p-3 text-center transition ${glassSubCard} ${b.unlocked ? 'ring-1 ring-amber-400/50' : 'opacity-55 grayscale'}`}
+                  >
+                    <div className={`w-9 h-9 mx-auto rounded-2xl bg-gradient-to-br ${b.color} text-white flex items-center justify-center shadow mb-2`}>
+                      {b.unlocked ? <Star className="w-4 h-4 fill-current" /> : <Award className="w-4 h-4" />}
+                    </div>
+                    <p className="text-[11px] font-black leading-tight">{b.nama}</p>
+                    <p className="text-[9.5px] opacity-70 mt-0.5 line-clamp-2">{b.deskripsi}</p>
+                    <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-black/10">
+                      {b.unlocked ? '✓ Tercapai' : b.progress}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* GRAFIK RIWAYAT TRYOUT */}
             <div className={`p-5 space-y-3 ${glassCard}`}>
               <div className="flex items-center justify-between">
                 <div>
@@ -2189,8 +2482,8 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     {nTryout > 0 ? `Terakhir: ${skorTerakhir} (${selisihTerakhir >= 0 ? `+${selisihTerakhir}` : selisihTerakhir})` : 'Belum ada data tryout'}
                   </p>
                 </div>
-                <button onClick={() => setActiveTab('scores')} className="text-xs font-extrabold text-pink-500">
-                  Detail →
+                <button onClick={() => setActiveTab('scores')} className={`text-xs font-extrabold ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`}>
+                  Selengkapnya →
                 </button>
               </div>
 
@@ -2203,7 +2496,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   <svg viewBox="0 0 320 95" className="w-full h-24 overflow-visible">
                     <defs>
                       <linearGradient id="toLineGrad" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#ec4899" />
+                        <stop offset="0%" stopColor={darkMode ? '#22d3ee' : '#ec4899'} />
                         <stop offset="100%" stopColor="#8b5cf6" />
                       </linearGradient>
                     </defs>
@@ -2220,7 +2513,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                           <path d={d} fill="none" stroke="url(#toLineGrad)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                           {coords.map((p, i) => (
                             <g key={i}>
-                              <circle cx={p.x} cy={p.y} r="4" fill="#ec4899" />
+                              <circle cx={p.x} cy={p.y} r="4" fill={darkMode ? '#22d3ee' : '#ec4899'} />
                               <text x={p.x} y={p.y - 8} textAnchor="middle" fontSize="9" fontWeight="bold" fill={darkMode ? '#f8fafc' : '#1e1b2e'}>
                                 {p.val}
                               </text>
@@ -2234,6 +2527,33 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               )}
             </div>
 
+            {/* TARGET HARI INI RINGKASAN DI MARKAS */}
+            <div className={`p-5 space-y-3 ${glassCard}`}>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-black">Target hari ini</h3>
+                <span className="text-xs font-mono font-bold opacity-75">
+                  {tasks.filter(t => t.selesai).length} dari {tasks.length} selesai
+                </span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-black/10 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${darkMode ? 'bg-cyan-400' : 'bg-pink-500'}`}
+                  style={{ width: `${tasks.length > 0 ? Math.round((tasks.filter(t => t.selesai).length / tasks.length) * 100) : 0}%` }}
+                />
+              </div>
+              {tasks.slice(0, 3).map(t => (
+                <div key={t.id} onClick={() => toggleTask(t)} className={`p-3 flex items-center gap-2.5 cursor-pointer ${glassSubCard}`}>
+                  {t.selesai ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> : <Circle className="w-4 h-4 text-pink-500 shrink-0" />}
+                  <span className={`text-xs font-bold flex-1 truncate ${t.selesai ? 'line-through opacity-50' : ''}`}>{t.judul}</span>
+                  <span className="text-[10px] font-mono font-black px-2 py-0.5 rounded bg-pink-500/15 text-pink-500">{t.kode_materi}</span>
+                </div>
+              ))}
+              <button onClick={() => { setActiveTab('jadwal'); setScheduleSubTab('target'); }} className={`text-xs font-extrabold ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`}>
+                Atur di Schedule →
+              </button>
+            </div>
+
+            {/* KALENDER AKTIVITAS HARIAN */}
             <div className={`p-5 space-y-3 ${glassCard}`}>
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black">Kalender Aktivitas Harian</h3>
@@ -2287,6 +2607,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
             </div>
 
+            {/* PROPORSI WAKTU PER SEKTOR */}
             <div className={`p-5 space-y-4 ${glassCard}`}>
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <h3 className="text-sm font-black">Proporsi Waktu Per Sektor</h3>
@@ -2300,7 +2621,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     <button
                       key={f.id}
                       onClick={() => setDonutFilter(f.id)}
-                      className={`px-2.5 py-1 rounded-full transition ${donutFilter === f.id ? 'bg-pink-500 text-white shadow' : 'opacity-70'}`}
+                      className={`px-2.5 py-1 rounded-full transition ${donutFilter === f.id ? (darkMode ? 'bg-cyan-500 text-white shadow' : 'bg-pink-500 text-white shadow') : 'opacity-70'}`}
                     >
                       {f.label}
                     </button>
@@ -2405,7 +2726,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                       <span>06°12'S 106°49'E</span>
                     </div>
                     <p className="text-sm font-black mt-1 truncate">{explorerName || 'Penjelajah OSN'}</p>
-                    <p className="text-[9px] font-mono font-bold text-pink-500">{currentPangkat.nama}</p>
+                    <p className="text-[9px] font-mono font-bold text-pink-500">LVL {currentPangkat.lvl} • {currentPangkat.nama}</p>
                   </div>
 
                   <div className={`p-2.5 rounded-2xl flex items-center justify-between ${shareCardDark ? 'bg-white/10' : 'bg-white/75'}`}>
@@ -2466,7 +2787,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
           </div>
         )}
 
-        {/* TAB 1: TIMER */}
+        {/* TAB 1: TIMER & POMODORO (25 / 5 / 15 MENIT + BEDA WARNA & VIBES) */}
         {activeTab === 'timer' && (
           <div className="space-y-5 animate-fadeIn">
             <div className="flex items-center justify-between">
@@ -2479,15 +2800,15 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
             <div className={`grid grid-cols-2 ${glassPillGroup}`}>
               <button
                 onClick={() => switchTimerMode('stopwatch')}
-                className={`py-2.5 text-xs font-extrabold rounded-full transition-all ${timerMode !== 'pomodoro' ? (darkMode ? 'bg-white text-slate-900 shadow-md' : 'bg-white text-pink-600 shadow-md') : 'opacity-70'}`}
+                className={`py-2.5 text-xs font-extrabold rounded-full transition-all ${timerMode !== 'pomodoro' ? (darkMode ? 'bg-cyan-500 text-white shadow-md' : 'bg-white text-pink-600 shadow-md') : 'opacity-70'}`}
               >
                 Timer Biasa
               </button>
               <button
                 onClick={() => switchTimerMode('pomodoro')}
-                className={`py-2.5 text-xs font-extrabold rounded-full transition-all ${timerMode === 'pomodoro' ? (darkMode ? 'bg-white text-slate-900 shadow-md' : 'bg-white text-pink-600 shadow-md') : 'opacity-70'}`}
+                className={`py-2.5 text-xs font-extrabold rounded-full transition-all ${timerMode === 'pomodoro' ? (darkMode ? 'bg-cyan-500 text-white shadow-md' : 'bg-white text-pink-600 shadow-md') : 'opacity-70'}`}
               >
-                Pomodoro
+                Pomodoro (25/5/15)
               </button>
             </div>
 
@@ -2514,7 +2835,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
             )}
 
-            <div className={`p-6 sm:p-8 text-center relative overflow-hidden ${glassCard}`}>
+            <div className={`p-6 sm:p-8 text-center relative overflow-hidden transition-all duration-500 backdrop-blur-2xl border rounded-[30px] ${timerMode === 'pomodoro' ? pomoVibe.cardTint : glassCard}`}>
               {timerMode === 'manual' ? (
                 <form onSubmit={handleManualLog} className="max-w-sm mx-auto space-y-4 py-2 relative z-10">
                   <p className="text-xs font-extrabold uppercase tracking-wider text-pink-500">Catat Sesi Belajar Manual</p>
@@ -2596,29 +2917,41 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   )}
 
                   {timerMode === 'pomodoro' && (
-                    <div className="flex flex-wrap items-center justify-center gap-2 mb-3">
-                      <button
-                        onClick={() => { setIsRunning(false); setPomoPhase('focus'); setSeconds(pomoFocusMin * 60); }}
-                        className={`px-3 py-1 rounded-full text-xs font-bold ${pomoPhase === 'focus' ? 'bg-pink-500 text-white shadow' : glassSubCard}`}
-                      >
-                        Fokus ({pomoFocusMin}m)
-                      </button>
-                      <button
-                        onClick={() => { setIsRunning(false); setPomoPhase('short_break'); setSeconds(pomoBreakMin * 60); }}
-                        className={`px-3 py-1 rounded-full text-xs font-bold ${pomoPhase === 'short_break' ? 'bg-emerald-500 text-white shadow' : glassSubCard}`}
-                      >
-                        Short Break ({pomoBreakMin}m)
-                      </button>
-                      <button
-                        onClick={() => { setIsRunning(false); setPomoPhase('long_break'); setSeconds(pomoLongBreakMin * 60); }}
-                        className={`px-3 py-1 rounded-full text-xs font-bold ${pomoPhase === 'long_break' ? 'bg-indigo-500 text-white shadow' : glassSubCard}`}
-                      >
-                        Long Break ({pomoLongBreakMin}m)
-                      </button>
+                    <div className="space-y-3 mb-3">
+                      <div className="flex flex-wrap items-center justify-center gap-2">
+                        <button
+                          onClick={() => { setIsRunning(false); setPomoPhase('focus'); setSeconds(pomoFocusMin * 60); }}
+                          className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${pomoPhase === 'focus' ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-md scale-105' : glassSubCard}`}
+                        >
+                          Fokus ({pomoFocusMin}m)
+                        </button>
+                        <button
+                          onClick={() => { setIsRunning(false); setPomoPhase('short_break'); setSeconds(pomoBreakMin * 60); }}
+                          className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${pomoPhase === 'short_break' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md scale-105' : glassSubCard}`}
+                        >
+                          Short Break ({pomoBreakMin}m)
+                        </button>
+                        <button
+                          onClick={() => { setIsRunning(false); setPomoPhase('long_break'); setSeconds(pomoLongBreakMin * 60); }}
+                          className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${pomoPhase === 'long_break' ? 'bg-gradient-to-r from-indigo-500 to-blue-500 text-white shadow-md scale-105' : glassSubCard}`}
+                        >
+                          Long Break ({pomoLongBreakMin}m)
+                        </button>
+                      </div>
+
+                      <div className="pt-1">
+                        <span className={`inline-block text-[10px] font-mono font-black uppercase tracking-widest px-3 py-1 rounded-full ${pomoVibe.pillColor}`}>
+                          {pomoVibe.badge} • Siklus #{pomoCycleCount + 1}
+                        </span>
+                        <h3 className={`text-xl sm:text-2xl font-black mt-2 tracking-tight ${pomoVibe.timerColor}`}>
+                          {pomoVibe.headline}
+                        </h3>
+                        <p className="text-xs opacity-75 mt-0.5">{pomoVibe.subtext}</p>
+                      </div>
                     </div>
                   )}
 
-                  <div className="font-mono text-5xl sm:text-7xl font-black tracking-tight my-3 select-none">
+                  <div className={`font-mono text-5xl sm:text-7xl font-black tracking-tight my-3 select-none transition-colors ${timerMode === 'pomodoro' ? pomoVibe.timerColor : ''}`}>
                     {formatTime(seconds)}
                   </div>
 
@@ -2631,7 +2964,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                       <button
                         key={m.kode}
                         onClick={() => setSelectedKode(m.kode)}
-                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full text-xs font-extrabold transition-all ${selectedKode === m.kode ? 'bg-gradient-to-tr from-pink-500 to-rose-400 text-white scale-110 shadow-md' : `${glassSubCard} opacity-80 hover:opacity-100`}`}
+                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full text-xs font-extrabold transition-all ${selectedKode === m.kode ? (timerMode === 'pomodoro' ? `${pomoVibe.btnGrad} scale-110` : `${primaryGradBtn} scale-110`) : `${glassSubCard} opacity-80 hover:opacity-100`}`}
                       >
                         {m.kode}
                       </button>
@@ -2641,10 +2974,16 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   <div className="flex items-center justify-center gap-3">
                     <button
                       onClick={() => setIsRunning(!isRunning)}
-                      className={`w-full max-w-xs py-3.5 px-6 rounded-full text-sm flex items-center justify-center gap-2 ${primaryGradBtn}`}
+                      className={`w-full max-w-xs py-3.5 px-6 rounded-full text-sm flex items-center justify-center gap-2 ${timerMode === 'pomodoro' ? pomoVibe.btnGrad : primaryGradBtn}`}
                     >
                       {isRunning ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-                      <span>{isRunning ? 'Jeda Sesi' : 'Mulai Belajar'}</span>
+                      <span>
+                        {isRunning
+                          ? 'Jeda Sesi'
+                          : timerMode === 'pomodoro' && pomoPhase !== 'focus'
+                          ? 'Mulai Istirahat'
+                          : 'Mulai Fokus'}
+                      </span>
                     </button>
 
                     {(seconds > 0 && timerMode === 'stopwatch') || isRunning ? (
@@ -2658,7 +2997,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     ) : null}
 
                     {timerMode === 'pomodoro' && (
-                      <button onClick={skipPomodoroPhase} title="Lewati Fase" className={`p-3.5 rounded-full transition ${glassSubCard}`}>
+                      <button onClick={skipPomodoroPhase} title="Pindah Fase Pomodoro" className={`p-3.5 rounded-full transition ${glassSubCard}`}>
                         <SkipForward className="w-4 h-4" />
                       </button>
                     )}
@@ -3731,15 +4070,15 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   <textarea rows="2" value={noteSummary} onChange={(e) => setNoteSummary(e.target.value)} placeholder="Tulis poin penting..." className={`w-full px-3 py-2 text-xs outline-none ${glassInput}`} />
                   <button type="submit" className={`w-full py-2.5 rounded-full text-xs ${primaryGradBtn}`}>Simpan Catatan</button>
                 </form>
-                <div className="space-y-2 pt-2">
+                <div className="space-y-2 max-h-64 overflow-y-auto">
                   {materiNotes.map(n => (
                     <div key={n.id} className={`p-3 flex justify-between items-start ${glassSubCard}`}>
                       <div>
                         <span className="text-[10px] font-mono font-bold text-pink-500">Bab {n.kode_materi}</span>
-                        <p className="text-xs font-bold">{n.judul}</p>
-                        <p className="text-[11px] opacity-75 mt-1">{n.ringkasan}</p>
+                        <p className="text-xs font-extrabold">{n.judul}</p>
+                        <p className="text-[11px] opacity-75 mt-0.5">{n.ringkasan}</p>
                       </div>
-                      <button onClick={() => deleteNote(n.id)} className="opacity-50 hover:text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => deleteNote(n.id)} className="opacity-50 hover:text-rose-500 p-1"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
                   ))}
                 </div>
@@ -3748,96 +4087,518 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
           </div>
         )}
 
-        {/* TAB 6: SCHEDULE & COUNTDOWN OSN */}
+        {/* TAB 6: SCHEDULE (JADWAL BELAJAR, TARGET HARIAN, JADWAL TRYOUT) */}
         {activeTab === 'jadwal' && (
           <div className="space-y-4 animate-fadeIn">
-            <h2 className="text-xl font-black tracking-tight">Jadwal & Countdown OSN</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-black tracking-tight">Schedule & Agenda OSN</h2>
+              <button
+                onClick={() => setShowScheduleCalendar(!showScheduleCalendar)}
+                className={`px-3 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 ${glassSubCard}`}
+              >
+                <CalendarDays className="w-3.5 h-3.5 text-pink-500" />
+                <span>{showScheduleCalendar ? 'Sembunyikan Kalender' : 'Buka Kalender'}</span>
+              </button>
+            </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              {eventsOsn.map(ev => {
-                const cd = getHitungMundur(ev.tanggal_target);
-                return (
-                  <div key={ev.id} className={`p-4 ${glassCard}`}>
-                    <div className="flex justify-between items-start">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-500">{ev.status}</span>
-                      <button onClick={() => startEditEvent(ev)} className="opacity-60 hover:text-pink-500"><Pencil className="w-3 h-3" /></button>
+            {/* 3 SUB-TAB SCHEDULE */}
+            <div className={`grid grid-cols-3 ${glassPillGroup}`}>
+              <button
+                onClick={() => setScheduleSubTab('jadwal')}
+                className={`py-2 text-xs font-extrabold rounded-full transition-all ${scheduleSubTab === 'jadwal' ? (darkMode ? 'bg-cyan-500 text-white shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}
+              >
+                Jadwal Belajar
+              </button>
+              <button
+                onClick={() => setScheduleSubTab('target')}
+                className={`py-2 text-xs font-extrabold rounded-full transition-all ${scheduleSubTab === 'target' ? (darkMode ? 'bg-cyan-500 text-white shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}
+              >
+                Target Harian
+              </button>
+              <button
+                onClick={() => setScheduleSubTab('tryout')}
+                className={`py-2 text-xs font-extrabold rounded-full transition-all ${scheduleSubTab === 'tryout' ? (darkMode ? 'bg-cyan-500 text-white shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}
+              >
+                Jadwal Tryout
+              </button>
+            </div>
+
+            {/* KALENDER BULANAN TERINTEGRASI (DENGAN LEGENDA) */}
+            {showScheduleCalendar && (
+              <div className={`p-5 space-y-3 ${glassCard}`}>
+                <div className="flex items-center justify-between">
+                  <button onClick={() => setScheduleCalMonth(new Date(scheduleCalMonth.getFullYear(), scheduleCalMonth.getMonth() - 1, 1))} className={`p-1.5 rounded-full ${glassSubCard}`}>
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="text-sm font-black">
+                    {scheduleCalMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
+                  </span>
+                  <button onClick={() => setScheduleCalMonth(new Date(scheduleCalMonth.getFullYear(), scheduleCalMonth.getMonth() + 1, 1))} className={`p-1.5 rounded-full ${glassSubCard}`}>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-black opacity-60">
+                  {['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(d => <div key={d}>{d}</div>)}
+                </div>
+
+                {(() => {
+                  const y = scheduleCalMonth.getFullYear();
+                  const m = scheduleCalMonth.getMonth();
+                  const firstDay = new Date(y, m, 1).getDay();
+                  const totalDays = new Date(y, m + 1, 0).getDate();
+                  return (
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {Array.from({ length: firstDay }).map((_, idx) => <div key={`e-${idx}`} />)}
+                      {Array.from({ length: totalDays }, (_, idx) => {
+                        const dNum = idx + 1;
+                        const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
+                        const isToday = dStr === todayStr;
+                        const hasTryout = upcomingTryouts.some(t => t.tanggal === dStr);
+                        const hasImportant = importantDates.some(im => im.tanggal === dStr) || displayEventsOsn.some(ev => ev.tanggal_target === dStr);
+                        const hasStudy = (menitByDateMap[dStr] || 0) > 0;
+                        return (
+                          <div
+                            key={dNum}
+                            className={`h-10 rounded-xl flex flex-col items-center justify-center relative border ${
+                              isToday
+                                ? (darkMode ? 'bg-cyan-500 text-white border-cyan-300 font-black' : 'bg-pink-500 text-white border-pink-300 font-black')
+                                : hasTryout
+                                ? 'bg-amber-500/25 border-amber-500/50 font-bold'
+                                : `${glassSubCard} font-semibold`
+                            }`}
+                          >
+                            <span className="text-xs">{dNum}</span>
+                            <div className="flex items-center gap-0.5 mt-0.5">
+                              {hasStudy && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />}
+                              {hasImportant && <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-                    <p className="text-xs font-extrabold mt-2">{ev.nama_event}</p>
-                    {editingEventId === ev.id ? (
-                      <div className="mt-2 space-y-1.5">
-                        <input type="date" value={editEventTanggal} onChange={(e) => setEditEventTanggal(e.target.value)} className={`w-full px-2 py-1 text-xs ${glassInput}`} />
-                        <button onClick={() => saveEditEvent(ev.id)} className="w-full py-1 rounded-full bg-emerald-500 text-white text-[11px] font-bold">Simpan</button>
+                  );
+                })()}
+
+                <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-400/15 text-[10px] font-bold">
+                  <div className="flex items-center gap-3">
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400" /> Ada sesi</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500" /> Tanggal penting</span>
+                    <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-amber-500/40" /> Hari tryout</span>
+                  </div>
+                  <button
+                    onClick={() => setShowAddImportantModal(true)}
+                    className={`font-extrabold ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`}
+                  >
+                    + Tanggal penting
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* SUB-TAB 1: JADWAL BELAJAR */}
+            {scheduleSubTab === 'jadwal' && (
+              <div className="space-y-4">
+                {/* KARTU SESI BERIKUTNYA */}
+                <div className={`p-4 flex items-center justify-between gap-3 ${glassCard}`}>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`p-2.5 rounded-2xl shrink-0 ${darkMode ? 'bg-cyan-500/20 text-cyan-400' : 'bg-pink-500/15 text-pink-500'}`}>
+                      <Clock className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] opacity-70 font-semibold">Sesi berikutnya • {selectedHari}</p>
+                      <p className="text-sm font-black truncate">
+                        {scheduleHariList[0] ? `${scheduleHariList[0].topik_fokus}` : 'Belum ada sesi terjadwal'}
+                      </p>
+                      <p className="text-[11px] font-mono opacity-75">
+                        {scheduleHariList[0] ? `Pukul ${scheduleHariList[0].jam_mulai} • Bab ${scheduleHariList[0].kode_materi}` : 'Tambahkan jadwal rutinmu di bawah'}
+                      </p>
+                    </div>
+                  </div>
+                  {scheduleHariList[0] && (
+                    <button
+                      onClick={() => { setSelectedKode(scheduleHariList[0].kode_materi); setActiveTab('timer'); }}
+                      className={`px-4 py-2 rounded-full text-xs shrink-0 ${primaryGradBtn}`}
+                    >
+                      Mulai
+                    </button>
+                  )}
+                </div>
+
+                {/* STRIP MINGGUAN SEN - MIN */}
+                <div className={`p-4 space-y-3 ${glassCard}`}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black">Pilih Hari Rutin</span>
+                    <span className="text-xs font-mono opacity-70">
+                      {scheduleHariList.length} sesi • {scheduleTotalMins} mnt
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-7 gap-1.5">
+                    {HARI_LIST.map((h) => {
+                      const count = jadwalMingguan.filter(j => j.hari === h).length;
+                      const active = selectedHari === h;
+                      return (
+                        <button
+                          key={h}
+                          onClick={() => setSelectedHari(h)}
+                          className={`py-2.5 rounded-2xl flex flex-col items-center justify-center transition ${
+                            active
+                              ? (darkMode ? 'bg-cyan-500 text-white shadow-md scale-105' : 'bg-pink-500 text-white shadow-md scale-105')
+                              : glassSubCard
+                          }`}
+                        >
+                          <span className="text-[10px] font-bold">{h.slice(0, 3)}</span>
+                          <span className="text-xs font-black font-mono mt-0.5">{count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* FORM TAMBAH JADWAL BELAJAR */}
+                <form onSubmit={handleAddJadwal} className={`p-4 space-y-2.5 ${glassCard}`}>
+                  <p className="text-xs font-black">Tambah Jadwal Belajar ({selectedHari})</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    <select value={newJadwalKode} onChange={(e) => setNewJadwalKode(e.target.value)} className={`px-3 py-2.5 text-xs font-bold outline-none ${glassInput}`}>
+                      {SILABUS_LENGKAP.map(m => <option key={m.kode} value={m.kode} className="text-slate-900">Bab {m.kode}</option>)}
+                    </select>
+                    <input type="time" value={newJadwalJam} onChange={(e) => setNewJadwalJam(e.target.value)} className={`px-3 py-2.5 text-xs font-mono font-bold outline-none ${glassInput}`} />
+                    <button type="submit" className={`rounded-2xl text-xs flex items-center justify-center gap-1 ${primaryGradBtn}`}>
+                      <Plus className="w-3.5 h-3.5" /> Tambah
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={newJadwalTopik}
+                    onChange={(e) => setNewJadwalTopik(e.target.value)}
+                    placeholder="Topik belajar / latihan soal (opsional)..."
+                    className={`w-full px-3.5 py-2.5 text-xs outline-none ${glassInput}`}
+                  />
+                </form>
+
+                {/* DAFTAR SESI BELAJAR HARI TERPILIH */}
+                <div className="space-y-2.5">
+                  {scheduleHariList.length === 0 ? (
+                    <div className={`p-6 text-center text-xs opacity-65 ${glassCard}`}>
+                      Belum ada jadwal belajar pada hari <strong>{selectedHari}</strong>.
+                    </div>
+                  ) : (
+                    scheduleHariList.map((item) => {
+                      const isDone = !!completedJadwalToday[item.id];
+                      return (
+                        <div key={item.id} className={`p-4 flex items-center justify-between gap-3 ${glassCard}`}>
+                          <button
+                            onClick={() => setCompletedJadwalToday(prev => ({ ...prev, [item.id]: !prev[item.id] }))}
+                            className="flex items-center gap-3 text-left flex-1 min-w-0"
+                          >
+                            {isDone ? <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" /> : <Circle className="w-5 h-5 text-pink-500 shrink-0" />}
+                            <div className="min-w-0">
+                              <p className={`text-sm font-black truncate ${isDone ? 'line-through opacity-50' : ''}`}>
+                                {item.topik_fokus}
+                              </p>
+                              <p className="text-[11px] opacity-70 mt-0.5">
+                                {item.jam_mulai} • <strong className="text-pink-500">Bab {item.kode_materi}</strong> · {item.target_menit || 60} menit
+                              </p>
+                            </div>
+                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              onClick={() => { setSelectedKode(item.kode_materi); setActiveTab('timer'); }}
+                              className={`p-2 rounded-full ${glassSubCard} text-emerald-500`}
+                              title="Mulai Timer Bab Ini"
+                            >
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                            </button>
+                            <button onClick={() => deleteJadwal(item.id)} className="p-1.5 opacity-50 hover:text-rose-500">
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* SUB-TAB 2: TARGET HARIAN */}
+            {scheduleSubTab === 'target' && (
+              <div className="space-y-4">
+                {(() => {
+                  const doneCount = tasks.filter(t => t.selesai).length;
+                  const pct = tasks.length > 0 ? Math.round((doneCount / tasks.length) * 100) : 0;
+                  return (
+                    <div className={`p-5 flex items-center gap-4 ${glassCard}`}>
+                      <div className={`w-16 h-16 rounded-full border-4 flex items-center justify-center font-mono font-black text-sm shrink-0 ${darkMode ? 'border-cyan-400 text-cyan-300' : 'border-pink-500 text-pink-600'}`}>
+                        {pct}%
+                      </div>
+                      <div>
+                        <h3 className="text-base font-black">Target hari ini</h3>
+                        <p className="text-xs opacity-75 mt-0.5">
+                          {doneCount} dari {tasks.length} target selesai
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                <form onSubmit={handleAddTask} className={`p-4 space-y-2.5 ${glassCard}`}>
+                  <div className="flex gap-2">
+                    <select value={newTaskKode} onChange={(e) => setNewTaskKode(e.target.value)} className={`px-3 py-2.5 text-xs font-bold outline-none ${glassInput}`}>
+                      {SILABUS_LENGKAP.map(m => <option key={m.kode} value={m.kode} className="text-slate-900">Bab {m.kode}</option>)}
+                    </select>
+                    <input
+                      type="text"
+                      value={newTaskText}
+                      onChange={(e) => setNewTaskText(e.target.value)}
+                      placeholder="Tambah target hari ini..."
+                      className={`flex-1 px-3.5 py-2.5 text-xs outline-none ${glassInput}`}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex gap-1.5">
+                      {['Sekali', 'Setiap hari', 'Hari tertentu'].map(rep => (
+                        <button
+                          type="button"
+                          key={rep}
+                          onClick={() => setNewTaskRepeat(rep)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition ${newTaskRepeat === rep ? (darkMode ? 'bg-cyan-500 text-white' : 'bg-pink-500 text-white') : glassSubCard}`}
+                        >
+                          {rep}
+                        </button>
+                      ))}
+                    </div>
+                    <button type="submit" className={`px-4 py-2 rounded-full text-xs ${primaryGradBtn}`}>
+                      Tambah
+                    </button>
+                  </div>
+                </form>
+
+                <div className="space-y-2">
+                  {tasks.length === 0 ? (
+                    <div className={`p-6 text-center text-xs opacity-65 ${glassCard}`}>
+                      Belum ada target harian. Buat target pertamamu di atas!
+                    </div>
+                  ) : (
+                    tasks.map(t => (
+                      <div key={t.id} className={`p-3.5 flex items-center justify-between gap-2 ${glassCard}`}>
+                        <button onClick={() => toggleTask(t)} className="flex items-center gap-3 text-left flex-1 min-w-0">
+                          {t.selesai ? <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" /> : <Circle className="w-5 h-5 text-pink-500 shrink-0" />}
+                          <div className="min-w-0 flex-1">
+                            <p className={`text-xs sm:text-sm font-bold truncate ${t.selesai ? 'line-through opacity-55' : ''}`}>{t.judul}</p>
+                            <p className="text-[10px] opacity-65">{t.jenis || 'Sekali'} • Bab {t.kode_materi}</p>
+                          </div>
+                        </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {t.selesai && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-500">
+                              +50 XP
+                            </span>
+                          )}
+                          <button onClick={() => deleteTask(t.id)} className="opacity-50 hover:text-rose-500 p-1">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* SUB-TAB 3: JADWAL TRYOUT & D-DAY OSN */}
+            {scheduleSubTab === 'tryout' && (
+              <div className="space-y-4">
+                {(() => {
+                  const nextTo = upcomingTryouts.find(t => !getHitungMundur(t.tanggal).lewat) || upcomingTryouts[0];
+                  const cdTo = nextTo ? getHitungMundur(nextTo.tanggal) : null;
+                  return (
+                    <div className={`p-4 flex items-center justify-between gap-3 ${glassCard}`}>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="p-2.5 rounded-2xl bg-amber-500/20 text-amber-500 shrink-0">
+                          <Trophy className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[11px] opacity-70 font-semibold">Tryout berikutnya</p>
+                          <p className="text-sm font-black truncate">{nextTo ? nextTo.nama : 'Belum ada jadwal tryout'}</p>
+                          <p className="text-[11px] font-mono opacity-75">
+                            {nextTo ? `${nextTo.tanggal} • Pukul ${nextTo.jam}` : 'Klik + Jadwal Tryout'}
+                          </p>
+                        </div>
+                      </div>
+                      {cdTo && (
+                        <span className="text-base font-black font-mono text-amber-500 shrink-0">
+                          {cdTo.lewat ? 'Hari Ini' : `${cdTo.hari} hari`}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className={`flex text-xs font-extrabold ${glassPillGroup}`}>
+                    <button
+                      onClick={() => setTryoutScheduleView('jadwal')}
+                      className={`px-3.5 py-1.5 rounded-full transition ${tryoutScheduleView === 'jadwal' ? (darkMode ? 'bg-cyan-500 text-white shadow' : 'bg-white text-pink-600 shadow') : 'opacity-70'}`}
+                    >
+                      Jadwal ({upcomingTryouts.length})
+                    </button>
+                    <button
+                      onClick={() => setTryoutScheduleView('riwayat')}
+                      className={`px-3.5 py-1.5 rounded-full transition ${tryoutScheduleView === 'riwayat' ? (darkMode ? 'bg-cyan-500 text-white shadow' : 'bg-white text-pink-600 shadow') : 'opacity-70'}`}
+                    >
+                      Riwayat ({tryoutList.length})
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={() => setShowAddUpcomingTo(!showAddUpcomingTo)}
+                    className={`px-3.5 py-2 rounded-full text-xs flex items-center gap-1 ${primaryGradBtn}`}
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Jadwal Tryout
+                  </button>
+                </div>
+
+                {showAddUpcomingTo && (
+                  <form onSubmit={handleAddUpcomingTryout} className={`p-4 space-y-2.5 ${glassCard}`}>
+                    <p className="text-xs font-black text-pink-500">Tambah Jadwal Tryout Mendatang</p>
+                    <input type="text" required value={upToNama} onChange={(e) => setUpToNama(e.target.value)} placeholder="Nama Tryout (misal: Tryout OSN-K #4)" className={`w-full px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+                    <div className="grid grid-cols-3 gap-2">
+                      <input type="date" required value={upToTanggal} onChange={(e) => setUpToTanggal(e.target.value)} className={`px-3 py-2 text-xs outline-none ${glassInput}`} />
+                      <input type="time" value={upToJam} onChange={(e) => setUpToJam(e.target.value)} className={`px-3 py-2 text-xs font-mono outline-none ${glassInput}`} />
+                      <input type="text" value={upToPenyelenggara} onChange={(e) => setUpToPenyelenggara(e.target.value)} placeholder="Penyelenggara" className={`px-3 py-2 text-xs outline-none ${glassInput}`} />
+                    </div>
+                    <button type="submit" className={`w-full py-2.5 rounded-full text-xs ${primaryGradBtn}`}>Simpan Jadwal Tryout</button>
+                  </form>
+                )}
+
+                {tryoutScheduleView === 'jadwal' ? (
+                  <div className="space-y-2.5">
+                    {upcomingTryouts.map((to) => {
+                      const cd = getHitungMundur(to.tanggal);
+                      return (
+                        <div key={to.id} className={`p-4 flex items-center justify-between gap-2 ${glassCard}`}>
+                          <div>
+                            <p className="text-sm font-black">{to.nama}</p>
+                            <p className="text-[11px] opacity-70 mt-0.5">{to.tanggal} • {to.jam} • {to.penyelenggara}</p>
+                          </div>
+                          <div className="flex items-center gap-2.5">
+                            <span className="px-2.5 py-1 rounded-full text-xs font-mono font-black bg-amber-500/20 text-amber-500">
+                              {cd.lewat ? 'Selesai' : `H-${cd.hari}`}
+                            </span>
+                            <button onClick={() => deleteUpcomingTryout(to.id)} className="opacity-50 hover:text-rose-500 p-1">
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {/* DAFTAR D-DAY RESMI OSN-S, OSN-K, OSN-P, OSN */}
+                    <div className={`p-4 space-y-2.5 ${glassCard}`}>
+                      <p className="text-xs font-black uppercase tracking-wider opacity-75">Kalender Resmi Tahapan OSN (Edit Tanggal)</p>
+                      {displayEventsOsn.map((ev) => {
+                        const cd = getHitungMundur(ev.tanggal_target);
+                        return (
+                          <div key={ev.id} className={`p-3 flex items-center justify-between gap-2 ${glassSubCard}`}>
+                            <div>
+                              <p className="text-xs font-extrabold">{ev.nama_event}</p>
+                              {editingEventId === ev.id ? (
+                                <div className="flex items-center gap-1.5 mt-1">
+                                  <input type="date" value={editEventTanggal} onChange={(e) => setEditEventTanggal(e.target.value)} className={`px-2 py-1 text-xs font-mono ${glassInput}`} />
+                                  <button onClick={() => saveEditEvent(ev.id)} className="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold">Simpan</button>
+                                </div>
+                              ) : (
+                                <p className="text-[11px] font-mono opacity-70">{ev.tanggal_target}</p>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className={`text-xs font-mono font-black ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`}>
+                                {cd.lewat ? 'Selesai' : `H-${cd.hari}`}
+                              </span>
+                              <button onClick={() => startEditEvent(ev)} className="p-1.5 opacity-60 hover:opacity-100">
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {tryoutList.length === 0 ? (
+                      <div className={`p-6 text-center text-xs opacity-65 ${glassCard}`}>
+                        Belum ada riwayat tryout yang selesai. Catat hasil tryoutmu di menu <strong>Scores</strong>!
                       </div>
                     ) : (
-                      <>
-                        <p className="text-xl font-black font-mono text-pink-500 mt-1">{cd.lewat ? 'Selesai' : `${cd.hari} Hari`}</p>
-                        <p className="text-[10px] opacity-65">{ev.tanggal_target}</p>
-                      </>
+                      [...tryoutList].reverse().map(t => (
+                        <div key={t.id} className={`p-4 flex items-center justify-between ${glassCard}`}>
+                          <div>
+                            <p className="text-xs sm:text-sm font-black">{t.nama}</p>
+                            <p className="text-[11px] opacity-65">{t.tanggal}</p>
+                          </div>
+                          <span className="text-base font-black font-mono text-pink-500">{t.skor}</span>
+                        </div>
+                      ))
                     )}
                   </div>
-                );
-              })}
-            </div>
-
-            <div className={`p-5 space-y-3 ${glassCard}`}>
-              <p className="text-xs font-black uppercase tracking-wider opacity-75">Jadwal Belajar Mingguan</p>
-              <div className="flex gap-1.5 overflow-x-auto pb-1">
-                {HARI_LIST.map(h => (
-                  <button key={h} onClick={() => setSelectedHari(h)} className={`px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${selectedHari === h ? 'bg-pink-500 text-white shadow' : glassSubCard}`}>
-                    {h}
-                  </button>
-                ))}
-              </div>
-              <form onSubmit={handleAddJadwal} className="flex gap-2">
-                <select value={newJadwalKode} onChange={(e) => setNewJadwalKode(e.target.value)} className={`px-2.5 py-2 text-xs font-bold outline-none ${glassInput}`}>
-                  {SILABUS_LENGKAP.map(m => <option key={m.kode} value={m.kode} className="text-slate-900">{m.kode}</option>)}
-                </select>
-                <input type="time" value={newJadwalJam} onChange={(e) => setNewJadwalJam(e.target.value)} className={`px-2.5 py-2 text-xs font-mono outline-none ${glassInput}`} />
-                <input type="text" value={newJadwalTopik} onChange={(e) => setNewJadwalTopik(e.target.value)} placeholder="Fokus topik..." className={`flex-1 px-3 py-2 text-xs outline-none ${glassInput}`} />
-                <button type="submit" className={`p-2 rounded-2xl ${primaryGradBtn}`}><Plus className="w-4 h-4" /></button>
-              </form>
-              <div className="space-y-2">
-                {jadwalMingguan.filter(j => j.hari === selectedHari).length === 0 ? (
-                  <p className="text-center text-xs opacity-60 py-3">Belum ada jadwal rutin di hari {selectedHari}.</p>
-                ) : (
-                  jadwalMingguan.filter(j => j.hari === selectedHari).map(j => (
-                    <div key={j.id} className={`p-3 flex items-center justify-between ${glassSubCard}`}>
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-xs font-mono font-bold text-pink-500">{j.jam_mulai?.slice(0, 5)}</span>
-                        <span className="text-xs font-bold">[{j.kode_materi}] {j.topik_fokus}</span>
-                      </div>
-                      <button onClick={() => deleteJadwal(j.id)} className="opacity-50 hover:text-rose-500"><Trash2 className="w-3.5 h-3.5" /></button>
-                    </div>
-                  ))
                 )}
               </div>
-            </div>
+            )}
+          </div>
+        )}
+
+        {/* MODAL TAMBAH TANGGAL PENTING */}
+        {showAddImportantModal && (
+          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+            <form onSubmit={handleAddImportantDate} className={`w-full max-w-sm p-5 space-y-3 ${glassCard}`}>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-black">Tambah Tanggal Penting</h3>
+                <button type="button" onClick={() => setShowAddImportantModal(false)}><X className="w-4 h-4" /></button>
+              </div>
+              <input type="text" required value={impDateTitle} onChange={(e) => setImpDateTitle(e.target.value)} placeholder="Contoh: Pengumuman Peserta OSN-K" className={`w-full px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+              <input type="date" required value={impDateVal} onChange={(e) => setImpDateVal(e.target.value)} className={`w-full px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+              <button type="submit" className={`w-full py-2.5 rounded-full text-xs ${primaryGradBtn}`}>Simpan ke Kalender</button>
+            </form>
           </div>
         )}
       </div>
 
-      {/* FLOATING BOTTOM LIQUID GLASS CAPSULE DOCK */}
-      <nav className="fixed bottom-3.5 inset-x-0 z-40 px-2 flex justify-center pointer-events-none">
-        <div className={`pointer-events-auto flex items-center justify-between w-full max-w-lg px-1.5 py-1.5 rounded-full ${darkMode ? 'bg-slate-900/75 border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.25)]' : 'bg-white/70 border border-white/95 shadow-[0_12px_36px_rgba(120,70,150,0.18),inset_0_1.5px_1px_rgba(255,255,255,1)]'} backdrop-blur-2xl`}>
+      {/* BOTTOM FLOATING GLASS DOCK (6 MENU) */}
+      <nav className="fixed bottom-4 inset-x-0 z-40 px-3 flex justify-center pointer-events-none">
+        <div
+          className={`pointer-events-auto flex items-center gap-0.5 sm:gap-1 px-2 py-2 rounded-full backdrop-blur-2xl border transition-all ${
+            darkMode
+              ? 'bg-[#0c1226]/85 border-cyan-400/25 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(125,211,252,0.2)]'
+              : 'bg-white/75 border-white/95 shadow-[0_12px_36px_rgba(219,39,119,0.16),inset_0_1.5px_1px_rgba(255,255,255,1)]'
+          }`}
+        >
           {[
             { id: 'markas', label: 'Markas', icon: Shield },
             { id: 'timer', label: 'Timer', icon: Clock },
             { id: 'scores', label: 'Scores', icon: BarChart3 },
             { id: 'flash', label: 'Flash', icon: Layers },
             { id: 'ai', label: 'AI Tutor', icon: Bot },
-            { id: 'silabus', label: 'Silabus', icon: Compass },
+            { id: 'silabus', label: 'Lab', icon: Compass },
             { id: 'jadwal', label: 'Schedule', icon: Calendar },
           ].map((nav) => {
-            const IconComp = nav.icon;
-            const isActive = activeTab === nav.id;
+            const Icon = nav.icon;
+            const active = activeTab === nav.id;
             return (
               <button
                 key={nav.id}
                 onClick={() => setActiveTab(nav.id)}
-                className={`flex flex-col items-center justify-center py-1.5 px-1.5 sm:px-2.5 rounded-full transition-all duration-200 ${isActive ? (darkMode ? 'bg-white/15 text-pink-400 scale-105 shadow-inner' : 'bg-gradient-to-b from-pink-50 to-pink-100/90 text-pink-600 scale-105 shadow-sm border border-pink-200/70') : 'opacity-75 hover:opacity-100'}`}
+                className={`flex flex-col sm:flex-row items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-full text-[10px] sm:text-xs font-extrabold transition-all ${
+                  active
+                    ? `${primaryGradBtn} scale-105`
+                    : darkMode
+                    ? 'text-slate-300 hover:bg-white/10'
+                    : 'text-[#3b3355] hover:bg-white/60'
+                }`}
               >
-                <IconComp className="w-4 h-4" />
-                <span className="text-[9px] sm:text-[10px] font-extrabold mt-0.5 whitespace-nowrap">{nav.label}</span>
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{nav.label}</span>
               </button>
             );
           })}
