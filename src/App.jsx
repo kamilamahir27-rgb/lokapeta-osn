@@ -3,12 +3,12 @@ import { supabase } from './supabaseClient';
 import {
   Compass, Clock, Calendar, Moon, Sun, Play, Pause, Square,
   LogOut, Plus, Trash2, BookOpen, Layers,
-  Shield, Zap, CheckCircle2, Circle, ListChecks, Sparkles,
+  Shield, Zap, CheckCircle2, Circle, Sparkles,
   Pencil, X, SkipForward, Coffee,
-  Trophy, RotateCw, BarChart3, Brain, Calculator, HelpCircle, ArrowRight,
-  Sliders, Link2, FileText, Shuffle, Bot, Send, CalendarDays, ClipboardCheck, AlertCircle,
-  Palette, ChevronLeft, ChevronRight, Image as ImageIcon, Target, TrendingUp, TrendingDown,
-  Paperclip, MessageSquare, GraduationCap, Lightbulb, FolderOpen, Download, Upload, Award, Flame
+  Trophy, BarChart3, HelpCircle,
+  FileText, Bot, Send,
+  Palette, ChevronLeft, ChevronRight, Image as ImageIcon, Target,
+  Paperclip, MessageSquare, GraduationCap, Lightbulb, Download, Upload, Award, Share2
 } from 'lucide-react';
 
 const SILABUS_LENGKAP = [
@@ -71,22 +71,22 @@ const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu
 const BG_PRESETS = [
   {
     id: 'kontur',
-    nama: 'Aurora Geografi',
+    nama: 'Peta Kontur',
     url: '',
   },
   {
     id: 'bromo',
-    nama: 'Kaldera Bromo',
+    nama: 'Puncak Bromo',
     url: 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1400&q=80',
   },
   {
     id: 'kelimutu',
-    nama: 'Danau Vulkanik',
+    nama: 'Danau Kelimutu',
     url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1400&q=80',
   },
   {
-    id: 'alpine',
-    nama: 'Puncak Glasial',
+    id: 'jayawijaya',
+    nama: 'Peg. Jayawijaya',
     url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1400&q=80',
   },
 ];
@@ -258,6 +258,119 @@ function getHitungMundur(targetDateStr) {
   const hari = Math.floor(diff / (1000 * 60 * 60 * 24));
   const jam = Math.floor((diff / (1000 * 60 * 60)) % 24);
   return { lewat: false, hari, jam };
+}
+
+// ==========================================
+// MASKOT API STREAK GAYA TIKTOK (6 EVOLUSI)
+// ==========================================
+function getStreakTier(days) {
+  if (days <= 0) return { label: 'Belum Menyala', c1: '#94a3b8', c2: '#64748b', core: '#cbd5e1', glow: 'rgba(148,163,184,0.2)', tier: 0 };
+  if (days <= 2) return { label: 'Api Perintis', c1: '#fb923c', c2: '#f97316', core: '#fef08a', glow: 'rgba(249,115,22,0.35)', tier: 1 };
+  if (days <= 9) return { label: 'Api Membara', c1: '#f43f5e', c2: '#ea580c', core: '#fde047', glow: 'rgba(244,63,94,0.4)', tier: 2 };
+  if (days <= 29) return { label: 'Api Petualang', c1: '#ec4899', c2: '#d946ef', core: '#fbcfe8', glow: 'rgba(236,72,153,0.48)', tier: 3 };
+  if (days <= 99) return { label: 'Api Inti Bumi', c1: '#38bdf8', c2: '#2563eb', core: '#e0f2fe', glow: 'rgba(56,189,248,0.48)', tier: 4 };
+  return { label: 'Api Legenda OSN', c1: '#a855f7', c2: '#4f46e5', core: '#f3e8ff', glow: 'rgba(168,85,247,0.55)', tier: 5 };
+}
+
+function TikTokStreakMascot({ days = 0, size = 46 }) {
+  const info = getStreakTier(days);
+  const gradId = `flameGrad-${info.tier}-${size}`;
+  return (
+    <div className="relative inline-flex items-center justify-center" style={{ filter: `drop-shadow(0 4px 10px ${info.glow})` }}>
+      <svg width={size} height={size} viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id={gradId} x1="16" y1="8" x2="48" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={info.c1} />
+            <stop offset="100%" stopColor={info.c2} />
+          </linearGradient>
+        </defs>
+        {/* Aura mahkota ekstra untuk tier 3+ */}
+        {info.tier >= 3 && (
+          <path
+            d="M32 4C37 14 52 21 52 37C52 49 43 58 32 58C21 58 12 49 12 37C12 24 22 17 25 11C26 16 30 16 32 4Z"
+            stroke={info.c1}
+            strokeWidth="2"
+            strokeDasharray="4 3"
+            opacity="0.65"
+          />
+        )}
+        {/* Badan Api Utama */}
+        <path
+          d="M33.5 7C33.5 7 49 19.5 49 36.5C49 47.2 41.4 56 32 56C22.6 56 15 47.2 15 36.5C15 28.5 19.8 22 23.2 18.2C22.8 22.4 25.4 25 27.5 25C25.5 18.5 29.5 11.2 33.5 7Z"
+          fill={`url(#${gradId})`}
+        />
+        {/* Inti Api Dalam */}
+        <path
+          d="M32 27C32 27 40 33.5 40 41.5C40 46.8 36.4 51 32 51C27.6 51 24 46.8 24 41.5C24 36.5 28 31.5 32 27Z"
+          fill={info.core}
+          opacity="0.9"
+        />
+        {/* Mata Maskot Menggemaskan ala TikTok */}
+        <circle cx="28" cy="41" r="2.1" fill="#1e1b2e" />
+        <circle cx="36" cy="41" r="2.1" fill="#1e1b2e" />
+        <circle cx="28.7" cy="40.3" r="0.7" fill="#ffffff" />
+        <circle cx="36.7" cy="40.3" r="0.7" fill="#ffffff" />
+        {days > 0 ? (
+          <path d="M29.8 44.5Q32 46.8 34.2 44.5" stroke="#1e1b2e" strokeWidth="1.8" strokeLinecap="round" />
+        ) : (
+          <line x1="29.5" y1="45" x2="34.5" y2="45" stroke="#1e1b2e" strokeWidth="1.8" strokeLinecap="round" />
+        )}
+      </svg>
+    </div>
+  );
+}
+
+// ==========================================
+// DONUT CHART SVG PROPORSI WAKTU PER BAB
+// ==========================================
+function DonutChartSVG({ items, totalMenit, size = 150, strokeWidth = 22, darkMode = false }) {
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  let cumulativePercent = 0;
+
+  const hrs = Math.floor(totalMenit / 60);
+  const mins = totalMenit % 60;
+
+  return (
+    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="transparent"
+          stroke={darkMode ? 'rgba(255,255,255,0.1)' : 'rgba(148,163,184,0.22)'}
+          strokeWidth={strokeWidth}
+        />
+        {totalMenit > 0 && items.map((seg) => {
+          const pct = seg.menit / totalMenit;
+          const dashArray = `${pct * circumference} ${circumference}`;
+          const dashOffset = -cumulativePercent * circumference;
+          cumulativePercent += pct;
+          return (
+            <circle
+              key={seg.kode}
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="transparent"
+              stroke={seg.color}
+              strokeWidth={strokeWidth}
+              strokeDasharray={dashArray}
+              strokeDashoffset={dashOffset}
+              strokeLinecap="butt"
+            />
+          );
+        })}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+        <span className="text-base sm:text-lg font-black font-mono leading-none">
+          {hrs > 0 ? `${hrs}j ${mins}m` : `${mins}m`}
+        </span>
+        <span className="text-[10px] font-bold opacity-65 mt-0.5">Total Fokus</span>
+      </div>
+    </div>
+  );
 }
 
 function Sparkline({ values, color = '#ec4899' }) {
@@ -491,7 +604,7 @@ function FormattedAIMessage({ content, darkMode }) {
 
 export default function App() {
   // ==========================================
-  // 1. AUTENTIKASI & TEMA LIQUID GLASS
+  // 1. AUTENTIKASI & TEMA LIQUID GLASS + WALLPAPER
   // ==========================================
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -507,10 +620,10 @@ export default function App() {
   });
   const [bgTheme, setBgTheme] = useState(() => localStorage.getItem('lokapeta_bg') || 'kontur');
   const [customBgDataUrl, setCustomBgDataUrl] = useState(() => localStorage.getItem('lokapeta_custom_bg_file') || '');
+  const [bgBlurLevel, setBgBlurLevel] = useState(() => Number(localStorage.getItem('lokapeta_bg_blur') ?? 3));
   const [showBgPicker, setShowBgPicker] = useState(false);
   const bgUploadInputRef = useRef(null);
 
-  // Default ke tab 'markas' atau 'timer' — seluruh 7 tab lengkap ada di dock!
   const [activeTab, setActiveTab] = useState('markas');
   const [activeToolTab, setActiveToolTab] = useState('lab');
   const [syncStatus, setSyncStatus] = useState('Tersinkronisasi');
@@ -523,7 +636,10 @@ export default function App() {
     localStorage.setItem('lokapeta_bg', bgTheme);
   }, [bgTheme]);
 
-  // Upload File Gambar Background dari Perangkat + Auto-Resize agar muat di localStorage
+  useEffect(() => {
+    localStorage.setItem('lokapeta_bg_blur', String(bgBlurLevel));
+  }, [bgBlurLevel]);
+
   const handleBgFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -548,9 +664,8 @@ export default function App() {
           localStorage.setItem('lokapeta_custom_bg_file', compressedDataUrl);
           setCustomBgDataUrl(compressedDataUrl);
           setBgTheme('custom');
-          setShowBgPicker(false);
         } catch (err) {
-          alert('Ukuran gambar terlalu besar untuk penyimpanan browser. Coba gambar lain yang lebih ringan.');
+          alert('Ukuran gambar terlalu besar untuk penyimpanan browser. Coba gambar lain.');
         }
       };
       img.src = ev.target.result;
@@ -588,6 +703,19 @@ export default function App() {
     }
   });
 
+  // State Filter Markas & Modal Unduh Progres 9:16 Alfar
+  const [donutFilter, setDonutFilter] = useState('hari_ini'); // 'hari_ini' | 'minggu' | 'bulan' | 'semua'
+  const [calendarMonthDate, setCalendarMonthDate] = useState(() => new Date());
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [explorerName, setExplorerName] = useState(() => localStorage.getItem('lokapeta_explorer_name') || 'Penjelajah OSN');
+  const [shareCardTheme, setShareCardTheme] = useState('nusantara'); // 'nusantara' | 'bromo' | 'minimalis'
+  const [shareCardDark, setShareCardDark] = useState(false);
+  const shareCanvasRef = useRef(null);
+
+  useEffect(() => {
+    localStorage.setItem('lokapeta_explorer_name', explorerName);
+  }, [explorerName]);
+
   useEffect(() => {
     localStorage.setItem('lokapeta_tryouts', JSON.stringify(tryoutList));
   }, [tryoutList]);
@@ -601,12 +729,13 @@ export default function App() {
   }, [flashDailyLog]);
 
   // ==========================================
-  // 3. TIMER ENGINE + CUSTOM HITUNG MUNDUR
+  // 3. TIMER ENGINE + POMODORO WARNA + CUSTOM COUNTDOWN
   // ==========================================
   const [timerMode, setTimerMode] = useState('stopwatch');
-  const [pomoPhase, setPomoPhase] = useState('focus');
+  const [pomoPhase, setPomoPhase] = useState('focus'); // 'focus' | 'short_break' | 'long_break'
   const [pomoFocusMin, setPomoFocusMin] = useState(50);
   const [pomoBreakMin, setPomoBreakMin] = useState(10);
+  const [pomoLongBreakMin, setPomoLongBreakMin] = useState(20);
   const [pomoCycleCount, setPomoCycleCount] = useState(0);
 
   const [countdownInputMin, setCountdownInputMin] = useState(45);
@@ -624,17 +753,14 @@ export default function App() {
   // ==========================================
   const [newTaskText, setNewTaskText] = useState('');
   const [newTaskKode, setNewTaskKode] = useState('A');
-  const [newTaskJenis, setNewTaskJenis] = useState('Materi');
 
   const [selectedHari, setSelectedHari] = useState('Senin');
   const [newJadwalKode, setNewJadwalKode] = useState('A');
   const [newJadwalJam, setNewJadwalJam] = useState('19:30');
   const [newJadwalTopik, setNewJadwalTopik] = useState('');
-  const [newJadwalTargetMenit, setNewJadwalTargetMenit] = useState(60);
 
   const [editingEventId, setEditingEventId] = useState(null);
   const [editEventTanggal, setEditEventTanggal] = useState('');
-  const [editEventStatus, setEditEventStatus] = useState('Perkiraan');
 
   const [expandedSilabus, setExpandedSilabus] = useState('A');
   const [activeNoteKode, setActiveNoteKode] = useState('A');
@@ -920,90 +1046,229 @@ export default function App() {
   };
 
   // ==========================================
-  // 10. FITUR DOWNLOAD / EXPORT DATA & TRANSKRIP
+  // 10. HITUNG STREAK HARIAN (UNTUK MASKOT TIKTOK)
   // ==========================================
-  const triggerFileDownload = (filename, content, mimeType) => {
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const computeStreakDays = () => {
+    const activeDates = new Set(logs.filter(l => (l.durasi_menit || 0) > 0).map(l => l.tanggal));
+    if (activeDates.size === 0) return 0;
+
+    let streak = 0;
+    const cursor = new Date();
+    const todayKey = getLocalDateStr(cursor);
+    if (!activeDates.has(todayKey)) {
+      cursor.setDate(cursor.getDate() - 1);
+      if (!activeDates.has(getLocalDateStr(cursor))) return 0;
+    }
+
+    while (activeDates.has(getLocalDateStr(cursor))) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
   };
 
-  const handleDownloadFullBackup = () => {
-    const backupPayload = {
-      exportedAt: new Date().toISOString(),
-      app: 'LokaPeta OSN Geografi',
-      userEmail: session?.user?.email || 'Peserta OSN',
-      pangkat: currentPangkat.nama,
-      totalXP,
-      totalJamBelajar: totalJam,
-      studyLogs: logs,
-      tryoutScores: tryoutList,
-      flashcards: flashcards,
-      catatanMateri: materiNotes,
-      riwayatChatAI: chatSessions,
+  const streakDays = computeStreakDays();
+  const streakInfo = getStreakTier(streakDays);
+
+  // ==========================================
+  // 11. RENDER & DOWNLOAD KARTU PROGRES PNG 9:16 (ALA ALFAR)
+  // ==========================================
+  const handleDownloadSharePng = () => {
+    const canvas = document.createElement('canvas');
+    const W = 1080;
+    const H = 1920;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Latar belakang berdasarkan tema pilihan
+    if (shareCardDark) {
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#090d1f');
+      grad.addColorStop(0.5, '#191438');
+      grad.addColorStop(1, '#0b1829');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    } else if (shareCardTheme === 'bromo') {
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#fed7aa');
+      grad.addColorStop(0.45, '#fbcfe8');
+      grad.addColorStop(1, '#c7d2fe');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    } else if (shareCardTheme === 'minimalis') {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      // Peta Nusantara
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#fce7f3');
+      grad.addColorStop(0.5, '#e0f2fe');
+      grad.addColorStop(1, '#d1fae5');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Garis kontur topografi dekoratif
+    ctx.strokeStyle = shareCardDark ? 'rgba(255,255,255,0.06)' : 'rgba(236,72,153,0.12)';
+    ctx.lineWidth = 3;
+    for (let r = 160; r <= 900; r += 130) {
+      ctx.beginPath();
+      ctx.arc(W * 0.85, H * 0.14, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const textPrimary = shareCardDark ? '#f8fafc' : '#1e1b2e';
+    const textMuted = shareCardDark ? '#94a3b8' : '#64748b';
+    const glassFill = shareCardDark ? 'rgba(30, 41, 59, 0.72)' : 'rgba(255, 255, 255, 0.78)';
+    const glassStroke = shareCardDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.95)';
+
+    const roundRect = (x, y, w, h, rad) => {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, rad);
+      ctx.fillStyle = glassFill;
+      ctx.fill();
+      ctx.strokeStyle = glassStroke;
+      ctx.lineWidth = 3;
+      ctx.stroke();
     };
-    triggerFileDownload(
-      `LokaPeta_Backup_${getLocalDateStr()}.json`,
-      JSON.stringify(backupPayload, null, 2),
-      'application/json'
-    );
-  };
 
-  const handleDownloadLaporanRingkas = () => {
-    const lines = [
-      '=================================================',
-      'LAPORAN PROGRES BELAJAR OSN GEOGRAFI - LOKAPETA',
-      `Tanggal Cetak : ${new Date().toLocaleString('id-ID')}`,
-      `Peserta       : ${session?.user?.email || '-'}`,
-      `Pangkat       : ${currentPangkat.nama} (${currentPangkat.elevasi})`,
-      `Total XP      : ${totalXP} XP`,
-      `Total Belajar : ${totalJam} Jam (${logs.length} sesi)`,
-      '=================================================',
-      '',
-      '1. DISTRIBUSI JAM BELAJAR PER BAB (A - M):',
-      ...jamPerMateri.map(m => `- Bab ${m.kode} (${m.nama}): ${m.jam}j / ${m.targetJam}j (${m.persen}%) | Submateri: ${m.subSelesai}/${m.subTotal}`),
-      '',
-      '2. RIWAYAT TRYOUT & PREDIKSI:',
-      ...(tryoutList.length > 0
-        ? tryoutList.map(t => `- [${t.tanggal}] ${t.nama}: Skor ${t.skor} (Asli: ${t.skorAsli}/${t.skalaMax})`)
-        : ['- Belum ada data tryout tersimpan.']),
-      '',
-      '3. CATATAN MATERI:',
-      ...(materiNotes.length > 0
-        ? materiNotes.map(n => `- [Bab ${n.kode_materi}] ${n.judul}: ${n.ringkasan}`)
-        : ['- Belum ada catatan materi.']),
-    ];
-    triggerFileDownload(
-      `Laporan_OSN_Geografi_${getLocalDateStr()}.txt`,
-      lines.join('\n'),
-      'text/plain;charset=utf-8'
-    );
-  };
+    // Header Brand + Koordinat
+    ctx.fillStyle = '#ec4899';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText('LOKAPETA • OSN GEOGRAFI', 80, 125);
 
-  const handleDownloadChatTranscript = () => {
-    if (!currentChatSession) return;
-    const textLines = [
-      `TRANSKRIP AI TUTOR LOKAPETA - ${currentChatSession.judul}`,
-      `Diekspor pada: ${new Date().toLocaleString('id-ID')}`,
-      '==================================================',
-      '',
-      ...currentChatSession.messages.map(m => `[${m.role === 'user' ? 'SAYA' : 'AI TUTOR'}]\n${m.text}\n--------------------------------------------------`)
-    ];
-    triggerFileDownload(
-      `AI_Tutor_${currentChatSession.judul.replace(/[^a-zA-Z0-9]/g, '_')}.txt`,
-      textLines.join('\n'),
-      'text/plain;charset=utf-8'
-    );
+    ctx.fillStyle = textMuted;
+    ctx.font = '600 26px monospace';
+    ctx.fillText(`06°12'S 106°49'E • ${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`, 80, 170);
+
+    // Nama Penjelajah & Pangkat
+    ctx.fillStyle = textPrimary;
+    ctx.font = '900 58px sans-serif';
+    ctx.fillText(explorerName || 'Penjelajah OSN', 80, 260);
+
+    ctx.fillStyle = '#ec4899';
+    ctx.font = '800 28px monospace';
+    ctx.fillText(`${currentPangkat.nama} (${currentPangkat.elevasi}) • ${totalXP.toLocaleString('id-ID')} XP`, 80, 310);
+
+    // Kartu 1: Total Jam Hari Ini + Streak Api
+    roundRect(70, 360, W - 140, 260, 44);
+    const todayMins = logs.filter(l => l.tanggal === getLocalDateStr()).reduce((a, b) => a + (b.durasi_menit || 0), 0);
+    const tH = Math.floor(todayMins / 60);
+    const tM = todayMins % 60;
+
+    ctx.fillStyle = textMuted;
+    ctx.font = '700 26px sans-serif';
+    ctx.fillText('FOKUS BELAJAR HARI INI', 120, 425);
+
+    ctx.fillStyle = textPrimary;
+    ctx.font = '900 84px monospace';
+    ctx.fillText(`${tH}j ${tM}m`, 120, 525);
+
+    ctx.fillStyle = textMuted;
+    ctx.font = '600 26px sans-serif';
+    ctx.fillText(`Akumulasi Total: ${totalJam} Jam`, 120, 580);
+
+    // Badge Streak Kanan
+    ctx.fillStyle = streakInfo.c1;
+    ctx.font = '900 56px sans-serif';
+    ctx.fillText(`🔥 ${streakDays} Hari`, W - 360, 500);
+    ctx.fillStyle = textMuted;
+    ctx.font = '700 24px sans-serif';
+    ctx.fillText(streakInfo.label, W - 360, 545);
+
+    // Kartu 2: Donut Chart Proporsi Waktu Hari Ini
+    roundRect(70, 660, W - 140, 520, 44);
+    ctx.fillStyle = textPrimary;
+    ctx.font = '800 32px sans-serif';
+    ctx.fillText('Proporsi Sektor Hari Ini', 120, 725);
+
+    const cx = 310;
+    const cy = 935;
+    const rad = 140;
+    ctx.lineWidth = 42;
+    ctx.strokeStyle = shareCardDark ? 'rgba(255,255,255,0.12)' : 'rgba(148,163,184,0.25)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const todayBreakdown = SILABUS_LENGKAP.map(m => ({
+      ...m,
+      menit: logs.filter(l => l.tanggal === getLocalDateStr() && l.kode_materi === m.kode).reduce((a, b) => a + b.durasi_menit, 0)
+    })).filter(m => m.menit > 0);
+
+    let startAng = -Math.PI / 2;
+    todayBreakdown.forEach(item => {
+      const slice = (item.menit / (todayMins || 1)) * Math.PI * 2;
+      ctx.strokeStyle = item.color;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, startAng, startAng + slice);
+      ctx.stroke();
+      startAng += slice;
+    });
+
+    ctx.fillStyle = textPrimary;
+    ctx.font = '900 38px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${todayMins}m`, cx, cy + 12);
+    ctx.textAlign = 'left';
+
+    // Legenda kanan Donut
+    if (todayBreakdown.length === 0) {
+      ctx.fillStyle = textMuted;
+      ctx.font = '600 26px sans-serif';
+      ctx.fillText('Belum ada sesi tercatat hari ini.', 510, 920);
+    } else {
+      todayBreakdown.slice(0, 6).forEach((item, idx) => {
+        const ly = 805 + idx * 56;
+        ctx.fillStyle = item.color;
+        ctx.beginPath();
+        ctx.arc(525, ly - 8, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = textPrimary;
+        ctx.font = '700 25px sans-serif';
+        ctx.fillText(`Bab ${item.kode}: ${item.menit}m`, 555, ly);
+      });
+    }
+
+    // Kartu 3: Target Hari Ini + Badge Kode Bab
+    roundRect(70, 1220, W - 140, 520, 44);
+    ctx.fillStyle = textPrimary;
+    ctx.font = '800 32px sans-serif';
+    ctx.fillText(`Target Misi Hari Ini (${tasks.filter(t => t.selesai).length}/${tasks.length})`, 120, 1285);
+
+    if (tasks.length === 0) {
+      ctx.fillStyle = textMuted;
+      ctx.font = '600 26px sans-serif';
+      ctx.fillText('• Fokus memperdalam konsep & latihan soal OSN Geografi.', 120, 1360);
+    } else {
+      tasks.slice(0, 6).forEach((t, idx) => {
+        const ty = 1355 + idx * 58;
+        ctx.fillStyle = t.selesai ? '#10b981' : '#ec4899';
+        ctx.font = '800 26px monospace';
+        ctx.fillText(`${t.selesai ? '✓' : '○'} [${t.kode_materi}]`, 120, ty);
+
+        ctx.fillStyle = textPrimary;
+        ctx.font = '600 26px sans-serif';
+        const titleShort = t.judul.length > 34 ? t.judul.slice(0, 34) + '...' : t.judul;
+        ctx.fillText(titleShort, 260, ty);
+      });
+    }
+
+    // Footer Watermark
+    ctx.fillStyle = textMuted;
+    ctx.font = '700 24px monospace';
+    ctx.fillText('Generated by LokaPeta • Road to OSN Geografi', 80, 1835);
+
+    const link = document.createElement('a');
+    link.download = `LokaPeta_Progres_${getLocalDateStr()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
   };
 
   // ==========================================
-  // 11. LOGIKA TIMER & CUSTOM COUNTDOWN
+  // 12. LOGIKA TIMER, POMODORO WARNA & CUSTOM COUNTDOWN
   // ==========================================
   const applyCustomCountdown = (minVal, secVal) => {
     const m = Math.max(0, Math.min(600, Number(minVal) || 0));
@@ -1047,7 +1312,7 @@ export default function App() {
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isRunning, timerMode, pomoPhase, pomoFocusMin, pomoBreakMin, countdownInputMin, countdownInputSec]);
+  }, [isRunning, timerMode, pomoPhase, pomoFocusMin, pomoBreakMin, pomoLongBreakMin, countdownInputMin, countdownInputSec]);
 
   const handleTimerComplete = async () => {
     setIsRunning(false);
@@ -1059,11 +1324,18 @@ export default function App() {
       setSeconds(totalDetik);
     } else if (timerMode === 'pomodoro') {
       if (pomoPhase === 'focus') {
-        await saveStudySession(pomoFocusMin, `Sesi Pomodoro Fokus #${pomoCycleCount + 1}`);
-        setPomoCycleCount((c) => c + 1);
-        setPomoPhase('break');
-        setSeconds(pomoBreakMin * 60);
-        alert(`Sesi Fokus ${pomoFocusMin} menit selesai! Waktunya istirahat ${pomoBreakMin} menit.`);
+        const nextCount = pomoCycleCount + 1;
+        await saveStudySession(pomoFocusMin, `Sesi Pomodoro Fokus #${nextCount}`);
+        setPomoCycleCount(nextCount);
+        if (nextCount % 4 === 0) {
+          setPomoPhase('long_break');
+          setSeconds(pomoLongBreakMin * 60);
+          alert(`4 Siklus Selesai! Waktunya Long Break ${pomoLongBreakMin} menit.`);
+        } else {
+          setPomoPhase('short_break');
+          setSeconds(pomoBreakMin * 60);
+          alert(`Sesi Fokus ${pomoFocusMin} menit selesai! Short Break ${pomoBreakMin} menit.`);
+        }
       } else {
         setPomoPhase('focus');
         setSeconds(pomoFocusMin * 60);
@@ -1075,7 +1347,7 @@ export default function App() {
   const skipPomodoroPhase = () => {
     setIsRunning(false);
     if (pomoPhase === 'focus') {
-      setPomoPhase('break');
+      setPomoPhase('short_break');
       setSeconds(pomoBreakMin * 60);
     } else {
       setPomoPhase('focus');
@@ -1096,11 +1368,6 @@ export default function App() {
       tanggal: tanggal
     }]).select();
     if (data) setLogs([data[0], ...logs]);
-  };
-
-  const deleteStudyLog = async (id) => {
-    setLogs(logs.filter(l => l.id !== id));
-    await supabase.from('study_logs').delete().eq('id', id);
   };
 
   const handleStopAndSave = async () => {
@@ -1143,7 +1410,7 @@ export default function App() {
   };
 
   // ==========================================
-  // 12. HANDLERS AGENDA, SILABUS, CATATAN
+  // 13. HANDLERS AGENDA, SILABUS, CATATAN
   // ==========================================
   const handleAddTask = async (e) => {
     e.preventDefault();
@@ -1152,7 +1419,7 @@ export default function App() {
       user_id: session.user.id,
       judul: newTaskText,
       kode_materi: newTaskKode,
-      jenis: newTaskJenis,
+      jenis: 'Materi',
       selesai: false,
       tanggal: getLocalDateStr()
     }]).select();
@@ -1182,7 +1449,7 @@ export default function App() {
       nama_materi: materiObj ? materiObj.nama : '',
       jam_mulai: newJadwalJam,
       topik_fokus: newJadwalTopik || materiObj.nama,
-      target_menit: Number(newJadwalTargetMenit) || 60
+      target_menit: 60
     }]).select();
     if (data) setJadwalMingguan([...jadwalMingguan, data[0]]);
     setNewJadwalTopik('');
@@ -1196,13 +1463,12 @@ export default function App() {
   const startEditEvent = (ev) => {
     setEditingEventId(ev.id);
     setEditEventTanggal(ev.tanggal_target);
-    setEditEventStatus(ev.status || 'Perkiraan');
   };
 
   const saveEditEvent = async (id) => {
-    setEventsOsn(eventsOsn.map(ev => ev.id === id ? { ...ev, tanggal_target: editEventTanggal, status: editEventStatus } : ev));
+    setEventsOsn(eventsOsn.map(ev => ev.id === id ? { ...ev, tanggal_target: editEventTanggal } : ev));
     setEditingEventId(null);
-    await supabase.from('osn_events').update({ tanggal_target: editEventTanggal, status: editEventStatus }).eq('id', id);
+    await supabase.from('osn_events').update({ tanggal_target: editEventTanggal }).eq('id', id);
   };
 
   const toggleSubmateri = async (kodeMateri, subJudul) => {
@@ -1243,7 +1509,7 @@ export default function App() {
   };
 
   // ==========================================
-  // 13. HANDLER MENU SCORES (TRYOUT & PREDIKSI)
+  // 14. HANDLER MENU SCORES (TRYOUT & PREDIKSI)
   // ==========================================
   const handleAddTryout = (e) => {
     e.preventDefault();
@@ -1366,7 +1632,7 @@ export default function App() {
   const subtestTerlemah = [...subtestsWithData].sort((a, b) => a.latest - b.latest)[0];
 
   // ==========================================
-  // 14. FLASHCARD ANKIDROID + KUIS HAFALAN
+  // 15. FLASHCARD ANKIDROID + KUIS HAFALAN
   // ==========================================
   const todayStr = getLocalDateStr();
   const filteredCards = fcFilterKode === 'SEMUA'
@@ -1490,7 +1756,7 @@ export default function App() {
   };
 
   // ==========================================
-  // 15. LATIHAN SOAL & AI TUTOR
+  // 16. LATIHAN SOAL & AI TUTOR
   // ==========================================
   const startQuiz = () => {
     const pool = quizFilterKode === 'SEMUA'
@@ -1657,7 +1923,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   };
 
   // ==========================================
-  // 16. STATISTIK & GAMIFIKASI
+  // 17. STATISTIK, DONUT FILTER & KALENDER BULANAN
   // ==========================================
   const totalMenit = logs.reduce((acc, log) => acc + (log.durasi_menit || 0), 0);
   const totalJam = (totalMenit / 60).toFixed(1);
@@ -1676,6 +1942,53 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
     const persen = Math.min(100, Math.round((jam / m.targetJam) * 100));
     return { ...m, jam, persen, subTotal, subSelesai };
   });
+
+  // Filter log untuk Donut Chart Markas
+  const nowObj = new Date();
+  const filteredDonutLogs = logs.filter((l) => {
+    if (donutFilter === 'hari_ini') return l.tanggal === todayStr;
+    if (donutFilter === 'minggu') {
+      const d = new Date(`${l.tanggal}T00:00:00`);
+      return (nowObj - d) <= 7 * 24 * 60 * 60 * 1000;
+    }
+    if (donutFilter === 'bulan') {
+      return l.tanggal?.startsWith(todayStr.slice(0, 7));
+    }
+    return true;
+  });
+
+  const donutTotalMenit = filteredDonutLogs.reduce((a, b) => a + (b.durasi_menit || 0), 0);
+  const donutSegments = SILABUS_LENGKAP.map((m) => ({
+    ...m,
+    menit: filteredDonutLogs.filter(l => l.kode_materi === m.kode).reduce((a, b) => a + (b.durasi_menit || 0), 0)
+  })).filter(s => s.menit > 0).sort((a, b) => b.menit - a.menit);
+
+  // Donut khusus Hari Ini untuk Modal Preview 9:16
+  const todayLogs = logs.filter(l => l.tanggal === todayStr);
+  const todayTotalMenit = todayLogs.reduce((a, b) => a + (b.durasi_menit || 0), 0);
+  const todayDonutSegments = SILABUS_LENGKAP.map((m) => ({
+    ...m,
+    menit: todayLogs.filter(l => l.kode_materi === m.kode).reduce((a, b) => a + (b.durasi_menit || 0), 0)
+  })).filter(s => s.menit > 0).sort((a, b) => b.menit - a.menit);
+
+  // Kalender Aktivitas Bulanan
+  const calYear = calendarMonthDate.getFullYear();
+  const calMonth = calendarMonthDate.getMonth();
+  const firstDayWeekday = new Date(calYear, calMonth, 1).getDay(); // 0=Min
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const menitByDateMap = {};
+  logs.forEach((l) => {
+    if (l.tanggal) menitByDateMap[l.tanggal] = (menitByDateMap[l.tanggal] || 0) + (l.durasi_menit || 0);
+  });
+
+  const getHeatmapColor = (mins) => {
+    if (!mins || mins <= 0) return darkMode ? 'bg-white/[0.04] text-slate-400' : 'bg-white/40 text-slate-500';
+    if (mins < 20) return 'bg-pink-300/45 text-pink-900 dark:text-pink-100';
+    if (mins < 60) return 'bg-pink-400/65 text-white';
+    if (mins < 120) return 'bg-rose-500/80 text-white';
+    if (mins < 240) return 'bg-fuchsia-600/90 text-white';
+    return 'bg-gradient-to-br from-pink-500 to-amber-500 text-white shadow-sm';
+  };
 
   const activeMateri = SILABUS_LENGKAP.find(m => m.kode === selectedKode);
   const activeBgObj = BG_PRESETS.find(b => b.id === bgTheme) || BG_PRESETS[0];
@@ -1696,41 +2009,56 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   const retensi7Hari = last7Total > 0 ? Math.round((last7Benar / last7Total) * 100) : 100;
 
   // ==========================================
-  // 17. STYLING TRUE iOS LIQUID GLASS
+  // 18. STYLING TRUE iOS LIQUID GLASS + POMODORO PHASE TINT
   // ==========================================
   const glassCard = darkMode
-    ? 'bg-[#121629]/72 backdrop-blur-2xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.22)] rounded-[30px]'
-    : 'bg-white/68 backdrop-blur-2xl border border-white/85 shadow-[0_12px_36px_rgba(120,80,160,0.12),inset_0_1.5px_1px_rgba(255,255,255,0.95)] rounded-[30px]';
+    ? 'bg-slate-900/45 backdrop-blur-2xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.45),inset_0_1.5px_1px_rgba(255,255,255,0.22)] rounded-[30px]'
+    : 'bg-white/45 backdrop-blur-2xl border border-white/85 shadow-[0_12px_36px_rgba(120,80,160,0.12),inset_0_1.5px_1px_rgba(255,255,255,0.95)] rounded-[30px]';
 
   const glassSubCard = darkMode
-    ? 'bg-white/[0.06] backdrop-blur-xl border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] rounded-2xl'
-    : 'bg-white/75 backdrop-blur-xl border border-white/90 shadow-[0_4px_16px_rgba(100,80,140,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] rounded-2xl';
+    ? 'bg-white/[0.06] backdrop-blur-xl border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] rounded-2xl'
+    : 'bg-white/65 backdrop-blur-xl border border-white/90 shadow-[0_4px_16px_rgba(100,80,140,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] rounded-2xl';
 
   const glassPillGroup = darkMode
     ? 'bg-white/[0.07] backdrop-blur-xl border border-white/12 p-1.5 rounded-full shadow-inner'
-    : 'bg-white/60 backdrop-blur-xl border border-white/85 p-1.5 rounded-full shadow-[0_4px_20px_rgba(100,70,130,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)]';
+    : 'bg-white/55 backdrop-blur-xl border border-white/85 p-1.5 rounded-full shadow-[0_4px_20px_rgba(100,70,130,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)]';
 
   const glassInput = darkMode
     ? 'bg-white/[0.08] border border-white/15 text-white placeholder-slate-400 focus:border-pink-400 focus:bg-white/[0.12] rounded-2xl'
-    : 'bg-white/85 border border-white/95 text-slate-900 placeholder-slate-400 focus:border-pink-500 focus:bg-white rounded-2xl shadow-sm';
+    : 'bg-white/80 border border-white/95 text-[#1e1b2e] placeholder-slate-400 focus:border-pink-500 focus:bg-white rounded-2xl shadow-sm';
 
   const primaryGradBtn = 'bg-gradient-to-r from-pink-500 via-rose-500 to-orange-400 hover:brightness-105 text-white font-bold shadow-[0_8px_24px_rgba(244,63,94,0.35),inset_0_1px_1px_rgba(255,255,255,0.5)] active:scale-[0.98] transition-all';
 
-  const topoPatternBg = darkMode
-    ? `radial-gradient(circle at 12% 18%, rgba(236, 72, 153, 0.24) 0%, transparent 42%),
-       radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.20) 0%, transparent 44%),
-       radial-gradient(circle at 75% 84%, rgba(99, 102, 241, 0.24) 0%, transparent 46%),
-       radial-gradient(circle at 22% 85%, rgba(6, 182, 212, 0.16) 0%, transparent 40%),
-       repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 34px, rgba(255,255,255,0.025) 35px, transparent 36px)`
-    : `radial-gradient(circle at 10% 15%, rgba(251, 207, 232, 0.78) 0%, transparent 46%),
-       radial-gradient(circle at 88% 12%, rgba(167, 243, 208, 0.65) 0%, transparent 46%),
-       radial-gradient(circle at 80% 85%, rgba(196, 181, 253, 0.68) 0%, transparent 48%),
-       radial-gradient(circle at 18% 82%, rgba(186, 230, 253, 0.72) 0%, transparent 46%),
-       repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 34px, rgba(236,72,153,0.04) 35px, transparent 36px)`;
+  // Warna latar dinamis saat mode Pomodoro aktif (Fokus / Short Break / Long Break)
+  const getDynamicAuroraBg = () => {
+    if (activeTab === 'timer' && timerMode === 'pomodoro') {
+      if (pomoPhase === 'short_break') {
+        return darkMode
+          ? 'radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.35) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.30) 0%, transparent 50%)'
+          : 'radial-gradient(circle at 20% 20%, rgba(167, 243, 208, 0.9) 0%, transparent 55%), radial-gradient(circle at 80% 80%, rgba(186, 230, 253, 0.9) 0%, transparent 55%)';
+      }
+      if (pomoPhase === 'long_break') {
+        return darkMode
+          ? 'radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.38) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.32) 0%, transparent 50%)'
+          : 'radial-gradient(circle at 20% 20%, rgba(199, 210, 254, 0.92) 0%, transparent 55%), radial-gradient(circle at 80% 80%, rgba(221, 214, 254, 0.92) 0%, transparent 55%)';
+      }
+    }
+    return darkMode
+      ? `radial-gradient(circle at 12% 18%, rgba(236, 72, 153, 0.24) 0%, transparent 42%),
+         radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.20) 0%, transparent 44%),
+         radial-gradient(circle at 75% 84%, rgba(99, 102, 241, 0.24) 0%, transparent 46%),
+         radial-gradient(circle at 22% 85%, rgba(6, 182, 212, 0.16) 0%, transparent 40%),
+         repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 34px, rgba(255,255,255,0.025) 35px, transparent 36px)`
+      : `radial-gradient(circle at 10% 15%, rgba(251, 207, 232, 0.82) 0%, transparent 46%),
+         radial-gradient(circle at 88% 12%, rgba(167, 243, 208, 0.70) 0%, transparent 46%),
+         radial-gradient(circle at 80% 85%, rgba(196, 181, 253, 0.72) 0%, transparent 48%),
+         radial-gradient(circle at 18% 82%, rgba(186, 230, 253, 0.76) 0%, transparent 46%),
+         repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 34px, rgba(236,72,153,0.045) 35px, transparent 36px)`;
+  };
 
   if (authLoading) {
     return (
-      <div className={`min-h-screen flex flex-col items-center justify-center ${darkMode ? 'bg-[#090b16] text-white' : 'bg-[#fdf6fa] text-slate-900'}`} style={{ backgroundImage: topoPatternBg }}>
+      <div className={`min-h-screen flex flex-col items-center justify-center ${darkMode ? 'bg-[#090b16] text-white' : 'bg-[#fdf6fa] text-[#1e1b2e]'}`} style={{ backgroundImage: getDynamicAuroraBg() }}>
         <Compass className="w-12 h-12 text-pink-500 animate-spin mb-3" />
         <p className="font-mono text-xs tracking-widest uppercase font-bold">Mengkalibrasi Koordinat LokaPeta...</p>
       </div>
@@ -1738,13 +2066,13 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   }
 
   // ==========================================
-  // 18. HALAMAN LOGIN
+  // 19. HALAMAN LOGIN
   // ==========================================
   if (!session) {
     return (
       <div
-        className={`min-h-screen flex items-center justify-center p-4 transition-colors duration-300 ${darkMode ? 'bg-[#090b16] text-slate-100' : 'bg-[#fdf6fa] text-slate-900'}`}
-        style={{ backgroundImage: topoPatternBg }}
+        className={`min-h-screen flex items-center justify-center p-4 transition-colors duration-300 ${darkMode ? 'bg-[#090b16] text-slate-100' : 'bg-[#fdf6fa] text-[#1e1b2e]'}`}
+        style={{ backgroundImage: getDynamicAuroraBg() }}
       >
         <div className={`w-full max-w-md p-8 ${glassCard}`}>
           <div className="flex justify-between items-start mb-6">
@@ -1789,25 +2117,30 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   }
 
   // ==========================================
-  // 19. DASHBOARD UTAMA LIQUID GLASS
+  // 20. DASHBOARD UTAMA LIQUID GLASS
   // ==========================================
   return (
-    <div className={`min-h-screen relative transition-colors duration-500 pb-28 ${darkMode ? 'bg-[#090b16] text-slate-100' : 'bg-[#fdf6fa] text-slate-900'}`}>
-      {/* LAYER LATAR: FOTO UPLOAD / PEMANDANGAN / AURORA KONTUR GEOGRAFI */}
+    <div className={`min-h-screen relative transition-colors duration-500 pb-28 ${darkMode ? 'bg-[#090b16] text-slate-100' : 'bg-[#fdf6fa] text-[#1e1b2e]'}`}>
+      {/* LAYER LATAR: FOTO UPLOAD / PEMANDANGAN GEOGRAFI / AURORA KONTUR + DYNAMIC BLUR */}
       {activeBgUrl ? (
         <div className="fixed inset-0 z-0 pointer-events-none">
-          <img src={activeBgUrl} alt="Latar Geografi" className="w-full h-full object-cover scale-105 transition-all duration-700" />
-          <div className={`absolute inset-0 transition-colors duration-500 ${darkMode ? 'bg-gradient-to-b from-[#090b16]/85 via-[#090b16]/75 to-[#090b16]/90 backdrop-blur-[3px]' : 'bg-gradient-to-b from-white/50 via-pink-50/40 to-white/65 backdrop-blur-[2px]'}`} />
+          <img
+            src={activeBgUrl}
+            alt="Latar Geografi"
+            className="w-full h-full object-cover scale-105 transition-all duration-500"
+            style={{ filter: `blur(${bgBlurLevel}px)` }}
+          />
+          <div className={`absolute inset-0 transition-colors duration-500 ${darkMode ? 'bg-gradient-to-b from-[#090b16]/75 via-[#090b16]/65 to-[#090b16]/85' : 'bg-gradient-to-b from-white/35 via-pink-50/25 to-white/45'}`} />
         </div>
       ) : (
-        <div className="fixed inset-0 z-0 pointer-events-none" style={{ backgroundImage: topoPatternBg }} />
+        <div className="fixed inset-0 z-0 pointer-events-none transition-all duration-700" style={{ backgroundImage: getDynamicAuroraBg() }} />
       )}
 
       {/* KONTEN UTAMA */}
       <div className="relative z-10 max-w-2xl mx-auto px-4 pt-5 space-y-5">
-        {/* TOP HEADER BAR */}
+        {/* TOP BAR ALA ALFAR */}
         <header className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm sm:text-base font-black tracking-tight">
               {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
@@ -1820,7 +2153,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
           <div className="flex items-center gap-2 relative">
             <button
               onClick={() => setShowBgPicker(!showBgPicker)}
-              title="Ganti Latar / Upload Foto Background"
+              title="Custom Wallpaper & Tingkat Blur"
               className={`p-2.5 rounded-full transition ${glassSubCard} text-pink-500`}
             >
               <Palette className="w-4 h-4" />
@@ -1838,16 +2171,20 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               <LogOut className="w-4 h-4" />
             </button>
 
-            {/* POPOVER PILIH / UPLOAD FILE BACKGROUND */}
+            {/* POPOVER CUSTOM WALLPAPER & SLIDER BLUR */}
             {showBgPicker && (
-              <div className={`absolute right-0 top-12 w-64 p-4 z-50 ${glassCard}`}>
-                <p className="text-[11px] font-black uppercase tracking-wider mb-2.5 opacity-75">Latar Liquid Glass</p>
-                <div className="grid grid-cols-2 gap-2 mb-3">
+              <div className={`absolute right-0 top-12 w-72 p-4 z-50 space-y-3 ${glassCard}`}>
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-black uppercase tracking-wider opacity-80">Custom Wallpaper Geografi</p>
+                  <button onClick={() => setShowBgPicker(false)} className="opacity-60 hover:opacity-100"><X className="w-3.5 h-3.5" /></button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
                   {BG_PRESETS.map((preset) => (
                     <button
                       key={preset.id}
-                      onClick={() => { setBgTheme(preset.id); setShowBgPicker(false); }}
-                      className={`p-2 rounded-xl text-xs font-bold text-left border transition ${bgTheme === preset.id ? 'border-pink-500 bg-pink-500/20 text-pink-500' : 'border-transparent hover:bg-white/10'}`}
+                      onClick={() => setBgTheme(preset.id)}
+                      className={`p-2 rounded-xl text-xs font-bold text-left border transition ${bgTheme === preset.id ? 'border-pink-500 bg-pink-500/20 text-pink-500' : 'border-transparent hover:bg-white/15'}`}
                     >
                       {preset.nama}
                     </button>
@@ -1867,165 +2204,406 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   className={`w-full py-2.5 px-3 rounded-2xl text-xs flex items-center justify-center gap-2 ${primaryGradBtn}`}
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>Upload Foto Background</span>
+                  <span>Upload Foto Galeri Sendiri</span>
                 </button>
 
                 {customBgDataUrl && (
                   <button
                     type="button"
-                    onClick={() => { setBgTheme('custom'); setShowBgPicker(false); }}
-                    className={`w-full mt-2 py-2 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 ${glassSubCard} ${bgTheme === 'custom' ? 'text-pink-500 border-pink-400' : ''}`}
+                    onClick={() => setBgTheme('custom')}
+                    className={`w-full py-2 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 ${glassSubCard} ${bgTheme === 'custom' ? 'text-pink-500 border-pink-400' : ''}`}
                   >
                     <ImageIcon className="w-3.5 h-3.5" />
-                    <span>Gunakan Foto Tersimpan</span>
+                    <span>Pakai Foto Galeri Tersimpan</span>
                   </button>
                 )}
+
+                <div className="pt-1 border-t border-slate-400/20">
+                  <div className="flex justify-between text-[11px] font-bold mb-1">
+                    <span>Tingkat Blur Wallpaper</span>
+                    <span className="font-mono text-pink-500">{bgBlurLevel}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="20"
+                    value={bgBlurLevel}
+                    onChange={(e) => setBgBlurLevel(Number(e.target.value))}
+                    className="w-full accent-pink-500 cursor-pointer"
+                  />
+                </div>
               </div>
             )}
           </div>
         </header>
 
         {/* ======================================================= */}
-        {/* TAB 0: MARKAS (PUSAT KOMANDO, XP, ANALITIK & DOWNLOAD)  */}
+        {/* TAB 0: MARKAS LENGKAP ALA ALFAR                         */}
         {/* ======================================================= */}
         {activeTab === 'markas' && (
           <div className="space-y-4 animate-fadeIn">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div>
-                <h2 className="text-xl font-black tracking-tight">Markas Komando OSN</h2>
-                <p className="text-xs opacity-70">Pantau progres ekspedisi & unduh laporan belajar</p>
+            {/* 3 KARTU ATAS: COUNTDOWN H-OSN, MASKOT API STREAK TIKTOK, TOTAL XP */}
+            <div className="grid grid-cols-3 gap-2.5">
+              {/* Kartu 1: Countdown H-OSN */}
+              <div onClick={() => setActiveTab('jadwal')} className={`p-3.5 cursor-pointer hover:scale-[1.02] transition ${glassCard}`}>
+                <p className="text-[10px] font-black uppercase tracking-wider opacity-65">Menuju OSN</p>
+                <p className="text-xl sm:text-2xl font-black font-mono text-pink-500 mt-1">
+                  H-{sisaHariOsn}
+                </p>
+                <p className="text-[10px] font-bold opacity-70 truncate mt-0.5">
+                  {nearestEvent?.nama_event?.split(' ')[0] || 'OSN Geografi'}
+                </p>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleDownloadLaporanRingkas}
-                  title="Download Laporan .TXT"
-                  className={`px-3 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 ${glassSubCard} text-emerald-500`}
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Laporan</span>
-                </button>
-                <button
-                  onClick={handleDownloadFullBackup}
-                  title="Download Backup Lengkap .JSON"
-                  className={`px-3.5 py-2 rounded-full text-xs flex items-center gap-1.5 ${primaryGradBtn}`}
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Backup</span>
-                </button>
+
+              {/* Kartu 2: Maskot Api Streak TikTok */}
+              <div className={`p-3 flex flex-col items-center justify-center text-center relative overflow-hidden ${glassCard}`}>
+                <TikTokStreakMascot days={streakDays} size={42} />
+                <p className="text-sm sm:text-base font-black leading-tight mt-0.5">{streakDays} Hari</p>
+                <p className="text-[9.5px] font-extrabold tracking-tight" style={{ color: streakInfo.c1 }}>
+                  {streakInfo.label}
+                </p>
+              </div>
+
+              {/* Kartu 3: Total XP */}
+              <div className={`p-3.5 text-right ${glassCard}`}>
+                <p className="text-[10px] font-black uppercase tracking-wider opacity-65">Total XP</p>
+                <p className="text-xl sm:text-2xl font-black font-mono text-emerald-500 mt-1">
+                  {totalXP >= 1000 ? `${(totalXP / 1000).toFixed(1)}k` : totalXP}
+                </p>
+                <p className="text-[10px] font-bold opacity-70 mt-0.5">{totalJam}j total</p>
               </div>
             </div>
 
-            {/* KARTU PANGKAT & XP ELEVASI GEOGRAFIS */}
-            <div className={`p-5 relative overflow-hidden ${glassCard}`}>
-              <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-pink-500/20 blur-2xl pointer-events-none" />
-              <div className="flex items-center justify-between gap-3 mb-3">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 rounded-2xl bg-gradient-to-br from-pink-500 to-amber-400 text-white shadow-md">
-                    <Award className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-pink-500">
-                      LEVEL {currentPangkat.lvl} • ELEVASI {currentPangkat.elevasi}
-                    </span>
-                    <h3 className="text-base sm:text-lg font-black">{currentPangkat.nama}</h3>
-                  </div>
+            {/* BANNER PANGKAT (TINGKAT & ELEVASI) */}
+            <div className={`p-4 flex items-center justify-between gap-3 ${glassCard}`}>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2.5 rounded-2xl bg-gradient-to-br from-pink-500 to-amber-400 text-white shadow shrink-0">
+                  <Award className="w-5 h-5" />
                 </div>
-                <div className="text-right">
-                  <p className="text-lg font-black font-mono text-pink-500">{totalXP.toLocaleString('id-ID')}</p>
-                  <p className="text-[10px] font-bold opacity-65">TOTAL XP</p>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-mono font-black text-pink-500 uppercase">
+                    TINGKAT {currentPangkat.lvl} • ELEVASI {currentPangkat.elevasi}
+                  </p>
+                  <p className="text-sm font-black truncate">{currentPangkat.nama}</p>
                 </div>
               </div>
-
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-[11px] font-bold opacity-75">
-                  <span>Menuju {nextPangkat.nama}</span>
+              <div className="w-24 sm:w-32 shrink-0">
+                <div className="flex justify-between text-[10px] font-mono font-bold mb-1">
+                  <span>XP</span>
                   <span>{xpProgressPercent}%</span>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-black/10 overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 rounded-full transition-all duration-500"
-                    style={{ width: `${xpProgressPercent}%` }}
-                  />
+                <div className="w-full h-2 rounded-full bg-black/10 overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-pink-500 to-amber-400 rounded-full" style={{ width: `${xpProgressPercent}%` }} />
                 </div>
               </div>
             </div>
 
-            {/* 4 KARTU METRIK UTAMA */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className={`p-4 ${glassCard}`}>
-                <p className="text-2xl font-black font-mono text-pink-500">{totalJam}j</p>
-                <p className="text-[11px] font-bold opacity-70 mt-0.5">Total Jam Belajar</p>
-              </div>
-              <div className={`p-4 ${glassCard}`}>
-                <p className="text-2xl font-black font-mono text-emerald-500">{logs.length}</p>
-                <p className="text-[11px] font-bold opacity-70 mt-0.5">Sesi Tercatat</p>
-              </div>
-              <div className={`p-4 ${glassCard}`}>
-                <p className="text-2xl font-black font-mono text-violet-500">{submateriDone.length}</p>
-                <p className="text-[11px] font-bold opacity-70 mt-0.5">Submateri Tuntas</p>
-              </div>
-              <div className={`p-4 ${glassCard}`}>
-                <p className="text-2xl font-black font-mono text-amber-500">{nTryout > 0 ? skorTerakhir : '—'}</p>
-                <p className="text-[11px] font-bold opacity-70 mt-0.5">Skor TO Terakhir</p>
-              </div>
-            </div>
-
-            {/* PETA PENGUASAAN 13 SEKTOR SILABUS */}
+            {/* GRAFIK RIWAYAT TRYOUT (LINE CHART SVG + SELISIH SKOR) */}
             <div className={`p-5 space-y-3 ${glassCard}`}>
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black">Peta Penguasaan 13 Sektor Geografi</h3>
-                <span className="text-[11px] font-mono opacity-65">Target 118 Jam</span>
+                <div>
+                  <h3 className="text-sm font-black">Grafik Riwayat Tryout</h3>
+                  <p className="text-[11px] opacity-70">
+                    {nTryout > 0 ? `Terakhir: ${skorTerakhir} (${selisihTerakhir >= 0 ? `+${selisihTerakhir}` : selisihTerakhir})` : 'Belum ada data tryout'}
+                  </p>
+                </div>
+                <button onClick={() => setActiveTab('scores')} className="text-xs font-extrabold text-pink-500">
+                  Detail →
+                </button>
               </div>
-              <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-                {jamPerMateri.map((m) => (
-                  <div key={m.kode} className="space-y-1">
-                    <div className="flex justify-between text-xs font-bold">
-                      <span className="truncate pr-2">
-                        <strong style={{ color: m.color }} className="font-mono mr-1.5">[{m.kode}]</strong>
-                        {m.nama}
-                      </span>
-                      <span className="font-mono text-[11px] shrink-0 opacity-80">{m.jam}j / {m.targetJam}j</span>
+
+              {nTryout === 0 ? (
+                <div className={`p-4 text-center text-xs opacity-70 ${glassSubCard}`}>
+                  Input skor tryout di tab <strong>Scores</strong> untuk melihat kurva tren & prediksi Hari-H OSN!
+                </div>
+              ) : (
+                <div className="pt-1">
+                  <svg viewBox="0 0 320 95" className="w-full h-24 overflow-visible">
+                    <defs>
+                      <linearGradient id="toLineGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#ec4899" />
+                        <stop offset="100%" stopColor="#8b5cf6" />
+                      </linearGradient>
+                    </defs>
+                    {(() => {
+                      const pts = skorHistory.length === 1 ? [skorHistory[0], skorHistory[0]] : skorHistory;
+                      const coords = pts.map((v, idx) => ({
+                        x: 16 + (idx / (pts.length - 1)) * 288,
+                        y: 78 - (v / 100) * 62,
+                        val: v
+                      }));
+                      const d = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+                      return (
+                        <>
+                          <path d={d} fill="none" stroke="url(#toLineGrad)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                          {coords.map((p, i) => (
+                            <g key={i}>
+                              <circle cx={p.x} cy={p.y} r="4" fill="#ec4899" />
+                              <text x={p.x} y={p.y - 8} textAnchor="middle" fontSize="9" fontWeight="bold" fill={darkMode ? '#f8fafc' : '#1e1b2e'}>
+                                {p.val}
+                              </text>
+                            </g>
+                          ))}
+                        </>
+                      );
+                    })()}
+                  </svg>
+                </div>
+              )}
+            </div>
+
+            {/* KALENDER AKTIVITAS HARIAN BULANAN (< BULAN TAHUN > + LEGENDA INTENSITAS) */}
+            <div className={`p-5 space-y-3 ${glassCard}`}>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-black">Kalender Aktivitas Harian</h3>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setCalendarMonthDate(new Date(calYear, calMonth - 1, 1))}
+                    className={`p-1.5 rounded-full ${glassSubCard}`}
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="text-xs font-extrabold min-w-[110px] text-center">
+                    {calendarMonthDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
+                  </span>
+                  <button
+                    onClick={() => setCalendarMonthDate(new Date(calYear, calMonth + 1, 1))}
+                    className={`p-1.5 rounded-full ${glassSubCard}`}
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-black opacity-60">
+                {['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(d => <div key={d}>{d}</div>)}
+              </div>
+
+              <div className="grid grid-cols-7 gap-1.5">
+                {Array.from({ length: firstDayWeekday }).map((_, i) => <div key={`empty-${i}`} />)}
+                {Array.from({ length: daysInMonth }, (_, i) => {
+                  const dayNum = i + 1;
+                  const dateKey = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+                  const mins = menitByDateMap[dateKey] || 0;
+                  const jamLabel = mins >= 60 ? `${(mins / 60).toFixed(1)}j` : mins > 0 ? `${mins}m` : '';
+                  return (
+                    <div
+                      key={dayNum}
+                      className={`h-11 rounded-xl flex flex-col items-center justify-center border border-white/20 transition ${getHeatmapColor(mins)}`}
+                    >
+                      <span className="text-[11px] font-black leading-none">{dayNum}</span>
+                      <span className="text-[8.5px] font-mono font-bold mt-0.5 leading-none">{jamLabel}</span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-black/10 overflow-hidden">
-                      <div className="h-full rounded-full transition-all" style={{ width: `${m.persen}%`, backgroundColor: m.color }} />
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
+              </div>
+
+              {/* Legenda Intensitas */}
+              <div className="flex items-center justify-end gap-1.5 pt-1 text-[10px] font-bold opacity-75">
+                <span>0</span>
+                <span className="w-3.5 h-3.5 rounded bg-white/40 border border-white/40" />
+                <span>20m+</span>
+                <span className="w-3.5 h-3.5 rounded bg-pink-300/60" />
+                <span>1j+</span>
+                <span className="w-3.5 h-3.5 rounded bg-pink-400/80" />
+                <span>2j+</span>
+                <span className="w-3.5 h-3.5 rounded bg-rose-500" />
+                <span>4j+</span>
+                <span className="w-3.5 h-3.5 rounded bg-gradient-to-br from-pink-500 to-amber-500" />
               </div>
             </div>
 
-            {/* RIWAYAT LOG SESI BELAJAR */}
-            <div className={`p-5 space-y-3 ${glassCard}`}>
-              <h3 className="text-sm font-black">Riwayat Log Sesi Belajar</h3>
-              {logs.length === 0 ? (
-                <p className="text-xs opacity-65 text-center py-4">Belum ada sesi belajar tercatat. Mulai timer di tab Timer!</p>
-              ) : (
-                <div className="space-y-2 max-h-60 overflow-y-auto">
-                  {logs.slice(0, 15).map((l) => (
-                    <div key={l.id} className={`p-3 flex items-center justify-between gap-2 ${glassSubCard}`}>
-                      <div className="min-w-0">
-                        <p className="text-xs font-extrabold truncate">
-                          <span className="text-pink-500 font-mono mr-1.5">[{l.kode_materi}]</span>
-                          {l.nama_materi}
-                        </p>
-                        <p className="text-[10px] opacity-65">{l.tanggal} • {l.catatan || 'Sesi fokus'}</p>
-                      </div>
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="text-xs font-mono font-black text-emerald-500">+{l.durasi_menit} mnt</span>
-                        <button onClick={() => deleteStudyLog(l.id)} className="opacity-45 hover:text-rose-500">
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
+            {/* DONUT CHART PROPORSI WAKTU HARI INI & KESELURUHAN */}
+            <div className={`p-5 space-y-4 ${glassCard}`}>
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <h3 className="text-sm font-black">Proporsi Waktu Per Sektor</h3>
+                <div className={`flex text-[10px] font-extrabold ${glassPillGroup}`}>
+                  {[
+                    { id: 'hari_ini', label: 'Hari Ini' },
+                    { id: 'minggu', label: 'Minggu' },
+                    { id: 'bulan', label: 'Bulan' },
+                    { id: 'semua', label: 'Semua' },
+                  ].map(f => (
+                    <button
+                      key={f.id}
+                      onClick={() => setDonutFilter(f.id)}
+                      className={`px-2.5 py-1 rounded-full transition ${donutFilter === f.id ? 'bg-pink-500 text-white shadow' : 'opacity-70'}`}
+                    >
+                      {f.label}
+                    </button>
                   ))}
                 </div>
-              )}
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-5">
+                <DonutChartSVG items={donutSegments} totalMenit={donutTotalMenit} size={148} strokeWidth={22} darkMode={darkMode} />
+                <div className="flex-1 w-full space-y-1.5 max-h-40 overflow-y-auto">
+                  {donutSegments.length === 0 ? (
+                    <p className="text-xs opacity-65 text-center sm:text-left">Belum ada durasi belajar pada rentang waktu ini.</p>
+                  ) : (
+                    donutSegments.map(seg => (
+                      <div key={seg.kode} className="flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: seg.color }} />
+                          <span className="font-bold truncate">Bab {seg.kode} · {seg.nama}</span>
+                        </div>
+                        <span className="font-mono font-black text-[11px] shrink-0 ml-2">
+                          {seg.menit}m ({Math.round((seg.menit / donutTotalMenit) * 100)}%)
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* TOMBOL "UNDUH PROGRES BELAJAR" PALING BAWAH MARKAS (MEMBUKA MODAL 9:16 ALA ALFAR) */}
+            <button
+              onClick={() => { setShareCardDark(darkMode); setShowShareModal(true); }}
+              className={`w-full py-4 px-6 rounded-full text-sm flex items-center justify-center gap-2.5 ${primaryGradBtn}`}
+            >
+              <Share2 className="w-4 h-4" />
+              <span>Unduh Progres Belajar (Kartu 9:16)</span>
+            </button>
+          </div>
+        )}
+
+        {/* ======================================================= */}
+        {/* MODAL INTERAKTIF "UNDUH PROGRES BELAJAR" (9:16 PREVIEW) */}
+        {/* ======================================================= */}
+        {showShareModal && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+            <div className={`w-full max-w-md p-5 space-y-4 my-auto ${glassCard}`}>
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-black">Unduh Progres Belajar</h3>
+                <button onClick={() => setShowShareModal(false)} className={`p-1.5 rounded-full ${glassSubCard}`}>
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Input Nama Penjelajah */}
+              <div>
+                <label className="text-[11px] font-bold uppercase tracking-wider opacity-75 block mb-1">Nama Penjelajah</label>
+                <input
+                  type="text"
+                  value={explorerName}
+                  onChange={(e) => setExplorerName(e.target.value)}
+                  placeholder="Nama kamu..."
+                  className={`w-full px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}
+                />
+              </div>
+
+              {/* Pilihan Tema Kartu & Terang/Gelap */}
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex gap-1.5">
+                  {[
+                    { id: 'nusantara', label: 'Peta Nusantara' },
+                    { id: 'bromo', label: 'Puncak Bromo' },
+                    { id: 'minimalis', label: 'Minimalis' },
+                  ].map(th => (
+                    <button
+                      key={th.id}
+                      onClick={() => setShareCardTheme(th.id)}
+                      className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold transition ${shareCardTheme === th.id ? 'bg-pink-500 text-white shadow' : glassSubCard}`}
+                    >
+                      {th.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={() => setShareCardDark(!shareCardDark)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 ${glassSubCard}`}
+                >
+                  {shareCardDark ? <Moon className="w-3 h-3 text-indigo-400" /> : <Sun className="w-3 h-3 text-amber-500" />}
+                  <span>{shareCardDark ? 'Gelap' : 'Terang'}</span>
+                </button>
+              </div>
+
+              {/* LIVE PREVIEW KARTU POTRAIT 9:16 ALA ALFAR */}
+              <div className="flex justify-center">
+                <div
+                  className={`w-64 aspect-[9/16] rounded-3xl p-4 flex flex-col justify-between shadow-2xl border overflow-hidden transition-all ${
+                    shareCardDark
+                      ? 'bg-gradient-to-br from-[#0a0f24] via-[#1a153a] to-[#0c1a2e] text-white border-white/20'
+                      : shareCardTheme === 'bromo'
+                      ? 'bg-gradient-to-br from-orange-200 via-pink-200 to-indigo-200 text-[#1e1b2e] border-white'
+                      : shareCardTheme === 'minimalis'
+                      ? 'bg-slate-50 text-slate-900 border-slate-200'
+                      : 'bg-gradient-to-br from-pink-100 via-sky-100 to-emerald-100 text-[#1e1b2e] border-white'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-[9px] font-mono font-bold opacity-75">
+                      <span>LOKAPETA • OSN GEO</span>
+                      <span>06°12'S 106°49'E</span>
+                    </div>
+                    <p className="text-sm font-black mt-1 truncate">{explorerName || 'Penjelajah OSN'}</p>
+                    <p className="text-[9px] font-mono font-bold text-pink-500">{currentPangkat.nama}</p>
+                  </div>
+
+                  {/* Jam Besar + Streak TikTok */}
+                  <div className={`p-2.5 rounded-2xl flex items-center justify-between ${shareCardDark ? 'bg-white/10' : 'bg-white/75'}`}>
+                    <div>
+                      <p className="text-[8px] font-bold uppercase opacity-70">Fokus Hari Ini</p>
+                      <p className="text-lg font-black font-mono leading-tight">
+                        {Math.floor(todayTotalMenit / 60)}j {todayTotalMenit % 60}m
+                      </p>
+                      <p className="text-[8px] opacity-70">Total: {totalJam}j</p>
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <TikTokStreakMascot days={streakDays} size={30} />
+                      <span className="text-[9px] font-black">{streakDays} Hari</span>
+                    </div>
+                  </div>
+
+                  {/* Mini Donut Chart Hari Ini */}
+                  <div className={`p-2.5 rounded-2xl flex items-center gap-2.5 ${shareCardDark ? 'bg-white/10' : 'bg-white/75'}`}>
+                    <DonutChartSVG items={todayDonutSegments} totalMenit={todayTotalMenit} size={64} strokeWidth={10} darkMode={shareCardDark} />
+                    <div className="flex-1 min-w-0 space-y-0.5">
+                      <p className="text-[8.5px] font-black uppercase opacity-75">Sektor Hari Ini</p>
+                      {todayDonutSegments.length === 0 ? (
+                        <p className="text-[8px] opacity-65">Belum ada sesi hari ini</p>
+                      ) : (
+                        todayDonutSegments.slice(0, 3).map(s => (
+                          <p key={s.kode} className="text-[8.5px] font-bold truncate">
+                            <span style={{ color: s.color }}>●</span> Bab {s.kode}: {s.menit}m
+                          </p>
+                        ))
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Daftar Target Hari Ini + Badge Kode Bab */}
+                  <div className={`p-2.5 rounded-2xl space-y-1 ${shareCardDark ? 'bg-white/10' : 'bg-white/75'}`}>
+                    <p className="text-[8.5px] font-black uppercase opacity-75">Target Hari Ini</p>
+                    {tasks.length === 0 ? (
+                      <p className="text-[8.5px] opacity-70">• Lock-in persiapan OSN Geografi</p>
+                    ) : (
+                      tasks.slice(0, 3).map(t => (
+                        <div key={t.id} className="flex items-center gap-1 text-[8.5px]">
+                          <span className="px-1 rounded bg-pink-500 text-white font-mono font-bold text-[7.5px]">{t.kode_materi}</span>
+                          <span className={`truncate ${t.selesai ? 'line-through opacity-60' : 'font-semibold'}`}>{t.judul}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <p className="text-[8px] font-mono text-center opacity-60">
+                    {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })} • LokaPeta
+                  </p>
+                </div>
+              </div>
+
+              <button onClick={handleDownloadSharePng} className={`w-full py-3.5 rounded-full text-xs flex items-center justify-center gap-2 ${primaryGradBtn}`}>
+                <Download className="w-4 h-4" />
+                <span>Simpan Gambar HD PNG (Siap Post ke X)</span>
+              </button>
             </div>
           </div>
         )}
 
         {/* ======================================================= */}
-        {/* TAB 1: TIMER & SESI BELAJAR                             */}
+        {/* TAB 1: TIMER & SESI BELAJAR (POMODORO BERUBAH WARNA)    */}
         {/* ======================================================= */}
         {activeTab === 'timer' && (
           <div className="space-y-5 animate-fadeIn">
@@ -2075,9 +2653,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
             )}
 
             <div className={`p-6 sm:p-8 text-center relative overflow-hidden ${glassCard}`}>
-              <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-pink-400/20 blur-2xl pointer-events-none" />
-              <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-emerald-400/20 blur-2xl pointer-events-none" />
-
               {timerMode === 'manual' ? (
                 <form onSubmit={handleManualLog} className="max-w-sm mx-auto space-y-4 py-2 relative z-10">
                   <p className="text-xs font-extrabold uppercase tracking-wider text-pink-500">Catat Sesi Belajar Manual</p>
@@ -2159,23 +2734,24 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   )}
 
                   {timerMode === 'pomodoro' && (
-                    <div className="flex items-center justify-center gap-2 mb-3">
-                      <span className={`px-3 py-1 rounded-full text-xs font-bold ${pomoPhase === 'focus' ? 'bg-pink-500/20 text-pink-500 border border-pink-500/30' : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/30'}`}>
-                        {pomoPhase === 'focus' ? `Fokus (${pomoFocusMin}m)` : `Istirahat (${pomoBreakMin}m)`}
-                      </span>
+                    <div className="flex flex-wrap items-center justify-center gap-2 mb-3">
                       <button
-                        onClick={() => {
-                          setIsRunning(false);
-                          const nextF = pomoFocusMin === 50 ? 25 : 50;
-                          const nextB = nextF === 50 ? 10 : 5;
-                          setPomoFocusMin(nextF);
-                          setPomoBreakMin(nextB);
-                          setPomoPhase('focus');
-                          setSeconds(nextF * 60);
-                        }}
-                        className={`px-3 py-1 rounded-full text-xs font-bold ${glassSubCard}`}
+                        onClick={() => { setIsRunning(false); setPomoPhase('focus'); setSeconds(pomoFocusMin * 60); }}
+                        className={`px-3 py-1 rounded-full text-xs font-bold ${pomoPhase === 'focus' ? 'bg-pink-500 text-white shadow' : glassSubCard}`}
                       >
-                        Pola {pomoFocusMin}/{pomoBreakMin}
+                        Fokus ({pomoFocusMin}m)
+                      </button>
+                      <button
+                        onClick={() => { setIsRunning(false); setPomoPhase('short_break'); setSeconds(pomoBreakMin * 60); }}
+                        className={`px-3 py-1 rounded-full text-xs font-bold ${pomoPhase === 'short_break' ? 'bg-emerald-500 text-white shadow' : glassSubCard}`}
+                      >
+                        Short Break ({pomoBreakMin}m)
+                      </button>
+                      <button
+                        onClick={() => { setIsRunning(false); setPomoPhase('long_break'); setSeconds(pomoLongBreakMin * 60); }}
+                        className={`px-3 py-1 rounded-full text-xs font-bold ${pomoPhase === 'long_break' ? 'bg-indigo-500 text-white shadow' : glassSubCard}`}
+                      >
+                        Long Break ({pomoLongBreakMin}m)
                       </button>
                     </div>
                   )}
@@ -2229,6 +2805,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               )}
             </div>
 
+            {/* TARGET TUGAS SESI */}
             <div className="space-y-3">
               <div className="flex items-center justify-between px-1">
                 <h3 className="text-base font-black">Target Tugas Sesi</h3>
@@ -2447,7 +3024,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 </div>
 
                 <p className="text-[11px] opacity-65 leading-relaxed">
-                  *Catatan: Proyeksi Hari-H dihitung dari regresi tren {nTryout} sesi & sisa {sisaHariOsn} hari menuju OSN. Estimasi statistik ini bersifat panduan belajar dan tidak 100% akurat.
+                  *Catatan: Proyeksi Hari-H dihitung dari regresi tren {nTryout} sesi & sisa {sisaHariOsn} hari menuju OSN. Keyakinan prediksi: <strong>{keyakinanPrediksi}</strong> (estimasi statistik, tidak 100% akurat).
                 </p>
 
                 {tryoutList.length > 0 && (
@@ -2877,7 +3454,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
         )}
 
         {/* ======================================================= */}
-        {/* TAB 4: AI TUTOR (MODE TUTOR, UPLOAD, RIWAYAT & DOWNLOAD)*/}
+        {/* TAB 4: AI TUTOR (MODE TUTOR, UPLOAD, RIWAYAT & FORMAT)  */}
         {/* ======================================================= */}
         {activeTab === 'ai' && (
           <div className="space-y-3 animate-fadeIn">
@@ -2894,13 +3471,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    onClick={handleDownloadChatTranscript}
-                    title="Download Transkrip Chat .TXT"
-                    className={`p-2 rounded-full ${glassSubCard} text-emerald-500`}
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                  </button>
                   <button
                     onClick={() => setShowChatHistoryDrawer(!showChatHistoryDrawer)}
                     title="Riwayat Percakapan"
@@ -3392,10 +3962,10 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
       </div>
 
       {/* ======================================================= */}
-      {/* FLOATING BOTTOM LIQUID GLASS DOCK (7 MENU LENGKAP!)     */}
+      {/* FLOATING BOTTOM LIQUID GLASS CAPSULE DOCK (7 MENU UTUH) */}
       {/* ======================================================= */}
       <nav className="fixed bottom-3.5 inset-x-0 z-40 px-2 flex justify-center pointer-events-none">
-        <div className={`pointer-events-auto flex items-center justify-between w-full max-w-lg px-1.5 py-1.5 rounded-full ${darkMode ? 'bg-[#14182e]/88 border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.25)]' : 'bg-white/82 border border-white/95 shadow-[0_12px_36px_rgba(120,70,150,0.18),inset_0_1.5px_1px_rgba(255,255,255,1)]'} backdrop-blur-2xl`}>
+        <div className={`pointer-events-auto flex items-center justify-between w-full max-w-lg px-1.5 py-1.5 rounded-full ${darkMode ? 'bg-slate-900/75 border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.25)]' : 'bg-white/70 border border-white/95 shadow-[0_12px_36px_rgba(120,70,150,0.18),inset_0_1.5px_1px_rgba(255,255,255,1)]'} backdrop-blur-2xl`}>
           {[
             { id: 'markas', label: 'Markas', icon: Shield },
             { id: 'timer', label: 'Timer', icon: Clock },
@@ -3411,7 +3981,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               <button
                 key={nav.id}
                 onClick={() => setActiveTab(nav.id)}
-                className={`flex flex-col items-center justify-center py-1.5 px-2 sm:px-2.5 rounded-full transition-all duration-200 ${isActive ? (darkMode ? 'bg-white/15 text-pink-400 scale-105 shadow-inner' : 'bg-gradient-to-b from-pink-50 to-pink-100/80 text-pink-600 scale-105 shadow-sm border border-pink-200/70') : 'opacity-70 hover:opacity-100'}`}
+                className={`flex flex-col items-center justify-center py-1.5 px-2 sm:px-2.5 rounded-full transition-all duration-200 ${isActive ? (darkMode ? 'bg-white/15 text-pink-400 scale-105 shadow-inner' : 'bg-gradient-to-b from-pink-50 to-pink-100/90 text-pink-600 scale-105 shadow-sm border border-pink-200/70') : 'opacity-75 hover:opacity-100'}`}
               >
                 <IconComp className="w-4 h-4" />
                 <span className="text-[9.5px] sm:text-[10px] font-extrabold mt-0.5 whitespace-nowrap">{nav.label}</span>
