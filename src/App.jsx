@@ -367,6 +367,72 @@ function playChime() {
   } catch (e) {}
 }
 
+function FormattedAiText({ text }) {
+  if (!text) return null;
+
+  const cleaned = text
+    .replace(/\\\(|\\\)|\\\[|\\\]/g, '')
+    .replace(/\\text\{([^}]+)\}/g, '$1')
+    .replace(/\\times/g, '×')
+    .replace(/\\div/g, '÷')
+    .replace(/\\sqrt\{([^}]+)\}/g, '√($1)')
+    .replace(/<br\s*\/?>/gi, '\n');
+
+  const lines = cleaned.split('\n');
+
+  const renderInlineBold = (lineStr) => {
+    const parts = lineStr.split(/(\*\*[^*]+\*\*)/g);
+    return parts.map((part, i) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return <strong key={i} className="font-extrabold text-emerald-900 dark:text-emerald-300">{part.slice(2, -2)}</strong>;
+      }
+      return <span key={i}>{part}</span>;
+    });
+  };
+
+  return (
+    <div className="space-y-1.5 text-xs sm:text-sm leading-relaxed">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={idx} className="h-1" />;
+
+        if (/^\|?[-:\s|]+\|?$/.test(line) && line.includes('-')) return null;
+
+        if (line.startsWith('|') && line.endsWith('|')) {
+          const cells = line.split('|').map(c => c.trim()).filter(Boolean);
+          return (
+            <div key={idx} className="p-2.5 rounded-xl bg-emerald-600/10 border border-emerald-600/20 text-xs">
+              <div className="font-bold">{renderInlineBold(cells[0] || '')}</div>
+              {cells.slice(1).map((c, ci) => (
+                <div key={ci} className="opacity-85 mt-0.5">{renderInlineBold(c)}</div>
+              ))}
+            </div>
+          );
+        }
+
+        if (line.startsWith('### ') || line.startsWith('## ')) {
+          return (
+            <p key={idx} className="font-extrabold text-sm text-emerald-800 dark:text-amber-300 pt-1">
+              {renderInlineBold(line.replace(/^#{2,3}\s+/, ''))}
+            </p>
+          );
+        }
+
+        if (line.startsWith('- ') || line.startsWith('* ')) {
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-1">
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold mt-0.5">•</span>
+              <div className="flex-1">{renderInlineBold(line.slice(2))}</div>
+            </div>
+          );
+        }
+
+        return <p key={idx}>{renderInlineBold(line)}</p>;
+      })}
+    </div>
+  );
+}
+
 function CeramicGeoBackdrop({ darkMode, activeTheme }) {
   const getBgStyle = () => {
     if (activeTheme === 'focus') {
@@ -485,7 +551,7 @@ export default function App() {
   const [editCardBack, setEditCardBack] = useState('');
 
   // R4-B: Tab Latih (Bank Soal, Filter Soal Salah, Tryout Ujian, 7 Kalkulator Geografi)
-  const [latihSubTab, setLatihSubTab] = useState('kuis'); // 'kuis' | 'tryout' | 'kalkulator'
+  const [latihSubTab, setLatihSubTab] = useState('kuis');
   const [quizFilterKode, setQuizFilterKode] = useState('ALL');
   const [onlyWrongFilter, setOnlyWrongFilter] = useState(false);
   const [quizIndex, setQuizIndex] = useState(0);
@@ -499,7 +565,7 @@ export default function App() {
   const [tryoutAnswers, setTryoutAnswers] = useState({});
   const [tryoutSecsLeft, setTryoutSecsLeft] = useState(20 * 60);
 
-  // 7 Kalkulator Geografi (4 Lama + 3 Baru R4-B)
+  // 7 Kalkulator Geografi
   const [calcSkala, setCalcSkala] = useState('50000');
   const [calcJarakPeta, setCalcJarakPeta] = useState('4');
   const [calcKonturSkala, setCalcKonturSkala] = useState('25000');
@@ -509,14 +575,11 @@ export default function App() {
   const [sfBulanBasah, setSfBulanBasah] = useState('7');
   const [oldemanBB, setOldemanBB] = useState('7');
   const [oldemanBK, setOldemanBK] = useState('2');
-  // Kalkulator 5: Titik Henti (Breaking Point)
   const [bpJarakAB, setBpJarakAB] = useState('60');
   const [bpPendudukA, setBpPendudukA] = useState('800000');
   const [bpPendudukB, setBpPendudukB] = useState('200000');
-  // Kalkulator 6: Indeks Material Weber
   const [weberBahanBaku, setWeberBahanBaku] = useState('8');
   const [weberProdukJadi, setWeberProdukJadi] = useState('1');
-  // Kalkulator 7: Demografi (Dependency Ratio & Laju Pertumbuhan)
   const [demoMuda, setDemoMuda] = useState('250000');
   const [demoProduktif, setDemoProduktif] = useState('650000');
   const [demoTua, setDemoTua] = useState('100000');
@@ -588,7 +651,6 @@ export default function App() {
     aiEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [aiMessages, showAiModal]);
 
-  // Countdown Timer untuk Paket Tryout (R4-B)
   useEffect(() => {
     if (!tryoutActive || tryoutFinished) return;
     const t = setInterval(() => {
@@ -845,7 +907,6 @@ export default function App() {
   }
 
   async function handleAutoGenerateSchedule() {
-    // Cari 7 bab A-M dengan total jam belajar paling rendah untuk diprioritaskan
     const rankedSectors = [...SILABUS_LENGKAP]
       .map(m => ({
         kode: m.kode,
@@ -1010,7 +1071,7 @@ export default function App() {
     showToast(`+10 XP • Dijadwalkan ulang ${updated.interval_days} hari lagi`);
   }
 
-  // FUNGSI KUIS & FILTER SOAL SALAH + PAKET TRYOUT (R4-B)
+  // FUNGSI KUIS & FILTER SOAL SALAH + PAKET TRYOUT
   const wrongSoalIds = new Set(quizAttempts.filter(a => !a.benar).map(a => a.soal_id));
   const filteredQuestions = BANK_SOAL_OSN.filter(q => {
     const matchKode = quizFilterKode === 'ALL' || q.kode === quizFilterKode;
@@ -1318,6 +1379,133 @@ export default function App() {
     setShowTaskForm(false);
   }
 
+  function handleDownloadProgressCard() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 675;
+    const ctx = canvas.getContext('2d');
+
+    const todaySum = dailySummaries.find(d => d.tanggal_wib === todayWIB);
+    const menitHariIni = todaySum ? todaySum.menit_fokus : 0;
+    const jamHariIni = (menitHariIni / 60).toFixed(1);
+    const totalSubAll = SILABUS_LENGKAP.reduce((a, b) => a + b.submateri.length, 0);
+    const silabusPct = Math.round((masteredCount / totalSubAll) * 100);
+
+    const todayCodes = [...new Set(
+      sessions
+        .filter(s => new Date(s.dibuat).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }) === todayWIB)
+        .map(s => `[${s.kode_materi}] ${s.nama_materi}`)
+    )];
+
+    const grad = ctx.createLinearGradient(0, 0, 1200, 675);
+    grad.addColorStop(0, '#06201B');
+    grad.addColorStop(0.55, '#0B2F28');
+    grad.addColorStop(1, '#0F172A');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1200, 675);
+
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.10)';
+    ctx.lineWidth = 1.5;
+    for (let x = 0; x <= 1200; x += 80) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 675); ctx.stroke();
+    }
+    for (let y = 0; y <= 675; y += 80) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(980, 140, 210, 110, -0.25, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(980, 140, 130, 65, -0.25, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(28, 28, 1144, 619);
+
+    ctx.fillStyle = '#34D399';
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText('🧭 LOKAPETA • LOG EKSPEDISI OSN GEOGRAFI', 64, 84);
+
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = '600 20px sans-serif';
+    ctx.fillText(`${formatTanggalHariIni()}  •  07°33'S 109°40'E`, 64, 118);
+
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+    ctx.fillRect(920, 58, 216, 52);
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+    ctx.strokeRect(920, 58, 216, 52);
+    ctx.fillStyle = '#FCD34D';
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText(`H-${nearestDaysLeft} MENUJU OSN`, 940, 91);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '900 38px sans-serif';
+    ctx.fillText(`TINGKAT ${currentRank.lvl}: ${currentRank.nama}`, 64, 188);
+
+    ctx.fillStyle = '#6EE7B7';
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText(`Elevasi ${currentRank.elevasi}  •  ${totalXP.toLocaleString('id-ID')} XP`, 64, 222);
+
+    const boxes = [
+      { label: 'FOKUS HARI INI', val: `${menitHariIni} mnt`, sub: `(${jamHariIni} jam)`, accent: '#34D399' },
+      { label: 'TOTAL AKUMULASI', val: `${totalJam} Jam`, sub: `${sessions.length} sesi tercatat`, accent: '#38BDF8' },
+      { label: 'STREAK AKTIF', val: `${activeStreak} Hari`, sub: 'Konsisten ≥20m/hari', accent: '#FBBF24' },
+      { label: 'SILABUS & KUIS', val: `${silabusPct}% Bab`, sub: `Akurasi soal ${quizAccuracy}%`, accent: '#F472B6' },
+    ];
+
+    boxes.forEach((b, i) => {
+      const bx = 64 + i * 274;
+      const by = 258;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.fillRect(bx, by, 254, 165);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by, 254, 165);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = 'bold 14px monospace';
+      ctx.fillText(b.label, bx + 20, by + 36);
+
+      ctx.fillStyle = b.accent;
+      ctx.font = '900 36px sans-serif';
+      ctx.fillText(b.val, bx + 20, by + 92);
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '500 15px sans-serif';
+      ctx.fillText(b.sub, bx + 20, by + 132);
+    });
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.fillRect(64, 452, 1072, 118);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.strokeRect(64, 452, 1072, 118);
+
+    ctx.fillStyle = '#FCD34D';
+    ctx.font = 'bold 15px monospace';
+    ctx.fillText('SEKTOR MATERI HARI INI:', 86, 486);
+
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '600 19px sans-serif';
+    const sektorText = todayCodes.length > 0
+      ? todayCodes.slice(0, 2).join('   •   ') + (todayCodes.length > 2 ? `  (+${todayCodes.length - 2} bab lainnya)` : '')
+      : 'Persiapan Ekspedisi & Review Flashcard SM-2';
+    ctx.fillText(sektorText.slice(0, 82), 86, 524);
+
+    ctx.fillStyle = '#64748B';
+    ctx.font = '15px monospace';
+    ctx.fillText('lokapeta-osn.vercel.app  •  #OSNGeografi #StudyTracker #LockIn', 64, 616);
+
+    const link = document.createElement('a');
+    link.download = `LokaPeta-Progres-${todayWIB}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+
+    showToast('Kartu Progres PNG siap di-upload ke X!');
+  }
+
   const totalXP = xpEvents.reduce((acc, item) => acc + item.jumlah, 0);
   const currentRank = PANGKAT_LIST.find(p => totalXP >= p.min && totalXP <= p.max) || PANGKAT_LIST[PANGKAT_LIST.length - 1];
   const nextRank = PANGKAT_LIST.find(p => p.lvl === currentRank.lvl + 1);
@@ -1446,7 +1634,6 @@ export default function App() {
   }
   const oldemanResult = getOldemanZone(oldBB, oldBK);
 
-  // Kalkulator 5: Titik Henti (Breaking Point)
   const dab = Math.max(0, Number(bpJarakAB) || 0);
   const pa = Math.max(1, Number(bpPendudukA) || 1);
   const pb = Math.max(1, Number(bpPendudukB) || 1);
@@ -1454,7 +1641,6 @@ export default function App() {
   const kecilP = Math.min(pa, pb);
   const titikHentiKm = (dab / (1 + Math.sqrt(besarP / kecilP))).toFixed(2);
 
-  // Kalkulator 6: Indeks Material Weber
   const bbWeber = Math.max(0, Number(weberBahanBaku) || 0);
   const pjWeber = Math.max(0.1, Number(weberProdukJadi) || 1);
   const indeksMaterial = (bbWeber / pjWeber).toFixed(2);
@@ -1464,7 +1650,6 @@ export default function App() {
       ? 'Berorientasi Pasar (Weight-gaining: dekat konsumen)'
       : 'Footloose (Bebas di antara bahan baku atau pasar)';
 
-  // Kalkulator 7: Rasio Ketergantungan Demografi
   const pMuda = Math.max(0, Number(demoMuda) || 0);
   const pProd = Math.max(1, Number(demoProduktif) || 1);
   const pTua = Math.max(0, Number(demoTua) || 0);
@@ -1572,7 +1757,7 @@ export default function App() {
         </div>
       )}
 
-      {/* TOMBOL MELAYANG AI MENTOR GEOGRAFI (R5) */}
+      {/* TOMBOL MELAYANG AI MENTOR GEOGRAFI */}
       <button onClick={() => setShowAiModal(true)}
         title="Tanya AI Mentor OSN Geografi"
         className="fixed bottom-24 right-4 z-30 p-3.5 rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-900 text-amber-300 shadow-2xl border border-white/40 flex items-center gap-2 cursor-pointer hover:scale-105 transition">
@@ -1580,7 +1765,7 @@ export default function App() {
         <span className="text-xs font-extrabold text-white hidden sm:inline">Mentor AI</span>
       </button>
 
-      {/* MODAL AI TUTOR GEOGRAFI (R5) */}
+      {/* MODAL AI TUTOR GEOGRAFI */}
       {showAiModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
           <div className={`max-w-lg w-full h-[82vh] flex flex-col rounded-3xl overflow-hidden ${ceramicCard}`}>
@@ -1603,12 +1788,12 @@ export default function App() {
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {aiMessages.map((msg, idx) => (
                 <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[85%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+                  <div className={`max-w-[88%] p-3.5 rounded-2xl ${
                     msg.role === 'user'
-                      ? 'bg-emerald-700 text-white font-medium'
+                      ? 'bg-emerald-700 text-white font-medium text-xs sm:text-sm'
                       : ceramicInner
                   }`}>
-                    {msg.content}
+                    {msg.role === 'user' ? msg.content : <FormattedAiText text={msg.content} />}
                   </div>
                 </div>
               ))}
@@ -1832,10 +2017,14 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button onClick={handleQuickStart5Min}
                     className="px-4 py-2.5 bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs rounded-2xl inline-flex items-center gap-1.5 shadow-md transition cursor-pointer">
                     <Zap className="w-3.5 h-3.5 text-amber-300 fill-current" /> Mulai 5 Menit
+                  </button>
+                  <button onClick={handleDownloadProgressCard}
+                    className="px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-2xl inline-flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                    <Download className="w-3.5 h-3.5 text-emerald-400" /> Kartu X
                   </button>
                   <button onClick={handleUseStrategicPause}
                     className={`px-3 py-2.5 text-xs font-bold rounded-2xl inline-flex items-center gap-1.5 transition cursor-pointer ${ceramicInner}`}>
@@ -2042,7 +2231,7 @@ export default function App() {
           </>
         )}
 
-        {/* TAB 2: EKSPEDISI (TIMER POMODORO SIKLUS + KUSTOM DURASI) */}
+        {/* TAB 2: EKSPEDISI */}
         {activeTab === 'ekspedisi' && (
           <>
             <div className="flex items-center justify-center gap-2">
@@ -2713,7 +2902,7 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 5: RENCANA / SMART STUDY SCHEDULE (R5) */}
+        {/* TAB 5: RENCANA / SMART STUDY SCHEDULE */}
         {activeTab === 'rencana' && (
           <div className="space-y-4">
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -2734,7 +2923,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Form Tambah Jadwal Mingguan */}
             <form onSubmit={handleAddSchedule} className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
               <h3 className="font-extrabold text-sm">Tambah Slot Jadwal</h3>
               <div className="grid grid-cols-3 gap-2">
@@ -2763,7 +2951,6 @@ export default function App() {
               </div>
             </form>
 
-            {/* Daftar Jadwal per Hari */}
             <div className="space-y-3">
               {HARI_LIST.map(hari => {
                 const dayItems = schedules.filter(s => s.hari === hari);
@@ -2814,7 +3001,7 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 6 (R4-B): BANK SOAL, FILTER SOAL SALAH, PAKET TRYOUT & 7 KALKULATOR */}
+        {/* TAB 6: BANK SOAL, FILTER SOAL SALAH, PAKET TRYOUT & 7 KALKULATOR */}
         {activeTab === 'latih' && (
           <div className="space-y-4">
             <div className={`rounded-3xl p-5 ${ceramicCard}`}>
@@ -2947,7 +3134,7 @@ export default function App() {
               </div>
             )}
 
-            {/* SUB-TAB 2: PAKET TRYOUT UJIAN BERWAKTU (R4-B) */}
+            {/* SUB-TAB 2: PAKET TRYOUT UJIAN BERWAKTU */}
             {latihSubTab === 'tryout' && (
               <div className="space-y-4">
                 {!tryoutActive && !tryoutFinished && (
@@ -3047,7 +3234,6 @@ export default function App() {
             {/* SUB-TAB 3: 7 KALKULATOR GEOGRAFI LENGKAP */}
             {latihSubTab === 'kalkulator' && (
               <div className="space-y-4">
-                {/* 1. Skala Peta */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     1. Kalkulator Skala & Jarak Peta
@@ -3070,7 +3256,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 2. Kontur & Lereng */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     2. Kalkulator Kontur (CI) & Kemiringan Lereng
@@ -3108,7 +3293,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 3. Schmidt-Ferguson */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     3. Kalkulator Klasifikasi Iklim Schmidt-Ferguson
@@ -3136,7 +3320,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 4. Oldeman */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     4. Kalkulator Agroklimat Oldeman
@@ -3159,7 +3342,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 5. Titik Henti (Breaking Point) - R4-B */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     5. Kalkulator Titik Henti Wilayah (Breaking Point)
@@ -3187,7 +3369,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 6. Indeks Material Weber - R4-B */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     6. Kalkulator Lokasi Industri Alfred Weber
@@ -3210,7 +3391,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 7. Rasio Ketergantungan Demografi - R4-B */}
                 <div className={`rounded-3xl p-5 space-y-3 ${ceramicCard}`}>
                   <h3 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-300">
                     7. Kalkulator Rasio Ketergantungan (Dependency Ratio)
