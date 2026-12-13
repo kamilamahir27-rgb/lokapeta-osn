@@ -228,6 +228,153 @@ const DEFAULT_EVENTS = [
   { nama_event: 'OSN Nasional (Final)', tanggal_target: '2027-09-15', status: 'Perkiraan' },
 ];
 
+const EXPEDITION_ZONES = [
+  {
+    id: 1,
+    region: 'Nusantara',
+    name: 'Gumuk Pasir Parangtritis',
+    location: 'DIY • 120 mdpl',
+    minXp: 0,
+    x: 28,
+    y: 74,
+    topic: 'Geomorfologi Eolin & Pesisir',
+    summary: 'Satu-satunya gumuk pasir tipe barchan di Asia Tenggara yang terbentuk dari suplai material vulkanik Merapi, arus sejajar pantai (longshore drift), dan angin muson tenggara.',
+    keyConcept: 'Rumus transportasi sedimen pantai & arah angin dominan membentuk tanduk barchan menghadap searah angin.'
+  },
+  {
+    id: 2,
+    region: 'Nusantara',
+    name: 'Karst Pegunungan Sewu',
+    location: 'Gunungkidul • 450 mdpl',
+    minXp: 501,
+    x: 33,
+    y: 76,
+    topic: 'Topografi Karst & Hidrologi',
+    summary: 'Kawasan bentang alam batu gamping berumur Miosen dengan ribuan bukit kerucut (conical hills), dolina, uvala, dan sistem sungai bawah tanah.',
+    keyConcept: 'Pelapukan karbonasi: CaCO₃ + H₂O + CO₂ ⇌ Ca²⁺ + 2HCO₃⁻.'
+  },
+  {
+    id: 3,
+    region: 'Nusantara',
+    name: 'Selat Makassar & Arlindo',
+    location: 'Sulawesi • 890 mdpl',
+    minXp: 1501,
+    x: 52,
+    y: 52,
+    topic: 'Oseanografi & Sirkulasi Termohalin',
+    summary: 'Jalur utama Arus Lintas Indonesia (Arlindo) yang mengalirkan massa air hangat bersalinitas rendah dari Samudra Pasifik menuju Samudra Hindia.',
+    keyConcept: 'Dipicu perbedaan tinggi muka laut (pressure gradient) antara Pasifik Barat dan Hindia Timur.'
+  },
+  {
+    id: 4,
+    region: 'Nusantara',
+    name: 'Megapolitan Jabodetabek',
+    location: 'Jawa Barat • 1.350 mdpl',
+    minXp: 3001,
+    x: 22,
+    y: 68,
+    topic: 'Geografi Kota & Tata Ruang',
+    summary: 'Contoh konurbasi dan urban sprawl di Indonesia yang memicu fenomena Urban Heat Island (UHI) serta penurunan muka tanah (land subsidence).',
+    keyConcept: 'Teori Tempat Sentral (Christaller) & model sektor Hoyt pada struktur ruang kota.'
+  },
+  {
+    id: 5,
+    region: 'Nusantara',
+    name: 'Kaldera Tengger – Bromo',
+    location: 'Jawa Timur • 1.920 mdpl',
+    minXp: 5001,
+    x: 38,
+    y: 73,
+    topic: 'Vulkanisme Strato & Kaldera',
+    summary: 'Kompleks kaldera raksasa berdiameter ±10 km dengan lautan pasir dan kerucut cinder cone Gunung Bromo serta stratovolcano aktif Semeru.',
+    keyConcept: 'Erupsi eksplosif & runtuhnya puncak gunung api purba membentuk depresi kaldera.'
+  },
+  {
+    id: 6,
+    region: 'Nusantara',
+    name: 'Kaldera Toba & Sesar Semangko',
+    location: 'Sumatra Utara • 2.480 mdpl',
+    minXp: 8001,
+    x: 12,
+    y: 44,
+    topic: 'Tektonik Subduksi & Supervolcano',
+    summary: 'Danau vulkano-tektonik terbesar di dunia yang terbentuk akibat letusan supervolcano 74.000 tahun lalu di atas zona Sesar Besar Sumatra.',
+    keyConcept: 'Subduksi miring (oblique) Lempeng Indo-Australia menghasilkan sesar geser menganan (dekstral).'
+  },
+  {
+    id: 7,
+    region: 'Nusantara',
+    name: 'Segitiga Terumbu Raja Ampat',
+    location: 'Papua Barat • 3.100 mdpl',
+    minXp: 12001,
+    x: 74,
+    y: 56,
+    topic: 'Biogeografi & Ekosistem Laut',
+    summary: 'Pusat keanekaragaman hayati laut tertinggi di dunia yang berada di zona transisi biogeografi Australis dan Paparan Sahul.',
+    keyConcept: 'Garis Wallace, Weber, dan Lydekker membagi persebaran fauna endemik Nusantara.'
+  },
+  {
+    id: 8,
+    region: 'Nusantara',
+    name: 'Gletser Puncak Jaya',
+    location: 'Papua Tengah • 3.676 mdpl',
+    minXp: 17001,
+    x: 82,
+    y: 62,
+    topic: 'Glasiasi Tropis & Perubahan Iklim',
+    summary: 'Satu-satunya tutupan salju abadi dan gletser tropis di Indonesia (Carstensz Pyramid) yang mengalami penyusutan drastis akibat pemanasan global.',
+    keyConcept: 'Lapse rate temperatur atmosfer rata-rata turun 0,6°C setiap kenaikan ketinggian 100 meter.'
+  },
+  {
+    id: 9,
+    region: 'Global (IGeO)',
+    name: 'Gurun Atacama',
+    location: 'Amerika Selatan • 4.200 mdpl',
+    minXp: 23001,
+    x: 24,
+    y: 26,
+    topic: 'Klimatologi & Efek Bayangan Hujan',
+    summary: 'Gurun non-kutub terkering di Bumi akibat kombinasi efek bayangan hujan Pegunungan Andes dan arus dingin Humboldt di Samudra Pasifik.',
+    keyConcept: 'Inversi suhu menahan konveksi awan hujan di sepanjang pesisir barat Amerika Selatan.'
+  },
+  {
+    id: 10,
+    region: 'Global (IGeO)',
+    name: 'Lembah Rift Afrika Timur',
+    location: 'Afrika Timur • 4.884 mdpl',
+    minXp: 30001,
+    x: 50,
+    y: 24,
+    topic: 'Divergensi Lempeng Benua',
+    summary: 'Zona pemekaran kerak benua aktif tempat Lempeng Afrika terbelah menjadi Lempeng Nubia dan Somalia, membentuk deretan danau graben dalam.',
+    keyConcept: 'Rifting benua membentuk struktur horst-graben dan vulkanisme alkali (Kilimanjaro).'
+  },
+  {
+    id: 11,
+    region: 'Global (IGeO)',
+    name: 'Pegunungan Himalaya',
+    location: 'Asia Selatan • 6.190 mdpl',
+    minXp: 40001,
+    x: 68,
+    y: 18,
+    topic: 'Orogenesa & Monsun Asia',
+    summary: 'Rangkaian pegunungan tertinggi dunia hasil tumbukan benua-benua antara Lempeng India dan Eurasia yang mengatur sirkulasi angin monsun Asia.',
+    keyConcept: 'Kolisi benua tanpa subduksi dalam menghasilkan lipatan raksasa (fold mountain) dan dataran tinggi Tibet.'
+  },
+  {
+    id: 12,
+    region: 'Global (IGeO)',
+    name: 'Palung Mariana',
+    location: 'Samudra Pasifik • 8.848 mdpl',
+    minXp: 55001,
+    x: 88,
+    y: 22,
+    topic: 'Batimetri & Subduksi Samudra',
+    summary: 'Titik terdalam kerak samudra Bumi (Challenger Deep ±10.994 m) akibat penunjaman Lempeng Pasifik tua di bawah Lempeng Filipina.',
+    keyConcept: 'Kerak samudra yang lebih tua memiliki densitas lebih tinggi sehingga menunjam dengan sudut curam.'
+  }
+];
+
 function getLocalDateStr(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -681,6 +828,7 @@ export default function App() {
   const [shareCardTheme, setShareCardTheme] = useState('nusantara');
   const [shareCardDark, setShareCardDark] = useState(false);
   const [showAllBadges, setShowAllBadges] = useState(false);
+  const [selectedZone, setSelectedZone] = useState(null);
 
   useEffect(() => { localStorage.setItem('lokapeta_explorer_name', explorerName); }, [explorerName]);
   useEffect(() => { localStorage.setItem('lokapeta_tryouts', JSON.stringify(tryoutList)); }, [tryoutList]);
@@ -2377,6 +2525,122 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
             </div>
 
+            {/* KARTU PETA KABUT EKSPEDISI (FOG OF WAR) */}
+{(() => {
+  const unlockedZones = EXPEDITION_ZONES.filter((z) => totalXP >= z.minXp);
+  const nextZone = EXPEDITION_ZONES.find((z) => totalXP < z.minXp);
+  const activeZone = selectedZone || unlockedZones[unlockedZones.length - 1];
+
+  return (
+    <div className="rounded-3xl p-5 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 border border-white/40 dark:border-white/10 shadow-xl space-y-4">
+      {/* Header Kartu */}
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-pink-600 dark:text-pink-400">
+            Peta Ekspedisi • {unlockedZones.length}/{EXPEDITION_ZONES.length} Tersibak
+          </p>
+          <h3 className="text-base font-extrabold text-slate-800 dark:text-white">
+            {activeZone.name}
+          </h3>
+        </div>
+        <span className="px-3 py-1 rounded-full text-xs font-bold bg-pink-500/15 text-pink-600 dark:text-pink-300 border border-pink-500/20">
+          {activeZone.region}
+        </span>
+      </div>
+
+      {/* Kanvas Peta Interaktif dengan Efek Kabut */}
+      <div className="relative h-52 w-full rounded-2xl overflow-hidden bg-gradient-to-br from-sky-900 via-indigo-950 to-slate-900 border border-white/15">
+        {/* Grid Koordinat Kartografi */}
+        <svg className="absolute inset-0 w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="geoGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#38bdf8" strokeWidth="0.6" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#geoGrid)" />
+          {/* Garis Rute Ekspedisi */}
+          <polyline
+            fill="none"
+            stroke="#f472b6"
+            strokeWidth="1.8"
+            strokeDasharray="4 4"
+            points={EXPEDITION_ZONES.map((z) => `${z.x * 3.4},${z.y * 2.0}`).join(' ')}
+          />
+        </svg>
+
+        {/* Label Zona Peta */}
+        <span className="absolute top-2.5 left-3 text-[10px] font-semibold tracking-widest uppercase text-sky-300/60">
+          Zona Ekspedisi Global (IGeO)
+        </span>
+        <span className="absolute bottom-2.5 left-3 text-[10px] font-semibold tracking-widest uppercase text-emerald-300/60">
+          Kepulauan Nusantara (OSN)
+        </span>
+
+        {/* Lapisan Kabut (Fog of War) menutupi area yang belum terbuka */}
+        {nextZone && (
+          <div
+            className="absolute inset-x-0 top-0 pointer-events-none transition-all duration-700 backdrop-blur-[3px] bg-gradient-to-b from-slate-200/45 via-slate-300/30 to-transparent"
+            style={{
+              height: `${Math.max(15, 100 - (unlockedZones.length / EXPEDITION_ZONES.length) * 100)}%`
+            }}
+          >
+            <div className="w-full h-full flex items-center justify-center">
+              <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-900/70 text-slate-200 border border-white/15 shadow">
+                ☁️ Kabut Tebal • Butuh {nextZone.minXp.toLocaleString('id-ID')} XP untuk menyibak
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Titik Pin 12 Kawasan */}
+        {EXPEDITION_ZONES.map((zone) => {
+          const isUnlocked = totalXP >= zone.minXp;
+          const isNext = nextZone && nextZone.id === zone.id;
+          const isSelected = activeZone.id === zone.id;
+
+          return (
+            <button
+              key={zone.id}
+              type="button"
+              onClick={() => isUnlocked && setSelectedZone(zone)}
+              style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
+              title={isUnlocked ? zone.name : `Terkunci (${zone.minXp} XP)`}
+              className={`-translate-x-1/2 -translate-y-1/2 absolute flex items-center justify-center rounded-full transition-all ${
+                isUnlocked
+                  ? isSelected
+                    ? 'w-7 h-7 bg-amber-400 text-slate-950 ring-4 ring-amber-300/50 scale-110 z-20 font-black text-xs cursor-pointer'
+                    : 'w-5 h-5 bg-pink-500 text-white hover:scale-110 z-10 text-[10px] font-bold cursor-pointer'
+                  : isNext
+                  ? 'w-5 h-5 bg-slate-700/90 text-amber-300 ring-2 ring-amber-400/70 animate-pulse z-10 text-[10px] cursor-not-allowed'
+                  : 'w-4 h-4 bg-slate-800/80 text-slate-400 border border-white/20 text-[9px] cursor-not-allowed'
+              }`}
+            >
+              {isUnlocked ? zone.id : '🔒'}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Detail Field Notes Kawasan Terpilih */}
+      <div className="rounded-2xl p-3.5 bg-white/50 dark:bg-slate-800/60 border border-white/30 dark:border-white/10 space-y-1.5">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-bold text-slate-700 dark:text-slate-200">
+            📍 {activeZone.location}
+          </span>
+          <span className="font-semibold text-pink-600 dark:text-pink-400">
+            {activeZone.topic}
+          </span>
+        </div>
+        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          {activeZone.summary}
+        </p>
+        <div className="pt-1.5 mt-1 border-t border-slate-200/60 dark:border-white/10 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+          💡 <strong>Kunci OSN:</strong> {activeZone.keyConcept}
+        </div>
+      </div>
+    </div>
+  );
+})()}
             {/* KARTU D-DAY 4 TAHAP OSN (OSN-S, OSN-K, OSN-P, OSN) BISA DIEDIT */}
             <div className={`p-5 space-y-3 ${glassCard}`}>
               <div className="flex items-center justify-between">
