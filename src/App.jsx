@@ -375,6 +375,21 @@ const EXPEDITION_ZONES = [
   }
 ];
 
+const EXPEDITION_WALLPAPERS = {
+  1: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80',
+  2: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80',
+  3: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1600&q=80',
+  4: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1600&q=80',
+  5: 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1600&q=80',
+  6: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80',
+  7: 'https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?auto=format&fit=crop&w=1600&q=80',
+  8: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80',
+  9: 'https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1600&q=80',
+  10: 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1600&q=80',
+  11: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1600&q=80',
+  12: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1600&q=80'
+};
+
 function getLocalDateStr(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -2636,6 +2651,21 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
         </p>
         <div className="pt-1.5 mt-1 border-t border-slate-200/60 dark:border-white/10 text-[11px] font-medium text-amber-700 dark:text-amber-300">
           💡 <strong>Kunci OSN:</strong> {activeZone.keyConcept}
+          <button
+  type="button"
+  onClick={() => {
+    const wpUrl = EXPEDITION_WALLPAPERS[activeZone.id];
+    if (wpUrl) {
+      setCustomBgDataUrl(wpUrl);
+      setBgTheme('custom');
+      localStorage.setItem('lokapeta_custom_bg', wpUrl);
+      localStorage.setItem('lokapeta_bg_theme', 'custom');
+    }
+  }}
+  className="mt-2.5 w-full py-2 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-pink-500 to-amber-500 text-white shadow hover:opacity-95 transition flex items-center justify-center gap-1.5"
+>
+  🖼️ Pasang Wallpaper {activeZone.name}
+</button>
         </div>
       </div>
     </div>
@@ -2974,16 +3004,23 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
               <div className="flex justify-center">
                 <div
-                  className={`w-64 aspect-[9/16] rounded-3xl p-4 flex flex-col justify-between shadow-2xl border overflow-hidden transition-all ${
-                    shareCardDark
-                      ? 'bg-gradient-to-br from-[#0a0f24] via-[#1a153a] to-[#0c1a2e] text-white border-white/20'
-                      : shareCardTheme === 'bromo'
-                      ? 'bg-gradient-to-br from-orange-200 via-pink-200 to-indigo-200 text-[#1e1b2e] border-white'
-                      : shareCardTheme === 'minimalis'
-                      ? 'bg-slate-50 text-slate-900 border-slate-200'
-                      : 'bg-gradient-to-br from-pink-100 via-sky-100 to-emerald-100 text-[#1e1b2e] border-white'
-                  }`}
-                >
+  className={`relative w-64 aspect-[9/16] rounded-3xl p-4 flex flex-col justify-between shadow-2xl border overflow-hidden transition-all ${
+    shareCardTheme === 'bromo'
+      ? 'text-white border-white/30 bg-cover bg-center'
+      : shareCardDark
+      ? 'bg-gradient-to-br from-[#0a0f24] via-[#1a153a] to-[#0c1a2e] text-white border-white/20'
+      : shareCardTheme === 'minimalis'
+      ? 'bg-slate-50 text-slate-900 border-slate-200'
+      : 'bg-gradient-to-br from-pink-100 via-sky-100 to-emerald-100 text-[#1e1b2e] border-white'
+  }`}
+  style={
+    shareCardTheme === 'bromo'
+      ? {
+          backgroundImage: `linear-gradient(to bottom, rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.72)), url('https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=900&q=80')`
+        }
+      : undefined
+  }
+>
                   <div>
                     <div className="flex items-center justify-between text-[9px] font-mono font-bold opacity-75">
                       <span>LOKAPETA • OSN GEO</span>
