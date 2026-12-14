@@ -3112,7 +3112,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   })}
                 </p>
                 <p className="text-xs font-black mt-0.5">
-                  🔥 {streakCount || 0} hari
+                  🔥 {typeof streak !== 'undefined' ? streak : 0} hari
                 </p>
               </div>
             </div>
