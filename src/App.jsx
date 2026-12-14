@@ -840,8 +840,6 @@ export default function App() {
   const [calendarMonthDate, setCalendarMonthDate] = useState(() => new Date());
   const [showShareModal, setShowShareModal] = useState(false);
   const [explorerName, setExplorerName] = useState(() => localStorage.getItem('lokapeta_explorer_name') || 'Penjelajah OSN');
-  const [shareCardTheme, setShareCardTheme] = useState('nusantara');
-  const [shareCardDark, setShareCardDark] = useState(false);
   const [shareCardTheme, setShareCardTheme] = useState('aktif');
   const [shareCardDark, setShareCardDark] = useState(false);
   const [shareRatio, setShareRatio] = useState('story'); // 'story' = 9:16 (1080x1920), 'feeds' = 4:5 (1080x1350)
