@@ -1201,12 +1201,12 @@ export default function App() {
   // 11. STATISTIK UMUM, LEVEL & BADGES (LENCANA PENCAPAIAN)
   const totalMenit = logs.reduce((acc, log) => acc + (log.durasi_menit || 0), 0);
   const totalJam = (totalMenit / 60).toFixed(1);
-  const totalXP = (totalMenit * 10) + (submateriDone.length * 50) + (riwayatLatihan.reduce((a, b) => a + (b.skor * 20), 0)) + (tryoutList.length * 100);
-  const currentPangkat = PANGKAT_LIST.find(p => totalXP >= p.min && totalXP <= p.max) || PANGKAT_LIST[0];
+  const safeXp = (totalMenit * 10) + (submateriDone.length * 50) + (riwayatLatihan.reduce((a, b) => a + (b.skor * 20), 0)) + (tryoutList.length * 100);
+  const currentPangkat = PANGKAT_LIST.find(p => safeXp >= p.min && safeXp <= p.max) || PANGKAT_LIST[0];
   const nextPangkat = PANGKAT_LIST.find(p => p.lvl === currentPangkat.lvl + 1) || currentPangkat;
   const xpProgressPercent = currentPangkat.lvl === 12
     ? 100
-    : Math.min(100, Math.round(((totalXP - currentPangkat.min) / (nextPangkat.min - currentPangkat.min)) * 100));
+    : Math.min(100, Math.round(((safeXp - currentPangkat.min) / (nextPangkat.min - currentPangkat.min)) * 100));
 
   const BADGES_ACHIEVEMENTS = [
     {
@@ -1269,8 +1269,8 @@ export default function App() {
       id: 'xp_5000',
       nama: 'Kandidat Medalis',
       deskripsi: 'Capai 5.000 XP (Penjelajah Geosfer)',
-      unlocked: totalXP >= 5000,
-      progress: `${Math.min(5000, totalXP)}/5.000 XP`,
+      unlocked: safeXp >= 5000,
+      progress: `${Math.min(5000, safeXp)}/5.000 XP`,
       color: 'from-amber-500 to-yellow-500'
     }
   ];
@@ -1373,7 +1373,7 @@ const handleDownloadSharePng = async () => {
 
     ctx.fillStyle = '#ec4899';
     ctx.font = '800 28px monospace';
-    ctx.fillText(`LVL ${currentPangkat.lvl} • ${currentPangkat.nama} • ${totalXP.toLocaleString('id-ID')} XP`, 80, 310);
+    ctx.fillText(`LVL ${currentPangkat.lvl} • ${currentPangkat.nama} • ${safeXp.toLocaleString('id-ID')} XP`, 80, 310);
 
     roundRect(70, 360, W - 140, 260, 44);
     const todayMins = logs.filter(l => l.tanggal === getLocalDateStr()).reduce((a, b) => a + (b.durasi_menit || 0), 0);
@@ -2538,7 +2538,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 <p className="text-[10px] font-black uppercase tracking-wider opacity-65">Total XP</p>
                 <p className="text-xl sm:text-2xl font-black font-mono text-amber-500 mt-1 flex items-center justify-end gap-1">
                   <Zap className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0" />
-                  <span>{totalXP.toLocaleString('id-ID')}</span>
+                  <span>{safeXp.toLocaleString('id-ID')}</span>
                 </p>
                 <p className="text-[10px] font-bold opacity-70 mt-0.5">{totalJam}j total</p>
               </div>
@@ -2557,7 +2557,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               <div className="flex items-baseline justify-between gap-2 flex-wrap my-1.5">
                 <h3 className="text-lg sm:text-xl font-black tracking-tight">{currentPangkat.nama}</h3>
                 <p className="text-xs sm:text-sm font-mono font-extrabold">
-                  {totalXP.toLocaleString('id-ID')} / {nextPangkat.max.toLocaleString('id-ID')} XP
+                  {safeXp.toLocaleString('id-ID')} / {nextPangkat.max.toLocaleString('id-ID')} XP
                 </p>
               </div>
               <div className="w-full h-2.5 rounded-full bg-black/25 overflow-hidden mt-2">
@@ -2567,8 +2567,8 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
             {/* KARTU PETA KABUT EKSPEDISI (FOG OF WAR) */}
 {(() => {
-  const unlockedZones = EXPEDITION_ZONES.filter((z) => totalXP >= z.minXp);
-  const nextZone = EXPEDITION_ZONES.find((z) => totalXP < z.minXp);
+  const unlockedZones = EXPEDITION_ZONES.filter((z) => safeXp >= z.minXp);
+  const nextZone = EXPEDITION_ZONES.find((z) => safeXp < z.minXp);
   const activeZone = selectedZone || unlockedZones[unlockedZones.length - 1];
 
   return (
@@ -2634,7 +2634,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
         {/* Titik Pin 12 Kawasan */}
         {EXPEDITION_ZONES.map((zone) => {
-          const isUnlocked = totalXP >= zone.minXp;
+          const isUnlocked = safeXp >= zone.minXp;
           const isNext = nextZone && nextZone.id === zone.id;
           const isSelected = activeZone.id === zone.id;
 
@@ -2982,6 +2982,10 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
         {/* MODAL SHARE PNG 9:16 */}
 {showShareModal && (() => {
+  const safeMinutes = typeof safeMinutes !== 'undefined' ? safeMinutes : (typeof totalMenitHariIni !== 'undefined' ? totalMenitHariIni : 0);
+  const safeStreak = typeof streak !== 'undefined' ? streak : (typeof currentStreak !== 'undefined' ? currentStreak : 0);
+  const safeXp = typeof safeXp !== 'undefined' ? safeXp : 0;
+  const safeUnlocked = typeof safeUnlocked !== 'undefined' ? safeUnlocked : EXPEDITION_ZONES.filter((z) => safeXp >= z.minXp).length;
   // Tentukan URL gambar background kartu berdasarkan pilihan tema kartu
   const activePresetObj = BG_PRESETS.find((p) => p.id === shareCardTheme);
   const resolvedShareBgUrl =
@@ -3133,11 +3137,11 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
               <div className="flex items-baseline gap-1">
                 <span className="text-2xl font-black text-pink-500">
-                  {Math.floor((todayMinutes || 0) / 60)}
+                  {Math.floor((safeMinutes || 0) / 60)}
                 </span>
                 <span className="text-xs font-bold opacity-75">jam</span>
                 <span className="text-2xl font-black text-pink-500 ml-1">
-                  {(todayMinutes || 0) % 60}
+                  {(safeMinutes || 0) % 60}
                 </span>
                 <span className="text-xs font-bold opacity-75">menit</span>
               </div>
@@ -3158,7 +3162,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     shareCardDark ? 'bg-slate-900' : 'bg-white'
                   }`}
                 >
-                  <span className="text-xs font-black leading-none">{unlockedCount || 1}</span>
+                  <span className="text-xs font-black leading-none">{safeUnlocked || 1}</span>
                   <span className="text-[8px] font-bold opacity-65">zona</span>
                 </div>
               </div>
@@ -3169,14 +3173,14 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   <span className="flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-pink-500 inline-block" /> Total XP
                   </span>
-                  <span>{(totalXP || 0).toLocaleString('id-ID')} XP</span>
+                  <span>{(safeXp || 0).toLocaleString('id-ID')} XP</span>
                 </div>
                 <div className="flex justify-between font-bold">
                   <span className="flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" /> Kawasan
                   </span>
                   <span>
-                    {EXPEDITION_ZONES.filter((z) => totalXP >= z.minXp).length}/12
+                    {EXPEDITION_ZONES.filter((z) => safeXp >= z.minXp).length}/12
                   </span>
                 </div>
                 <div className="flex justify-between font-bold">
@@ -3199,14 +3203,14 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               <div className="flex items-center justify-between text-[10px] font-bold">
                 <span>Target hari ini</span>
                 <span className="opacity-75">
-                  {Math.min(100, Math.round(((todayMinutes || 0) / 120) * 100))}% tercapai
+                  {Math.min(100, Math.round(((safeMinutes || 0) / 120) * 100))}% tercapai
                 </span>
               </div>
               <div className="w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-700 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-pink-500 to-rose-400 transition-all"
                   style={{
-                    width: `${Math.min(100, Math.round(((todayMinutes || 0) / 120) * 100))}%`
+                    width: `${Math.min(100, Math.round(((safeMinutes || 0) / 120) * 100))}%`
                   }}
                 />
               </div>
