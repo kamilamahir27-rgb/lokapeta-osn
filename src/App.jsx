@@ -1202,8 +1202,20 @@ export default function App() {
   // 11. STATISTIK UMUM, LEVEL & BADGES (LENCANA PENCAPAIAN)
   const totalMenit = logs.reduce((acc, log) => acc + (log.durasi_menit || 0), 0);
   const totalJam = (totalMenit / 60).toFixed(1);
-  const safeXp = (totalMenit * 10) + (submateriDone.length * 50) + (riwayatLatihan.reduce((a, b) => a + (b.skor * 20), 0)) + (tryoutList.length * 100);
-  const currentPangkat = PANGKAT_LIST.find(p => safeXp >= p.min && safeXp <= p.max) || PANGKAT_LIST[0];
+  const totalFlashReviewed = Object.values(flashDailyLog).reduce(
+    (acc, day) => acc + (day.baru || 0) + (day.ulang || 0),
+    0
+  );
+  const flashXpBonus = Math.floor(totalFlashReviewed / 10) * 15;
+  const tasksXpBonus = tasks.filter(t => t.selesai).length * 50;
+
+  const safeXp =
+    (totalMenit * 10) +
+    (submateriDone.length * 50) +
+    riwayatLatihan.reduce((a, b) => a + (b.skor * 20), 0) +
+    (tryoutList.length * 100) +
+    tasksXpBonus +
+    flashXpBonus;
   const nextPangkat = PANGKAT_LIST.find(p => p.lvl === currentPangkat.lvl + 1) || currentPangkat;
   const xpProgressPercent = currentPangkat.lvl === 12
     ? 100
@@ -1695,21 +1707,35 @@ export default function App() {
   const pomoVibe = getPomodoroVibe();
 
   // 14. HANDLERS AGENDA, SCHEDULE, SILABUS, CATATAN
-  const handleAddTask = async (e) => {
+const handleAddTask = async (e) => {
     e.preventDefault();
-    if (!newTaskText.trim() || !session?.user) return;
-    const { data } = await supabase.from('daily_tasks').insert([{
-      user_id: session.user.id,
-      judul: newTaskText,
+    if (!newTaskText.trim()) return;
+    const tempTask = {
+      id: `temp-${Date.now()}`,
+      judul: newTaskText.trim(),
       kode_materi: newTaskKode,
       jenis: newTaskRepeat,
       selesai: false,
       tanggal: getLocalDateStr()
-    }]).select();
-    if (data) setTasks([...tasks, data[0]]);
+    };
+    setTasks(prev => [...prev, tempTask]);
     setNewTaskText('');
-  };
 
+    if (session?.user) {
+      const { data, error } = await supabase.from('daily_tasks').insert([{
+        user_id: session.user.id,
+        judul: tempTask.judul,
+        kode_materi: tempTask.kode_materi,
+        selesai: false
+      }]).select();
+      if (data && data[0]) {
+        setTasks(prev => prev.map(t => t.id === tempTask.id ? data[0] : t));
+      } else if (error) {
+        console.error('Gagal simpan task ke Supabase:', error.message);
+      }
+    }
+  };
+  
   const toggleTask = async (task) => {
     const updated = !task.selesai;
     setTasks(tasks.map(t => t.id === task.id ? { ...t, selesai: updated } : t));
