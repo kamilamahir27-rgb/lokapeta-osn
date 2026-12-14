@@ -1277,7 +1277,7 @@ export default function App() {
   const unlockedBadgesCount = BADGES_ACHIEVEMENTS.filter(b => b.unlocked).length;
 
   // 12. RENDER & DOWNLOAD KARTU PROGRES PNG 9:16
-  const handleDownloadSharePng = () => {
+const handleDownloadSharePng = async () => {
     const canvas = document.createElement('canvas');
     const W = 1080;
     const H = 1920;
@@ -1285,22 +1285,20 @@ export default function App() {
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
+    // Tentukan URL foto background berdasarkan pilihan tema kartu
+    const activePresetObj = BG_PRESETS.find((p) => p.id === shareCardTheme);
+    const resolvedBgUrl =
+      shareCardTheme === 'aktif'
+        ? customBgDataUrl || BG_PRESETS.find((p) => p.id === bgTheme)?.url || ''
+        : activePresetObj?.url || '';
+
+    // 1. Gambar Background Dasar (Gradasi / Solid)
     if (shareCardDark) {
       const grad = ctx.createLinearGradient(0, 0, W, H);
       grad.addColorStop(0, '#090d1f');
       grad.addColorStop(0.5, '#191438');
       grad.addColorStop(1, '#0b1829');
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-    } else if (shareCardTheme === 'bromo') {
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#fed7aa');
-      grad.addColorStop(0.45, '#fbcfe8');
-      grad.addColorStop(1, '#c7d2fe');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-    } else if (shareCardTheme === 'minimalis') {
-      ctx.fillStyle = '#f8fafc';
       ctx.fillRect(0, 0, W, H);
     } else {
       const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -1309,6 +1307,33 @@ export default function App() {
       grad.addColorStop(1, '#d1fae5');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
+    }
+
+    // 2. Jika ada foto background (Foto Upload / Bromo / Kelimutu / Jayawijaya), gambar ke kanvas
+    if (resolvedBgUrl) {
+      try {
+        const bgImg = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = resolvedBgUrl;
+        });
+
+        // Hitung crop proporsional (object-fit: cover)
+        const scale = Math.max(W / bgImg.width, H / bgImg.height);
+        const drawW = bgImg.width * scale;
+        const drawH = bgImg.height * scale;
+        const offsetX = (W - drawW) / 2;
+        const offsetY = (H - drawH) / 2;
+        ctx.drawImage(bgImg, offsetX, offsetY, drawW, drawH);
+
+        // Overlay lembut agar teks & kotak Ceramic Frosted tetap kontras tajam
+        ctx.fillStyle = shareCardDark ? 'rgba(15, 23, 42, 0.48)' : 'rgba(255, 255, 255, 0.35)';
+        ctx.fillRect(0, 0, W, H);
+      } catch (err) {
+        console.warn('Gagal memuat gambar latar ke kanvas, memakai latar gradasi:', err);
+      }
     }
 
     ctx.strokeStyle = shareCardDark ? 'rgba(255,255,255,0.06)' : 'rgba(236,72,153,0.12)';
@@ -2956,137 +2981,254 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
         )}
 
         {/* MODAL SHARE PNG 9:16 */}
-        {showShareModal && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
-            <div className={`w-full max-w-md p-5 space-y-4 my-auto ${glassCard}`}>
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-black">Unduh Progres Belajar</h3>
-                <button onClick={() => setShowShareModal(false)} className={`p-1.5 rounded-full ${glassSubCard}`}>
-                  <X className="w-4 h-4" />
-                </button>
+{showShareModal && (() => {
+  // Tentukan URL gambar background kartu berdasarkan pilihan tema kartu
+  const activePresetObj = BG_PRESETS.find((p) => p.id === shareCardTheme);
+  const resolvedShareBgUrl =
+    shareCardTheme === 'aktif'
+      ? customBgDataUrl || BG_PRESETS.find((p) => p.id === bgTheme)?.url || ''
+      : activePresetObj?.url || '';
+
+  return (
+    <div className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+      <div className={`w-full max-w-md p-5 rounded-3xl space-y-3.5 my-auto shadow-2xl ${glassCard}`}>
+        {/* Header Modal */}
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-black tracking-tight">Unduh progres belajar</h3>
+          <button
+            onClick={() => setShowShareModal(false)}
+            className={`p-1.5 rounded-full transition hover:scale-105 ${glassSubCard}`}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Input Nama */}
+        <input
+          type="text"
+          value={explorerName}
+          onChange={(e) => setExplorerName(e.target.value)}
+          placeholder="Nama Penjelajah OSN"
+          className={`w-full px-3.5 py-2 rounded-2xl text-sm font-bold outline-none border ${
+            darkMode
+              ? 'bg-slate-800/80 border-white/15 text-white'
+              : 'bg-white/85 border-slate-200 text-slate-900'
+          }`}
+        />
+
+        {/* Pilihan Tema & Background Kartu (Semua Preset + Foto Upload Sendiri) */}
+        <div className="space-y-2">
+          <p className="text-xs font-bold opacity-80">Tema &amp; Latar Kartu</p>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShareCardTheme('aktif')}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                shareCardTheme === 'aktif'
+                  ? 'bg-pink-500 text-white shadow'
+                  : glassSubCard
+              }`}
+            >
+              🖼️ Latar Aktif {customBgDataUrl ? '(Foto Kamu)' : ''}
+            </button>
+            {BG_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setShareCardTheme(preset.id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                  shareCardTheme === preset.id
+                    ? 'bg-pink-500 text-white shadow'
+                    : glassSubCard
+                }`}
+              >
+                {preset.nama}
+              </button>
+            ))}
+          </div>
+
+          {/* Toggle Gelap / Terang */}
+          <div className="flex gap-1.5 pt-0.5">
+            <button
+              type="button"
+              onClick={() => setShareCardDark(true)}
+              className={`px-3.5 py-1 rounded-full text-xs font-bold transition ${
+                shareCardDark ? 'bg-pink-500 text-white shadow' : glassSubCard
+              }`}
+            >
+              Gelap
+            </button>
+            <button
+              type="button"
+              onClick={() => setShareCardDark(false)}
+              className={`px-3.5 py-1 rounded-full text-xs font-bold transition ${
+                !shareCardDark ? 'bg-pink-500 text-white shadow' : glassSubCard
+              }`}
+            >
+              Terang
+            </button>
+          </div>
+        </div>
+
+        {/* PREVIEW KARTU GAYA CERAMIC FROSTED (SEPERTI REFERENSI) */}
+        <div className="flex justify-center">
+          <div
+            className={`relative w-[290px] rounded-3xl p-4 flex flex-col gap-2.5 shadow-2xl border overflow-hidden transition-all bg-cover bg-center ${
+              shareCardDark
+                ? 'bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-white/20'
+                : 'bg-gradient-to-br from-pink-100 via-sky-100 to-indigo-100 text-slate-900 border-white/80'
+            }`}
+            style={
+              resolvedShareBgUrl
+                ? {
+                    backgroundImage: shareCardDark
+                      ? `linear-gradient(to bottom, rgba(15,23,42,0.45), rgba(15,23,42,0.75)), url('${resolvedShareBgUrl}')`
+                      : `linear-gradient(to bottom, rgba(255,255,255,0.38), rgba(255,255,255,0.52)), url('${resolvedShareBgUrl}')`
+                  }
+                : undefined
+            }
+          >
+            {/* Header Kartu */}
+            <div className="flex items-start justify-between">
+              <div>
+                <p
+                  className={`text-[9px] font-extrabold tracking-widest uppercase ${
+                    shareCardDark ? 'text-pink-300' : 'text-pink-600'
+                  }`}
+                >
+                  PROGRES BELAJAR HARI INI
+                </p>
+                <h4 className="text-lg font-black leading-tight truncate max-w-[165px]">
+                  {explorerName || 'Penjelajah OSN'}
+                </h4>
+              </div>
+              <div className="text-right">
+                <p className="text-[9px] font-bold opacity-80">
+                  {new Date().toLocaleDateString('id-ID', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                  })}
+                </p>
+                <p className="text-xs font-black mt-0.5">
+                  🔥 {streakCount || 0} hari
+                </p>
+              </div>
+            </div>
+
+            {/* Kotak 1: Total Waktu Belajar (Frosted Solid) */}
+            <div
+              className={`rounded-2xl p-3 shadow-sm backdrop-blur-md ${
+                shareCardDark
+                  ? 'bg-slate-900/80 border border-white/15 text-white'
+                  : 'bg-white/88 border border-white text-slate-900'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] font-bold opacity-70">Total waktu belajar</span>
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+                  Lvl {currentPangkat.lvl} • {currentPangkat.nama}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="text-2xl font-black text-pink-500">
+                  {Math.floor((todayMinutes || 0) / 60)}
+                </span>
+                <span className="text-xs font-bold opacity-75">jam</span>
+                <span className="text-2xl font-black text-pink-500 ml-1">
+                  {(todayMinutes || 0) % 60}
+                </span>
+                <span className="text-xs font-bold opacity-75">menit</span>
+              </div>
+            </div>
+
+            {/* Kotak 2: Ringkasan Sektor OSN & Total XP */}
+            <div
+              className={`rounded-2xl p-3 shadow-sm backdrop-blur-md flex items-center justify-between gap-3 ${
+                shareCardDark
+                  ? 'bg-slate-900/80 border border-white/15 text-white'
+                  : 'bg-white/88 border border-white text-slate-900'
+              }`}
+            >
+              {/* Lingkaran Donut Visual */}
+              <div className="relative w-16 h-16 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-tr from-pink-500 via-amber-400 to-sky-400 p-2">
+                <div
+                  className={`w-full h-full rounded-full flex flex-col items-center justify-center ${
+                    shareCardDark ? 'bg-slate-900' : 'bg-white'
+                  }`}
+                >
+                  <span className="text-xs font-black leading-none">{unlockedCount || 1}</span>
+                  <span className="text-[8px] font-bold opacity-65">zona</span>
+                </div>
               </div>
 
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider opacity-75 block mb-1">Nama Penjelajah</label>
-                <input
-                  type="text"
-                  value={explorerName}
-                  onChange={(e) => setExplorerName(e.target.value)}
-                  placeholder="Nama kamu..."
-                  className={`w-full px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}
+              {/* Rincian Angka */}
+              <div className="flex-1 space-y-1 text-[10px]">
+                <div className="flex justify-between font-bold">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-pink-500 inline-block" /> Total XP
+                  </span>
+                  <span>{(totalXP || 0).toLocaleString('id-ID')} XP</span>
+                </div>
+                <div className="flex justify-between font-bold">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" /> Kawasan
+                  </span>
+                  <span>
+                    {EXPEDITION_ZONES.filter((z) => totalXP >= z.minXp).length}/12
+                  </span>
+                </div>
+                <div className="flex justify-between font-bold">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-sky-400 inline-block" /> Elevasi
+                  </span>
+                  <span>{currentPangkat.elevasi || 'OSN Geo'}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Kotak 3: Target Hari Ini */}
+            <div
+              className={`rounded-2xl p-3 shadow-sm backdrop-blur-md space-y-1.5 ${
+                shareCardDark
+                  ? 'bg-slate-900/80 border border-white/15 text-white'
+                  : 'bg-white/88 border border-white text-slate-900'
+              }`}
+            >
+              <div className="flex items-center justify-between text-[10px] font-bold">
+                <span>Target hari ini</span>
+                <span className="opacity-75">
+                  {Math.min(100, Math.round(((todayMinutes || 0) / 120) * 100))}% tercapai
+                </span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-700 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-pink-500 to-rose-400 transition-all"
+                  style={{
+                    width: `${Math.min(100, Math.round(((todayMinutes || 0) / 120) * 100))}%`
+                  }}
                 />
               </div>
-
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex gap-1.5">
-                  {[
-                    { id: 'nusantara', label: 'Peta Nusantara' },
-                    { id: 'bromo', label: 'Puncak Bromo' },
-                    { id: 'minimalis', label: 'Minimalis' },
-                  ].map(th => (
-                    <button
-                      key={th.id}
-                      onClick={() => setShareCardTheme(th.id)}
-                      className={`px-2.5 py-1.5 rounded-full text-[11px] font-bold transition ${shareCardTheme === th.id ? 'bg-pink-500 text-white shadow' : glassSubCard}`}
-                    >
-                      {th.label}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  onClick={() => setShareCardDark(!shareCardDark)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 ${glassSubCard}`}
-                >
-                  {shareCardDark ? <Moon className="w-3 h-3 text-indigo-400" /> : <Sun className="w-3 h-3 text-amber-500" />}
-                  <span>{shareCardDark ? 'Gelap' : 'Terang'}</span>
-                </button>
-              </div>
-
-              <div className="flex justify-center">
-                <div
-  className={`relative w-64 aspect-[9/16] rounded-3xl p-4 flex flex-col justify-between shadow-2xl border overflow-hidden transition-all ${
-    shareCardTheme === 'bromo'
-      ? 'text-white border-white/30 bg-cover bg-center'
-      : shareCardDark
-      ? 'bg-gradient-to-br from-[#0a0f24] via-[#1a153a] to-[#0c1a2e] text-white border-white/20'
-      : shareCardTheme === 'minimalis'
-      ? 'bg-slate-50 text-slate-900 border-slate-200'
-      : 'bg-gradient-to-br from-pink-100 via-sky-100 to-emerald-100 text-[#1e1b2e] border-white'
-  }`}
-  style={
-    shareCardTheme === 'bromo'
-      ? {
-          backgroundImage: `linear-gradient(to bottom, rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.72)), url('https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=900&q=80')`
-        }
-      : undefined
-  }
->
-                  <div>
-                    <div className="flex items-center justify-between text-[9px] font-mono font-bold opacity-75">
-                      <span>LOKAPETA • OSN GEO</span>
-                      <span>06°12'S 106°49'E</span>
-                    </div>
-                    <p className="text-sm font-black mt-1 truncate">{explorerName || 'Penjelajah OSN'}</p>
-                    <p className="text-[9px] font-mono font-bold text-pink-500">LVL {currentPangkat.lvl} • {currentPangkat.nama}</p>
-                  </div>
-
-                  <div className={`p-2.5 rounded-2xl flex items-center justify-between ${shareCardDark ? 'bg-white/10' : 'bg-white/75'}`}>
-                    <div>
-                      <p className="text-[8px] font-bold uppercase opacity-70">Fokus Hari Ini</p>
-                      <p className="text-lg font-black font-mono leading-tight">
-                        {Math.floor(todayTotalMenit / 60)}j {todayTotalMenit % 60}m
-                      </p>
-                      <p className="text-[8px] opacity-70">Total: {totalJam}j</p>
-                    </div>
-                    <div className="flex flex-col items-center">
-                      <TikTokStreakMascot days={streakDays} size={30} />
-                      <span className="text-[9px] font-black">{streakDays} Hari</span>
-                    </div>
-                  </div>
-
-                  <div className={`p-2.5 rounded-2xl flex items-center gap-2.5 ${shareCardDark ? 'bg-white/10' : 'bg-white/75'}`}>
-                    <DonutChartSVG items={todayDonutSegments} totalMenit={todayTotalMenit} size={64} strokeWidth={10} darkMode={shareCardDark} />
-                    <div className="flex-1 min-w-0 space-y-0.5">
-                      <p className="text-[8.5px] font-black uppercase opacity-75">Sektor Hari Ini</p>
-                      {todayDonutSegments.length === 0 ? (
-                        <p className="text-[8px] opacity-65">Belum ada sesi hari ini</p>
-                      ) : (
-                        todayDonutSegments.slice(0, 3).map(s => (
-                          <p key={s.kode} className="text-[8.5px] font-bold truncate">
-                            <span style={{ color: s.color }}>●</span> Bab {s.kode}: {s.menit}m
-                          </p>
-                        ))
-                      )}
-                    </div>
-                  </div>
-
-                  <div className={`p-2.5 rounded-2xl space-y-1 ${shareCardDark ? 'bg-white/10' : 'bg-white/75'}`}>
-                    <p className="text-[8.5px] font-black uppercase opacity-75">Target Hari Ini</p>
-                    {tasks.length === 0 ? (
-                      <p className="text-[8px] opacity-70">• Lock-in persiapan OSN Geografi</p>
-                    ) : (
-                      tasks.slice(0, 3).map(t => (
-                        <div key={t.id} className="flex items-center gap-1 text-[8.5px]">
-                          <span className="px-1 rounded bg-pink-500 text-white font-mono font-bold text-[7.5px]">{t.kode_materi}</span>
-                          <span className={`truncate ${t.selesai ? 'line-through opacity-60' : 'font-semibold'}`}>{t.judul}</span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  <p className="text-[8px] font-mono text-center opacity-60">
-                    {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })} • LokaPeta
-                  </p>
-                </div>
-              </div>
-
-              <button onClick={handleDownloadSharePng} className={`w-full py-3.5 rounded-full text-xs flex items-center justify-center gap-2 ${primaryGradBtn}`}>
-                <Download className="w-4 h-4" />
-                <span>Simpan Gambar HD PNG (Siap Post ke X)</span>
-              </button>
+              <p className="text-[10px] font-semibold opacity-80 truncate">
+                ✅ Fokus Persiapan OSN Geografi • LokaPeta
+              </p>
             </div>
           </div>
-        )}
+        </div>
+
+        {/* Tombol Unduh PNG */}
+        <button
+          onClick={handleDownloadSharePng}
+          className={`w-full py-3.5 rounded-full text-xs font-black flex items-center justify-center gap-2 shadow-lg ${primaryGradBtn}`}
+        >
+          <Download className="w-4 h-4" />
+          <span>Unduh PNG</span>
+        </button>
+      </div>
+    </div>
+  );
+})()}
 
         {/* TAB 1: TIMER & POMODORO (25 / 5 / 15 MENIT + BEDA WARNA & VIBES) */}
         {activeTab === 'timer' && (
