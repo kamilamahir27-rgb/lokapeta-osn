@@ -2889,7 +2889,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
         </div>
       </div>
       </div>
-                    </div>
 
                     {activeZone && ZONE_QUIZZES[activeZone.id] && (
                       <div className="mt-3 p-3.5 rounded-2xl bg-white/75 dark:bg-slate-800/75 border border-white/40 dark:border-white/10 space-y-2.5 text-left">
