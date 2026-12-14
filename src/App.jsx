@@ -2767,7 +2767,8 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
   const activeZone = selectedZone || unlockedZones[unlockedZones.length - 1];
 
   return (
-    <div className="rounded-3xl p-5 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 border border-white/40 dark:border-white/10 shadow-xl space-y-4">
+    <>
+      <div className="rounded-3xl p-5 backdrop-blur-xl bg-white/60 dark:bg-slate-900/60 border border-white/40 dark:border-white/10 shadow-xl space-y-4">
       {/* Header Kartu */}
       <div className="flex items-center justify-between">
         <div>
@@ -2935,14 +2936,13 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                               </button>
                             );
                           })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-    </div>
-  );
+                       </div>
+              )}
+            </div>
+          )}
+    </>
+    );
+  })()}
 })()}
             {/* KARTU D-DAY 4 TAHAP OSN (OSN-S, OSN-K, OSN-P, OSN) BISA DIEDIT */}
             <div className={`p-5 space-y-3 ${glassCard}`}>
