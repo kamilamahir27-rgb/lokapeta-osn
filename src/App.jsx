@@ -847,13 +847,10 @@ export default function App() {
  const [selectedZone, setSelectedZone] = useState(null);
   const [zoneQuizAnswer, setZoneQuizAnswer] = useState(null);
   const [zoneQuizClaimed, setZoneQuizClaimed] = useState(() => {
-    const [zoneQuizClaimed, setZoneQuizClaimed] = useState(() => {
     try { return JSON.parse(localStorage.getItem('lokapeta_zone_quiz_claimed') || '[]'); } catch { return []; }
   });
   const [zoneQuizAttempted, setZoneQuizAttempted] = useState(() => {
     try { return JSON.parse(localStorage.getItem('lokapeta_zone_quiz_attempted') || '[]'); } catch { return []; }
-  });
-    try { return JSON.parse(localStorage.getItem('lokapeta_zone_quiz_claimed') || '[]'); } catch { return []; }
   });
   const [mistakes, setMistakes] = useState(() => {
     try { return JSON.parse(localStorage.getItem('lokapeta_mistakes') || '[]'); } catch { return []; }
@@ -868,20 +865,16 @@ export default function App() {
   const [mistakeFilter, setMistakeFilter] = useState('ALL');
 
   useEffect(() => {
+    localStorage.setItem('lokapeta_zone_quiz_claimed', JSON.stringify(zoneQuizClaimed));
+  }, [zoneQuizClaimed]);
+
+  useEffect(() => {
     localStorage.setItem('lokapeta_zone_quiz_attempted', JSON.stringify(zoneQuizAttempted));
   }, [zoneQuizAttempted]);
 
   useEffect(() => {
     localStorage.setItem('lokapeta_mistakes', JSON.stringify(mistakes));
   }, [mistakes]);
-
-  const [zoneQuizAttempted, setZoneQuizAttempted] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('lokapeta_zone_quiz_attempted') || '[]'); } catch { return []; }
-  });
-
-  useEffect(() => {
-    localStorage.setItem('lokapeta_zone_quiz_attempted', JSON.stringify(zoneQuizAttempted));
-  }, [zoneQuizAttempted]);
 
   const ZONE_QUIZZES = {
     1: {
