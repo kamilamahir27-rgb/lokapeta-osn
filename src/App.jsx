@@ -844,7 +844,105 @@ export default function App() {
   const [shareCardDark, setShareCardDark] = useState(false);
   const [shareRatio, setShareRatio] = useState('story'); // 'story' = 9:16 (1080x1920), 'feeds' = 4:5 (1080x1350)
   const [showAllBadges, setShowAllBadges] = useState(false);
-  const [selectedZone, setSelectedZone] = useState(null);
+ const [selectedZone, setSelectedZone] = useState(null);
+  const [zoneQuizAnswer, setZoneQuizAnswer] = useState(null);
+  const [zoneQuizClaimed, setZoneQuizClaimed] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('lokapeta_zone_quiz_claimed') || '[]'); } catch { return []; }
+  });
+  const [mistakes, setMistakes] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('lokapeta_mistakes') || '[]'); } catch { return []; }
+  });
+  const [mistakeForm, setMistakeForm] = useState({
+    kode_materi: 'A',
+    soal: '',
+    jawaban_salah: '',
+    jawaban_benar: '',
+    catatan: ''
+  });
+  const [mistakeFilter, setMistakeFilter] = useState('ALL');
+
+  useEffect(() => {
+    localStorage.setItem('lokapeta_zone_quiz_claimed', JSON.stringify(zoneQuizClaimed));
+  }, [zoneQuizClaimed]);
+
+  useEffect(() => {
+    localStorage.setItem('lokapeta_mistakes', JSON.stringify(mistakes));
+  }, [mistakes]);
+
+  const ZONE_QUIZZES = {
+    1: {
+      fakta: 'Kepulauan Seribu merupakan gugusan pulau karang (coral cay) di Laut Jawa yang terbentuk akibat fluktuasi muka air laut Kuarter.',
+      tanya: 'Proses utama pembentukan pulau-pulau kecil di Kepulauan Seribu adalah...',
+      opsi: ['Sedimentasi delta sungai', 'Akumulasi terumbu karang & pasir biogenik', 'Aktivitas vulkanisme bawah laut', 'Lipatan tektonik Tersier'],
+      benar: 1
+    },
+    2: {
+      fakta: 'Kaldera Tengger–Bromo merupakan kompleks vulkanik berpasir (Lautan Pasir) hasil runtuhan puncak gunung api purba.',
+      tanya: 'Fenomena lautan pasir di Kaldera Tengger secara geomorfologis disebut...',
+      opsi: ['Sand dunes barchan', 'Kaldera bertingkat (nested caldera)', 'Maar vulkanik', 'Graben tektonik'],
+      benar: 1
+    },
+    3: {
+      fakta: 'Danau Toba adalah kaldera supervolcano terbesar di dunia yang meletus sekitar 74.000 tahun lalu dan memiliki Pulau Samosir sebagai kubah resurgent.',
+      tanya: 'Pulau Samosir di tengah Danau Toba terbentuk karena proses...',
+      opsi: ['Pengangkatan kubah magma (resurgent dome)', 'Erosi glasial', 'Endapan aluvial sungai', 'Atol karang terangkat'],
+      benar: 0
+    },
+    4: {
+      fakta: 'Kawah Ijen memiliki danau kawah paling asam di dunia (pH < 0,5) dengan fenomena blue fire dari pembakaran gas belerang.',
+      tanya: 'Warna hijau toska pada Danau Kawah Ijen disebabkan oleh...',
+      opsi: ['Alga biru-hijau', 'Kandungan logam & asam sulfat terlarut tinggi', 'Pantulan langit cerah', 'Endapan gamping'],
+      benar: 1
+    },
+    5: {
+      fakta: 'Karst Maros-Pangkep di Sulawesi Selatan merupakan kawasan karst menara (tower karst) tropis terluas kedua di dunia.',
+      tanya: 'Bentuk bukit curam terisolasi pada karst Maros-Pangkep dikenal sebagai...',
+      opsi: ['Dolina', 'Mogote / Tower Karst', 'Polje', 'Uvala'],
+      benar: 1
+    },
+    6: {
+      fakta: 'Taman Nasional Komodo berada di zona transisi Wallacea yang beriklim sabana tropis (Aw) dengan curah hujan rendah.',
+      tanya: 'Menurut klasifikasi Köppen, tipe iklim utama di Pulau Komodo adalah...',
+      opsi: ['Af (Hutan hujan tropis)', 'Am (Muson tropis)', 'Aw (Sabana tropis)', 'Cfa (Subtropis lembap)'],
+      benar: 2
+    },
+    7: {
+      fakta: 'Raja Ampat memiliki keanekaragaman hayati laut tertinggi di dunia karena berada di pusat Segitiga Terumbu Karang (Coral Triangle).',
+      tanya: 'Arus lintas samudra utama yang membawa massa air hangat melintasi perairan Raja Ampat adalah...',
+      opsi: ['Arus Lintas Indonesia (Arlindo)', 'Arus Humboldt', 'Arus Benguela', 'Arus Labrador'],
+      benar: 0
+    },
+    8: {
+      fakta: 'Derawan dan Maratua merupakan atol dan pulau penghalang (barrier reef) di pesisir Kalimantan Timur yang menjadi habitat penyu hijau.',
+      tanya: 'Struktur terumbu karang berbentuk cincin yang mengelilingi laguna seperti di Maratua disebut...',
+      opsi: ['Fringing reef', 'Atol', 'Guyot', 'Tombolo'],
+      benar: 1
+    },
+    9: {
+      fakta: 'Wakatobi terletak di Laut Banda yang merupakan cekungan laut dalam akibat pertemuan tiga lempeng tektonik aktif.',
+      tanya: 'Tiga lempeng utama yang memengaruhi tektonik kawasan Laut Banda adalah...',
+      opsi: ['Eurasia, Indo-Australia, Pasifik', 'Amerika Utara, Nazca, Pasifik', 'Afrika, Eurasia, Arab', 'Antarktika, Indo-Australia, Nazca'],
+      benar: 0
+    },
+    10: {
+      fakta: 'Danau Sentani di kaki Pegunungan Cyclops merupakan danau tektonik dengan pulau-pulau kecil berpenghuni di tengahnya.',
+      tanya: 'Pegunungan Cyclops di utara Danau Sentani tersusun dominan oleh batuan...',
+      opsi: ['Ofiolit / ultrabasa kerak samudra terangkat', 'Batu gamping terumbu', 'Tuf riolitik muda', 'Batu bara Tersier'],
+      benar: 0
+    },
+    11: {
+      fakta: 'Lembah Baliem berada pada ketinggian ±1.600 mdpl di Pegunungan Tengah Papua dengan sistem pertanian tradisional hiperefisien.',
+      tanya: 'Penurunan suhu udara rata-rata setiap kenaikan 100 meter di Lembah Baliem mengikuti lapse rate normal sebesar...',
+      opsi: ['0,1°C', '0,65°C', '1,5°C', '2,5°C'],
+      benar: 1
+    },
+    12: {
+      fakta: 'Puncak Carstensz (4.884 mdpl) adalah titik tertinggi di Indonesia dan satu-satunya lokasi gletser tropis di Nusantara.',
+      tanya: 'Penyebab utama menyusutnya gletser Puncak Jaya secara drastis dalam beberapa dekade terakhir adalah...',
+      opsi: ['Letusan gunung api di puncak', 'Pemanasan global & anomali El Niño', 'Penurunan ketinggian tektonik', 'Hujan asam lokal'],
+      benar: 1
+    }
+  };
 
   useEffect(() => { localStorage.setItem('lokapeta_explorer_name', explorerName); }, [explorerName]);
   useEffect(() => { localStorage.setItem('lokapeta_tryouts', JSON.stringify(tryoutList)); }, [tryoutList]);
@@ -1208,6 +1306,8 @@ export default function App() {
   );
   const flashXpBonus = Math.floor(totalFlashReviewed / 10) * 15;
   const tasksXpBonus = tasks.filter(t => t.selesai).length * 50;
+  const zoneQuizXpBonus = zoneQuizClaimed.length * 30;
+  const mistakeXpBonus = mistakes.filter(m => m.paham).length * 25;
 
   const safeXp =
     (totalMenit * 10) +
@@ -1215,7 +1315,9 @@ export default function App() {
     riwayatLatihan.reduce((a, b) => a + (b.skor * 20), 0) +
     (tryoutList.length * 100) +
     tasksXpBonus +
-    flashXpBonus;
+    flashXpBonus +
+    zoneQuizXpBonus +
+    mistakeXpBonus;
 
   const currentPangkat = PANGKAT_LIST.find(p => safeXp >= p.min && safeXp <= p.max) || PANGKAT_LIST[0];
   const nextPangkat = PANGKAT_LIST.find(p => p.lvl === currentPangkat.lvl + 1) || currentPangkat;
@@ -1709,6 +1811,47 @@ export default function App() {
   const pomoVibe = getPomodoroVibe();
 
   // 14. HANDLERS AGENDA, SCHEDULE, SILABUS, CATATAN
+  const handleAddMistake = (e) => {
+    e.preventDefault();
+    if (!mistakeForm.soal.trim()) return;
+    const newItem = {
+      id: Date.now(),
+      tanggal: getLocalDateStr(),
+      kode_materi: mistakeForm.kode_materi,
+      soal: mistakeForm.soal.trim(),
+      jawaban_salah: mistakeForm.jawaban_salah.trim(),
+      jawaban_benar: mistakeForm.jawaban_benar.trim(),
+      catatan: mistakeForm.catatan.trim(),
+      paham: false
+    };
+    setMistakes(prev => [newItem, ...prev]);
+    setMistakeForm({ ...mistakeForm, soal: '', jawaban_salah: '', jawaban_benar: '', catatan: '' });
+  };
+
+  const handleToggleMistakePaham = (id) => {
+    setMistakes(prev => prev.map(m => m.id === id ? { ...m, paham: !m.paham } : m));
+  };
+
+  const handleDeleteMistake = (id) => {
+    setMistakes(prev => prev.filter(m => m.id !== id));
+  };
+
+  const handleMistakeToFlashcard = (m) => {
+    const newCard = {
+      id: `fc-mistake-${Date.now()}`,
+      kode: m.kode_materi,
+      depan: `[Evaluasi Soal Bab ${m.kode_materi}] ${m.soal}`,
+      belakang: `Jawaban Benar: ${m.jawaban_benar || '-'}\nKonsep Kunci: ${m.catatan || 'Perhatikan konsep dasar materi ini.'}`,
+      box: 1,
+      nextReview: getLocalDateStr()
+    };
+    if (typeof setCustomFlashcards === 'function') {
+      setCustomFlashcards(prev => [newCard, ...prev]);
+      alert('Berhasil diubah menjadi Flashcard! Cek di tab Flash.');
+    } else {
+      alert('Catat ke Flashcard: ' + newCard.depan);
+    }
+  };
 const handleAddTask = async (e) => {
     e.preventDefault();
     if (!newTaskText.trim()) return;
@@ -2694,7 +2837,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
             <button
               key={zone.id}
               type="button"
-              onClick={() => isUnlocked && setSelectedZone(zone)}
+             onClick={() => { if (isUnlocked) { setSelectedZone(zone); setZoneQuizAnswer(null); } }}
               style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
               title={isUnlocked ? zone.name : `Terkunci (${zone.minXp} XP)`}
               className={`-translate-x-1/2 -translate-y-1/2 absolute flex items-center justify-center rounded-full transition-all ${
@@ -2745,6 +2888,60 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 </button>
         </div>
       </div>
+      </div>
+                    </div>
+
+                    {activeZone && ZONE_QUIZZES[activeZone.id] && (
+                      <div className="mt-3 p-3.5 rounded-2xl bg-white/75 dark:bg-slate-800/75 border border-white/40 dark:border-white/10 space-y-2.5 text-left">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-black text-pink-500 uppercase tracking-wider">
+                            🧭 Fakta &amp; Kuis Zona: {activeZone.name} (+30 XP)
+                          </p>
+                          {zoneQuizClaimed.includes(activeZone.id) && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-500">
+                              ✓ +30 XP Diklaim
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs leading-relaxed opacity-85">
+                          {ZONE_QUIZZES[activeZone.id].fakta}
+                        </p>
+                        <p className="text-xs font-bold pt-0.5">
+                          {ZONE_QUIZZES[activeZone.id].tanya}
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                          {ZONE_QUIZZES[activeZone.id].opsi.map((opt, i) => {
+                            const isCorrect = i === ZONE_QUIZZES[activeZone.id].benar;
+                            const isPicked = zoneQuizAnswer === i;
+                            const alreadyClaimed = zoneQuizClaimed.includes(activeZone.id);
+                            return (
+                              <button
+                                key={i}
+                                type="button"
+                                onClick={() => {
+                                  setZoneQuizAnswer(i);
+                                  if (isCorrect && !alreadyClaimed) {
+                                    setZoneQuizClaimed(prev => [...prev, activeZone.id]);
+                                  }
+                                }}
+                                className={`text-left px-3 py-2 rounded-xl text-xs font-semibold transition border ${
+                                  (isPicked || alreadyClaimed) && isCorrect
+                                    ? 'bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-300 font-bold'
+                                    : isPicked && !isCorrect
+                                    ? 'bg-rose-500/20 border-rose-500 text-rose-500'
+                                    : 'border-slate-300/50 dark:border-white/15 hover:bg-pink-500/10'
+                                }`}
+                              >
+                                {String.fromCharCode(65 + i)}. {opt}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
     </div>
   );
 })()}
@@ -3606,8 +3803,8 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
           <div className="space-y-4 animate-fadeIn">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-black tracking-tight">Evaluasi & Prediksi Skor</h2>
-                <p className="text-xs opacity-70">Analisis tren tryout & proyeksi skor Hari-H OSN</p>
+                <h2 className="text-xl font-black tracking-tight">Evaluasi &amp; Prediksi Skor</h2>
+                <p className="text-xs opacity-70">Analisis tren tryout, kelemahan bab &amp; mistake notebook</p>
               </div>
               <button
                 onClick={() => setShowAddTryout(!showAddTryout)}
@@ -3654,7 +3851,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 </div>
 
                 <button type="submit" className={`w-full py-3 rounded-full text-xs ${primaryGradBtn}`}>
-                  Simpan & Evaluasi Otomatis
+                  Simpan &amp; Evaluasi Otomatis
                 </button>
               </form>
             )}
@@ -3690,7 +3887,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
             <div className={`grid grid-cols-3 ${glassPillGroup}`}>
               <button onClick={() => setScoresSubTab('overview')} className={`py-2 text-xs font-bold rounded-full transition ${scoresSubTab === 'overview' ? (darkMode ? 'bg-white text-slate-900 shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}>
-                Prediksi & Target
+                Prediksi &amp; Target
               </button>
               <button onClick={() => setScoresSubTab('evaluasi')} className={`py-2 text-xs font-bold rounded-full transition ${scoresSubTab === 'evaluasi' ? (darkMode ? 'bg-white text-slate-900 shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}>
                 Evaluasi Sistem
@@ -3703,7 +3900,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
             {scoresSubTab === 'overview' && (
               <div className={`p-5 space-y-4 ${glassCard}`}>
                 <div>
-                  <h3 className="text-base font-black">Prediksi & Target OSN</h3>
+                  <h3 className="text-base font-black">Prediksi &amp; Target OSN</h3>
                   <p className="text-xs opacity-70">Mengacu pada target skor: <strong>{targetSkorOsn}</strong> · {nearestEvent?.nama_event || 'OSN Geografi'}</p>
                 </div>
 
@@ -3761,7 +3958,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 </div>
 
                 <p className="text-[11px] opacity-65 leading-relaxed">
-                  *Catatan: Proyeksi Hari-H dihitung dari regresi tren {nTryout} sesi & sisa {sisaHariOsn} hari menuju OSN. Keyakinan prediksi: <strong>{keyakinanPrediksi}</strong> (estimasi statistik, tidak 100% akurat).
+                  *Catatan: Proyeksi Hari-H dihitung dari regresi tren {nTryout} sesi &amp; sisa {sisaHariOsn} hari menuju OSN. Keyakinan prediksi: <strong>{keyakinanPrediksi}</strong> (estimasi statistik, tidak 100% akurat).
                 </p>
 
                 {tryoutList.length > 0 && (
@@ -3859,6 +4056,209 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 </div>
               </div>
             )}
+
+            {/* FITUR #4: ANALISIS KELEMAHAN BAB OTOMATIS */}
+            {(() => {
+              const babStats = SILABUS_LENGKAP.map((bab) => {
+                const latihanBab = riwayatLatihan.filter((r) => r.kode_materi === bab.kode);
+                const totalSoal = latihanBab.reduce((a, b) => a + (b.total || 0), 0);
+                const totalBenar = latihanBab.reduce((a, b) => a + (b.skor || 0), 0);
+                const akurasiLatihan = totalSoal > 0 ? Math.round((totalBenar / totalSoal) * 100) : null;
+                const subTryout = subtestAnalysis.find((s) => s.kode === bab.kode);
+                const skorRef = akurasiLatihan !== null ? akurasiLatihan : subTryout?.latest ?? null;
+                const jumlahSalah = mistakes.filter((m) => m.kode_materi === bab.kode && !m.paham).length;
+                return { ...bab, skorRef, jumlahSalah };
+              });
+
+              const prioritasBab = [...babStats]
+                .filter((b) => (b.skorRef !== null && b.skorRef < targetSkorOsn) || b.jumlahSalah > 0)
+                .sort((a, b) => {
+                  const scoreA = (a.skorRef ?? 80) - a.jumlahSalah * 15;
+                  const scoreB = (b.skorRef ?? 80) - b.jumlahSalah * 15;
+                  return scoreA - scoreB;
+                })
+                .slice(0, 3);
+
+              return (
+                <div className={`p-5 rounded-3xl space-y-3 ${glassCard}`}>
+                  <div>
+                    <h3 className="text-base font-black">🎯 Analisis Kelemahan Bab Otomatis</h3>
+                    <p className="text-xs opacity-70">Prioritas belajar minggu ini berdasarkan akurasi latihan, tryout &amp; catatan salah</p>
+                  </div>
+
+                  {prioritasBab.length === 0 ? (
+                    <p className="text-xs opacity-70 py-1">
+                      Belum ada bab terdeteksi lemah. Kerjakan latihan soal di tab <strong>Lab</strong>, isi skor per bab tryout, atau catat soal salah di <strong>Mistake Notebook</strong> di bawah!
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                      {prioritasBab.map((bab, idx) => (
+                        <div key={bab.kode} className={`p-3.5 rounded-2xl space-y-1.5 ${glassSubCard}`}>
+                          <div className="flex items-center justify-between">
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-500/15 text-rose-500">
+                              Prioritas #{idx + 1} • Bab {bab.kode}
+                            </span>
+                            <span className="text-xs font-black font-mono">
+                              {bab.skorRef !== null ? `${bab.skorRef}%` : `${bab.jumlahSalah} salah`}
+                            </span>
+                          </div>
+                          <p className="text-xs font-bold leading-snug">{bab.nama}</p>
+                          <p className="text-[11px] opacity-75 leading-relaxed">
+                            {bab.jumlahSalah > 0
+                              ? `${bab.jumlahSalah} soal belum dikuasai di Mistake Notebook.`
+                              : `Performa bab (${bab.skorRef}) masih di bawah target ${targetSkorOsn}; fokus review konsep & flashcard.`}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+            {/* MISTAKE NOTEBOOK (BUKU EVALUASI KESALAHAN) */}
+            <div className={`p-5 rounded-3xl space-y-4 ${glassCard}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-black">📓 Mistake Notebook</h3>
+                  <p className="text-xs opacity-70">Catat soal yang salah, bedah konsepnya (+25 XP saat dikuasai)</p>
+                </div>
+                <span className="px-3 py-1 rounded-full text-xs font-black bg-pink-500/15 text-pink-500">
+                  {mistakes.filter((m) => m.paham).length}/{mistakes.length} Dikuasai
+                </span>
+              </div>
+
+              <form onSubmit={handleAddMistake} className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <select
+                    value={mistakeForm.kode_materi}
+                    onChange={(e) => setMistakeForm({ ...mistakeForm, kode_materi: e.target.value })}
+                    className={`px-3 py-2 text-xs font-bold outline-none ${glassInput}`}
+                  >
+                    {SILABUS_LENGKAP.map((s) => (
+                      <option key={s.kode} value={s.kode} className="text-slate-900">Bab {s.kode} • {s.nama}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Tulis inti soal yang salah..."
+                    value={mistakeForm.soal}
+                    onChange={(e) => setMistakeForm({ ...mistakeForm, soal: e.target.value })}
+                    className={`sm:col-span-3 px-3.5 py-2 text-xs font-semibold outline-none ${glassInput}`}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Jawabanku kemarin (salah)"
+                    value={mistakeForm.jawaban_salah}
+                    onChange={(e) => setMistakeForm({ ...mistakeForm, jawaban_salah: e.target.value })}
+                    className={`px-3 py-2 text-xs outline-none ${glassInput}`}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Jawaban seharusnya"
+                    value={mistakeForm.jawaban_benar}
+                    onChange={(e) => setMistakeForm({ ...mistakeForm, jawaban_benar: e.target.value })}
+                    className={`px-3 py-2 text-xs outline-none ${glassInput}`}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Kenapa salah? (Konsep kunci)"
+                    value={mistakeForm.catatan}
+                    onChange={(e) => setMistakeForm({ ...mistakeForm, catatan: e.target.value })}
+                    className={`px-3 py-2 text-xs outline-none ${glassInput}`}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className={`px-4 py-2 rounded-full text-xs font-black shadow ${primaryGradBtn}`}
+                >
+                  + Simpan ke Mistake Notebook
+                </button>
+              </form>
+
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setMistakeFilter('ALL')}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                    mistakeFilter === 'ALL' ? 'bg-pink-500 text-white' : glassSubCard
+                  }`}
+                >
+                  Semua ({mistakes.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMistakeFilter('BELUM')}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                    mistakeFilter === 'BELUM' ? 'bg-pink-500 text-white' : glassSubCard
+                  }`}
+                >
+                  Perlu Review ({mistakes.filter((m) => !m.paham).length})
+                </button>
+              </div>
+
+              <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                {mistakes
+                  .filter((m) => (mistakeFilter === 'BELUM' ? !m.paham : true))
+                  .map((m) => (
+                    <div key={m.id} className={`p-3.5 rounded-2xl space-y-2 border ${m.paham ? 'border-emerald-500/30 opacity-75' : 'border-rose-500/25'} ${glassSubCard}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-pink-500/15 text-pink-500">
+                            Bab {m.kode_materi} • {m.tanggal}
+                          </span>
+                          <p className="text-xs font-bold">{m.soal}</p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleMistakeToFlashcard(m)}
+                            className="px-2.5 py-1 rounded-full text-[10px] font-black bg-sky-500/15 text-sky-500 hover:bg-sky-500/25 transition"
+                          >
+                            + Flashcard
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleMistakePaham(m.id)}
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-black transition ${
+                              m.paham ? 'bg-emerald-500 text-white' : 'bg-slate-500/20 hover:bg-emerald-500/20'
+                            }`}
+                          >
+                            {m.paham ? '✓ Dikuasai (+25 XP)' : 'Tandai Paham'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteMistake(m.id)}
+                            className="p-1 rounded-lg opacity-60 hover:opacity-100 text-rose-500"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                        {m.jawaban_salah && (
+                          <p className="text-rose-500 font-semibold">✗ Jawaban salah: {m.jawaban_salah}</p>
+                        )}
+                        {m.jawaban_benar && (
+                          <p className="text-emerald-500 font-semibold">✓ Seharusnya: {m.jawaban_benar}</p>
+                        )}
+                      </div>
+
+                      {m.catatan && (
+                        <p className="text-[11px] opacity-80 bg-black/5 dark:bg-white/5 px-2.5 py-1.5 rounded-xl">
+                          💡 <strong>Konsep:</strong> {m.catatan}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+              </div>
+            </div>
           </div>
         )}
 
