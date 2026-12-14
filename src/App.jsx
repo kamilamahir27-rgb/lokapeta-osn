@@ -847,6 +847,12 @@ export default function App() {
  const [selectedZone, setSelectedZone] = useState(null);
   const [zoneQuizAnswer, setZoneQuizAnswer] = useState(null);
   const [zoneQuizClaimed, setZoneQuizClaimed] = useState(() => {
+    const [zoneQuizClaimed, setZoneQuizClaimed] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('lokapeta_zone_quiz_claimed') || '[]'); } catch { return []; }
+  });
+  const [zoneQuizAttempted, setZoneQuizAttempted] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('lokapeta_zone_quiz_attempted') || '[]'); } catch { return []; }
+  });
     try { return JSON.parse(localStorage.getItem('lokapeta_zone_quiz_claimed') || '[]'); } catch { return []; }
   });
   const [mistakes, setMistakes] = useState(() => {
@@ -862,82 +868,102 @@ export default function App() {
   const [mistakeFilter, setMistakeFilter] = useState('ALL');
 
   useEffect(() => {
-    localStorage.setItem('lokapeta_zone_quiz_claimed', JSON.stringify(zoneQuizClaimed));
-  }, [zoneQuizClaimed]);
+    localStorage.setItem('lokapeta_zone_quiz_attempted', JSON.stringify(zoneQuizAttempted));
+  }, [zoneQuizAttempted]);
 
   useEffect(() => {
     localStorage.setItem('lokapeta_mistakes', JSON.stringify(mistakes));
   }, [mistakes]);
 
+  const [zoneQuizAttempted, setZoneQuizAttempted] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('lokapeta_zone_quiz_attempted') || '[]'); } catch { return []; }
+  });
+
+  useEffect(() => {
+    localStorage.setItem('lokapeta_zone_quiz_attempted', JSON.stringify(zoneQuizAttempted));
+  }, [zoneQuizAttempted]);
+
   const ZONE_QUIZZES = {
     1: {
-      fakta: 'Kepulauan Seribu merupakan gugusan pulau karang (coral cay) di Laut Jawa yang terbentuk akibat fluktuasi muka air laut Kuarter.',
-      tanya: 'Proses utama pembentukan pulau-pulau kecil di Kepulauan Seribu adalah...',
-      opsi: ['Sedimentasi delta sungai', 'Akumulasi terumbu karang & pasir biogenik', 'Aktivitas vulkanisme bawah laut', 'Lipatan tektonik Tersier'],
+      kode: 'C',
+      fakta: 'Gumuk Pasir Parangtritis di Yogyakarta merupakan satu-satunya gumuk pasir tipe barchan (bulan sabit) di Asia Tenggara yang terbentuk dari suplai material vulkanik Merapi melalui Sungai Opak dan angin muson tenggara.',
+      tanya: 'Bentuk gumuk pasir bulan sabit dengan dua tanduk mengarah searah hembusan angin di Parangtritis disebut tipe...',
+      opsi: ['Transversal', 'Barchan', 'Parabolik', 'Star dune'],
       benar: 1
     },
     2: {
-      fakta: 'Kaldera Tengger–Bromo merupakan kompleks vulkanik berpasir (Lautan Pasir) hasil runtuhan puncak gunung api purba.',
-      tanya: 'Fenomena lautan pasir di Kaldera Tengger secara geomorfologis disebut...',
+      kode: 'C',
+      fakta: 'Kaldera Tengger–Bromo merupakan kompleks vulkanik berpasir (Lautan Pasir) hasil runtuhan puncak gunung api purba dengan kerucut-kerucut baru di dalamnya.',
+      tanya: 'Fenomena lautan pasir dengan kerucut gunung api baru di dalam kawah raksasa Tengger secara geomorfologis disebut...',
       opsi: ['Sand dunes barchan', 'Kaldera bertingkat (nested caldera)', 'Maar vulkanik', 'Graben tektonik'],
       benar: 1
     },
     3: {
-      fakta: 'Danau Toba adalah kaldera supervolcano terbesar di dunia yang meletus sekitar 74.000 tahun lalu dan memiliki Pulau Samosir sebagai kubah resurgent.',
-      tanya: 'Pulau Samosir di tengah Danau Toba terbentuk karena proses...',
-      opsi: ['Pengangkatan kubah magma (resurgent dome)', 'Erosi glasial', 'Endapan aluvial sungai', 'Atol karang terangkat'],
-      benar: 0
-    },
-    4: {
-      fakta: 'Kawah Ijen memiliki danau kawah paling asam di dunia (pH < 0,5) dengan fenomena blue fire dari pembakaran gas belerang.',
-      tanya: 'Warna hijau toska pada Danau Kawah Ijen disebabkan oleh...',
-      opsi: ['Alga biru-hijau', 'Kandungan logam & asam sulfat terlarut tinggi', 'Pantulan langit cerah', 'Endapan gamping'],
-      benar: 1
-    },
-    5: {
-      fakta: 'Karst Maros-Pangkep di Sulawesi Selatan merupakan kawasan karst menara (tower karst) tropis terluas kedua di dunia.',
-      tanya: 'Bentuk bukit curam terisolasi pada karst Maros-Pangkep dikenal sebagai...',
+      kode: 'C',
+      fakta: 'Karst Maros-Pangkep di Sulawesi Selatan merupakan kawasan karst menara (tower karst) tropis terluas kedua di dunia setelah Tiongkok Selatan.',
+      tanya: 'Bentuk bukit batu gamping curam terisolasi pada karst Maros-Pangkep dikenal dengan istilah...',
       opsi: ['Dolina', 'Mogote / Tower Karst', 'Polje', 'Uvala'],
       benar: 1
     },
-    6: {
-      fakta: 'Taman Nasional Komodo berada di zona transisi Wallacea yang beriklim sabana tropis (Aw) dengan curah hujan rendah.',
-      tanya: 'Menurut klasifikasi Köppen, tipe iklim utama di Pulau Komodo adalah...',
-      opsi: ['Af (Hutan hujan tropis)', 'Am (Muson tropis)', 'Aw (Sabana tropis)', 'Cfa (Subtropis lembap)'],
-      benar: 2
-    },
-    7: {
-      fakta: 'Raja Ampat memiliki keanekaragaman hayati laut tertinggi di dunia karena berada di pusat Segitiga Terumbu Karang (Coral Triangle).',
-      tanya: 'Arus lintas samudra utama yang membawa massa air hangat melintasi perairan Raja Ampat adalah...',
-      opsi: ['Arus Lintas Indonesia (Arlindo)', 'Arus Humboldt', 'Arus Benguela', 'Arus Labrador'],
+    4: {
+      kode: 'C',
+      fakta: 'Danau Toba adalah kaldera supervolcano terbesar di dunia yang meletus sekitar 74.000 tahun lalu dan memiliki Pulau Samosir di bagian tengahnya.',
+      tanya: 'Pulau Samosir di tengah Danau Toba terbentuk akibat proses...',
+      opsi: ['Pengangkatan kubah magma (resurgent dome)', 'Erosi glasial', 'Endapan aluvial sungai', 'Atol karang terangkat'],
       benar: 0
     },
-    8: {
-      fakta: 'Derawan dan Maratua merupakan atol dan pulau penghalang (barrier reef) di pesisir Kalimantan Timur yang menjadi habitat penyu hijau.',
-      tanya: 'Struktur terumbu karang berbentuk cincin yang mengelilingi laguna seperti di Maratua disebut...',
+    5: {
+      kode: 'C',
+      fakta: 'Kawah Ijen memiliki danau kawah paling asam di dunia (pH < 0,5) dengan fenomena api biru (blue fire) dari pembakaran gas belerang bersuhu tinggi.',
+      tanya: 'Warna hijau toska pada Danau Kawah Ijen disebabkan oleh...',
+      opsi: ['Alga biru-hijau', 'Kandungan logam & asam sulfat terlarut tinggi', 'Pantulan langit cerah', 'Endapan batu gamping'],
+      benar: 1
+    },
+    6: {
+      kode: 'D',
+      fakta: 'Kepulauan Derawan dan Maratua di Kalimantan Timur merupakan ekosistem atol dan terumbu karang penghalang yang menjadi habitat utama penyu hijau.',
+      tanya: 'Struktur terumbu karang berbentuk cincin yang mengelilingi laguna seperti di Pulau Maratua disebut...',
       opsi: ['Fringing reef', 'Atol', 'Guyot', 'Tombolo'],
       benar: 1
     },
-    9: {
-      fakta: 'Wakatobi terletak di Laut Banda yang merupakan cekungan laut dalam akibat pertemuan tiga lempeng tektonik aktif.',
-      tanya: 'Tiga lempeng utama yang memengaruhi tektonik kawasan Laut Banda adalah...',
-      opsi: ['Eurasia, Indo-Australia, Pasifik', 'Amerika Utara, Nazca, Pasifik', 'Afrika, Eurasia, Arab', 'Antarktika, Indo-Australia, Nazca'],
-      benar: 0
+    7: {
+      kode: 'A',
+      fakta: 'Taman Nasional Komodo berada di zona transisi Wallacea (NTT) yang beriklim sabana tropis (Aw) dengan musim kemarau panjang.',
+      tanya: 'Menurut klasifikasi iklim Köppen, tipe iklim utama di Kepulauan Komodo adalah...',
+      opsi: ['Af (Hutan hujan tropis)', 'Am (Muson tropis)', 'Aw (Sabana tropis)', 'Cfa (Subtropis lembap)'],
+      benar: 2
     },
-    10: {
-      fakta: 'Danau Sentani di kaki Pegunungan Cyclops merupakan danau tektonik dengan pulau-pulau kecil berpenghuni di tengahnya.',
-      tanya: 'Pegunungan Cyclops di utara Danau Sentani tersusun dominan oleh batuan...',
-      opsi: ['Ofiolit / ultrabasa kerak samudra terangkat', 'Batu gamping terumbu', 'Tuf riolitik muda', 'Batu bara Tersier'],
-      benar: 0
-    },
-    11: {
-      fakta: 'Lembah Baliem berada pada ketinggian ±1.600 mdpl di Pegunungan Tengah Papua dengan sistem pertanian tradisional hiperefisien.',
-      tanya: 'Penurunan suhu udara rata-rata setiap kenaikan 100 meter di Lembah Baliem mengikuti lapse rate normal sebesar...',
+    8: {
+      kode: 'A',
+      fakta: 'Kawasan Pegunungan Tengah Papua (Lorentz & Lembah Baliem) berada pada ketinggian >1.600 mdpl dengan variasi iklim pegunungan tinggi.',
+      tanya: 'Penurunan suhu udara rata-rata setiap kenaikan ketinggian 100 meter mengikuti normal lapse rate sebesar...',
       opsi: ['0,1°C', '0,65°C', '1,5°C', '2,5°C'],
       benar: 1
     },
+    9: {
+      kode: 'C',
+      fakta: 'Danau Kelimutu di Flores memiliki tiga danau kawah vulkanik (Tiwu Ata Mbupu, Tiwu Nuwa Muri Koo Fai, Tiwu Ata Polo) yang warnanya berubah-ubah.',
+      tanya: 'Perubahan warna air pada ketiga danau kawah Kelimutu terutama dipengaruhi oleh...',
+      opsi: ['Pasang surut air laut', 'Reaksi oksidasi-reduksi mineral & aktivitas gas vulkanik', 'Erosi angin muson', 'Pertumbuhan fitoplankton musiman'],
+      benar: 1
+    },
+    10: {
+      kode: 'D',
+      fakta: 'Wakatobi terletak di perairan Laut Banda yang merupakan cekungan laut dalam akibat pertemuan tiga lempeng tektonik aktif dunia.',
+      tanya: 'Tiga lempeng utama yang mengapit dan memengaruhi tektonik kawasan Laut Banda adalah...',
+      opsi: ['Eurasia, Indo-Australia, Pasifik', 'Amerika Utara, Nazca, Pasifik', 'Afrika, Eurasia, Arab', 'Antarktika, Indo-Australia, Nazca'],
+      benar: 0
+    },
+    11: {
+      kode: 'D',
+      fakta: 'Raja Ampat memiliki keanekaragaman hayati laut tertinggi di dunia karena berada di jantung Segitiga Terumbu Karang (Coral Triangle).',
+      tanya: 'Arus lintas samudra utama yang membawa massa air hangat dari Pasifik ke Hindia melintasi perairan Raja Ampat adalah...',
+      opsi: ['Arus Lintas Indonesia (Arlindo)', 'Arus Humboldt', 'Arus Benguela', 'Arus Labrador'],
+      benar: 0
+    },
     12: {
-      fakta: 'Puncak Carstensz (4.884 mdpl) adalah titik tertinggi di Indonesia dan satu-satunya lokasi gletser tropis di Nusantara.',
+      kode: 'A',
+      fakta: 'Puncak Carstensz / Puncak Jaya (4.884 mdpl) adalah titik tertinggi di Indonesia dan satu-satunya lokasi gletser tropis di Nusantara.',
       tanya: 'Penyebab utama menyusutnya gletser Puncak Jaya secara drastis dalam beberapa dekade terakhir adalah...',
       opsi: ['Letusan gunung api di puncak', 'Pemanasan global & anomali El Niño', 'Penurunan ketinggian tektonik', 'Hujan asam lokal'],
       benar: 1
@@ -1811,6 +1837,27 @@ export default function App() {
   const pomoVibe = getPomodoroVibe();
 
   // 14. HANDLERS AGENDA, SCHEDULE, SILABUS, CATATAN
+  const recordAutoMistake = ({ kode_materi, soal, jawaban_salah, jawaban_benar, catatan }) => {
+    if (!soal) return;
+    setMistakes((prev) => {
+      const sudahAda = prev.some((m) => m.soal.trim().toLowerCase() === soal.trim().toLowerCase() && !m.paham);
+      if (sudahAda) return prev;
+      return [
+        {
+          id: Date.now() + Math.random(),
+          tanggal: getLocalDateStr(),
+          kode_materi: kode_materi || 'A',
+          soal: soal.trim(),
+          jawaban_salah: jawaban_salah || '',
+          jawaban_benar: jawaban_benar || '',
+          catatan: catatan || '',
+          paham: false,
+          sumber: 'Otomatis'
+        },
+        ...prev
+      ];
+    });
+  };
   const handleAddMistake = (e) => {
     e.preventDefault();
     if (!mistakeForm.soal.trim()) return;
@@ -2909,36 +2956,62 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                         <p className="text-xs font-bold pt-0.5">
                           {ZONE_QUIZZES[activeZone.id].tanya}
                         </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                          {ZONE_QUIZZES[activeZone.id].opsi.map((opt, i) => {
-                            const isCorrect = i === ZONE_QUIZZES[activeZone.id].benar;
-                            const isPicked = zoneQuizAnswer === i;
-                            const alreadyClaimed = zoneQuizClaimed.includes(activeZone.id);
-                            return (
-                              <button
-                                key={i}
-                                type="button"
-                                onClick={() => {
-                                  setZoneQuizAnswer(i);
-                                  if (isCorrect && !alreadyClaimed) {
-                                    setZoneQuizClaimed(prev => [...prev, activeZone.id]);
-                                  }
-                                }}
-                                className={`text-left px-3 py-2 rounded-xl text-xs font-semibold transition border ${
-                                  (isPicked || alreadyClaimed) && isCorrect
-                                    ? 'bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-300 font-bold'
-                                    : isPicked && !isCorrect
-                                    ? 'bg-rose-500/20 border-rose-500 text-rose-500'
-                                    : 'border-slate-300/50 dark:border-white/15 hover:bg-pink-500/10'
-                                }`}
-                              >
-                                {String.fromCharCode(65 + i)}. {opt}
-                             </button>
-            );
-          })}
-        </div>
-      </div>
-    )}
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {ZONE_QUIZZES[activeZone.id].opsi.map((opt, i) => {
+                      const qData = ZONE_QUIZZES[activeZone.id];
+                      const isCorrect = i === qData.benar;
+                      const isPicked = zoneQuizAnswer === i;
+                      const alreadyClaimed = zoneQuizClaimed.includes(activeZone.id);
+                      const isLocked = alreadyClaimed || zoneQuizAttempted.includes(activeZone.id) || zoneQuizAnswer !== null;
+
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          disabled={isLocked}
+                          onClick={() => {
+                            if (isLocked) return;
+                            setZoneQuizAnswer(i);
+                            setZoneQuizAttempted((prev) =>
+                              prev.includes(activeZone.id) ? prev : [...prev, activeZone.id]
+                            );
+                            if (isCorrect) {
+                              setZoneQuizClaimed((prev) =>
+                                prev.includes(activeZone.id) ? prev : [...prev, activeZone.id]
+                              );
+                            } else {
+                              recordAutoMistake({
+                                kode_materi: qData.kode || 'A',
+                                soal: `[Kuis Zona ${activeZone.name}] ${qData.tanya}`,
+                                jawaban_salah: qData.opsi[i],
+                                jawaban_benar: qData.opsi[qData.benar],
+                                catatan: qData.fakta
+                              });
+                            }
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition border ${
+                            isLocked && isCorrect
+                              ? 'bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-300 font-bold'
+                              : isPicked && !isCorrect
+                              ? 'bg-rose-500/20 border-rose-500 text-rose-500 font-bold'
+                              : isLocked
+                              ? 'border-slate-300/30 dark:border-white/10 opacity-55 cursor-not-allowed'
+                              : 'border-slate-300/50 dark:border-white/15 hover:bg-pink-500/10 cursor-pointer'
+                          }`}
+                        >
+                          {String.fromCharCode(65 + i)}. {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {!zoneQuizClaimed.includes(activeZone.id) &&
+                    (zoneQuizAttempted.includes(activeZone.id) || zoneQuizAnswer !== null) && (
+                      <p className="text-[11px] font-bold text-rose-500 pt-1">
+                        ✗ Kesempatan 1x habis! Jawaban salahmu otomatis masuk ke Mistake Notebook (+25 XP saat dipahami).
+                      </p>
+                    )}
+                </div>
+              )}
   </>
 );
 })()}
