@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lokapeta-v1';
+const CACHE_NAME = 'lokapeta-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -24,9 +24,18 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  // Network-First: selalu ambil versi terbaru dari server, fallback ke cache jika offline
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request);
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
