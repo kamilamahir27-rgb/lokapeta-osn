@@ -1216,6 +1216,8 @@ export default function App() {
     (tryoutList.length * 100) +
     tasksXpBonus +
     flashXpBonus;
+
+  const currentPangkat = PANGKAT_LIST.find(p => safeXp >= p.min && safeXp <= p.max) || PANGKAT_LIST[0];
   const nextPangkat = PANGKAT_LIST.find(p => p.lvl === currentPangkat.lvl + 1) || currentPangkat;
   const xpProgressPercent = currentPangkat.lvl === 12
     ? 100
