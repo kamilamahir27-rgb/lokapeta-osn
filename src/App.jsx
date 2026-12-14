@@ -2933,17 +2933,16 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                                 }`}
                               >
                                 {String.fromCharCode(65 + i)}. {opt}
-                              </button>
-                            );
-                          })}
-                       </div>
-              )}
-            </div>
-          )}
-    </>
-    );
-  })()}
+                             </button>
+            );
+          })}
+        </div>
+      </div>
+    )}
+  </>
+);
 })()}
+            
             {/* KARTU D-DAY 4 TAHAP OSN (OSN-S, OSN-K, OSN-P, OSN) BISA DIEDIT */}
             <div className={`p-5 space-y-3 ${glassCard}`}>
               <div className="flex items-center justify-between">
