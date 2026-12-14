@@ -2982,11 +2982,10 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
         {/* MODAL SHARE PNG 9:16 */}
 {showShareModal && (() => {
-  const safeMinutes = typeof safeMinutes !== 'undefined' ? safeMinutes : (typeof totalMenitHariIni !== 'undefined' ? totalMenitHariIni : 0);
+  const safeMinutes = typeof totalMenitHariIni !== 'undefined' ? totalMenitHariIni : 0;
   const safeStreak = typeof streak !== 'undefined' ? streak : (typeof currentStreak !== 'undefined' ? currentStreak : 0);
-  const safeXp = typeof safeXp !== 'undefined' ? safeXp : 0;
-  const safeUnlocked = typeof safeUnlocked !== 'undefined' ? safeUnlocked : EXPEDITION_ZONES.filter((z) => safeXp >= z.minXp).length;
-  // Tentukan URL gambar background kartu berdasarkan pilihan tema kartu
+  const safeXp = typeof totalXP !== 'undefined' ? totalXP : 0;
+  const safeUnlocked = EXPEDITION_ZONES.filter((z) => safeXp >= z.minXp).length;
   const activePresetObj = BG_PRESETS.find((p) => p.id === shareCardTheme);
   const resolvedShareBgUrl =
     shareCardTheme === 'aktif'
