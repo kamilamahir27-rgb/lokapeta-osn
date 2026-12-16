@@ -1266,6 +1266,19 @@ export default function App() {
         if (insertedFc) setFlashcards(insertedFc);
       }
 
+if (userId) {
+        const { data: settingsData } = await supabase
+          .from('user_settings')
+          .select('gemini_api_key')
+          .eq('user_id', userId)
+          .maybeSingle();
+
+        if (settingsData?.gemini_api_key) {
+          setGeminiApiKey(settingsData.gemini_api_key);
+          localStorage.setItem('lokapeta_gemini_key', settingsData.gemini_api_key);
+        }
+      }
+      
       const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       setSyncStatus(`Tersimpan ${nowStr}`);
     } catch (err) {
@@ -2324,10 +2337,19 @@ const handleAddTask = async (e) => {
     }
   };
 
-  const saveGeminiKey = (e) => {
+  const saveGeminiKey = async (e) => {
     e.preventDefault();
-    localStorage.setItem('lokapeta_gemini_key', geminiApiKey.trim());
+    const cleanKey = geminiApiKey.trim();
+    localStorage.setItem('lokapeta_gemini_key', cleanKey);
     setShowApiModal(false);
+
+    if (session?.user && cleanKey) {
+      await supabase.from('user_settings').upsert({
+        user_id: session.user.id,
+        gemini_api_key: cleanKey,
+        updated_at: new Date().toISOString()
+      });
+    }
   };
 
   const sendChatToAI = async (e) => {
