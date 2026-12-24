@@ -4008,19 +4008,19 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   <button type="button" onClick={() => setShowAddTryout(false)} className="p-1 opacity-70"><X className="w-4 h-4" /></button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <input type="text" value={toNama} onChange={(e) => setToNama(e.target.value)} placeholder="Nama Tryout (misal: TO Nasional #3)" className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
-                  <input type="date" value={toTanggal} onChange={(e) => setToTanggal(e.target.value)} className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
-                  <input type="number" step="0.1" required value={toSkorTotal} onChange={(e) => setToSkorTotal(e.target.value)} placeholder="Skor Total yang Didapat" className={`px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`} />
-                 <input
-  type="number"
-  min="1"
-  required
-  value={toSkalaMax}
-  onChange={(e) => setToSkalaMax(e.target.value)}
-  placeholder="Skala Maksimal (misal: 400)"
-  className={`px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}
-/>
-                  </select>
+  <input type="text" value={toNama} onChange={(e) => setToNama(e.target.value)} placeholder="Nama Tryout (misal: TO Nasional #3)" className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+  <input type="date" value={toTanggal} onChange={(e) => setToTanggal(e.target.value)} className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+  <input type="number" step="0.1" required value={toSkorTotal} onChange={(e) => setToSkorTotal(e.target.value)} placeholder="Skor Total yang Didapat" className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+  <input
+    type="number"
+    min="1"
+    required
+    value={toSkalaMax}
+    onChange={(e) => setToSkalaMax(e.target.value)}
+    placeholder="Skala Maksimal (misal: 400)"
+    className={`px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}
+  />
+</div>
                 </div>
 
                 <div>
