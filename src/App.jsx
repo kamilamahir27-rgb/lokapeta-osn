@@ -863,7 +863,21 @@ export default function App() {
     catatan: ''
   });
   const [mistakeFilter, setMistakeFilter] = useState('ALL');
+const [roadmapDone, setRoadmapDone] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('lokapeta_roadmap_done') || '[]'); } catch { return []; }
+  });
+  const [openMilestone, setOpenMilestone] = useState('m1');
 
+  useEffect(() => {
+    localStorage.setItem('lokapeta_roadmap_done', JSON.stringify(roadmapDone));
+  }, [roadmapDone]);
+
+  const toggleRoadmapItem = (itemKey) => {
+    setRoadmapDone((prev) =>
+      prev.includes(itemKey) ? prev.filter((k) => k !== itemKey) : [...prev, itemKey]
+    );
+  };
+  
   useEffect(() => {
     localStorage.setItem('lokapeta_zone_quiz_claimed', JSON.stringify(zoneQuizClaimed));
   }, [zoneQuizClaimed]);
@@ -876,6 +890,93 @@ export default function App() {
     localStorage.setItem('lokapeta_mistakes', JSON.stringify(mistakes));
   }, [mistakes]);
 
+const ROADMAP_OSN = [
+  {
+    id: 'm1',
+    judul: 'Milestone 1',
+    fokus: 'Iklim, Oseanografi & Latihan 2015–2016',
+    color: '#F97316',
+    items: [
+      'Iklim & Perubahan Iklim: Struktur Atmosfer & elemen cuaca',
+      'Iklim & Perubahan Iklim: Sirkulasi umum atmosfer dan angin dunia',
+      'Iklim & Perubahan Iklim: Awan, hujan, El Nino-La Nina',
+      'Oseanografi: Arus laut, pasang-surut, upwelling',
+      'Oseanografi: Dampak laut terhadap iklim',
+      'Latihan soal OSK-OSP 2015-2016'
+    ]
+  },
+  {
+    id: 'm2',
+    judul: 'Milestone 2',
+    fokus: 'Geologi, Kebencanaan & Latihan 2017–2018',
+    color: '#EF4444',
+    items: [
+      'Geologi & Geomorfologi: Proses Endogen-Eksogen',
+      'Geologi & Geomorfologi: Bentang alam fluvial, Karst, pantai, vulkanik',
+      'Manajemen Kebencanaan: Jenis dan klasifikasi bencana (geologi, meteorologi, sosial)',
+      'Manajemen Kebencanaan: Analisis risiko: Risk = Hazard x Vulnerability / Capacity',
+      'Latihan soal OSK-OSP 2017-2018'
+    ]
+  },
+  {
+    id: 'm3',
+    judul: 'Milestone 3',
+    fokus: 'Lingkungan, SDA, Perpetaan & Latihan 2019–2020',
+    color: '#10B981',
+    items: [
+      'Geografi Lingkungan: Konsep ekosistem dan daur biogeokimia',
+      'Geografi Lingkungan: Pencemaran air, udara, tanah',
+      'Geografi Sumber Daya: Sumber Daya Air, Hutan, Energi',
+      'Geografi Sumber Daya: Pembangunan Berkelanjutan',
+      'Perpetaan: Perhitungan Jarak, azimuth, kontur',
+      'Perpetaan: Kelerengan, proyeksi, dan sumbu bumi',
+      'Latihan soal OSK-OSP 2019-2020'
+    ]
+  },
+  {
+    id: 'm4',
+    judul: 'Milestone 4',
+    fokus: 'Kependudukan, Budaya & Latihan 2021',
+    color: '#EC4899',
+    items: [
+      'Geografi Kependudukan: Sensus, Sex Ratio, Dependency Ratio',
+      'Geografi Kependudukan: Teori Malthus, Marx, Boserup',
+      'Geografi Kependudukan: Migrasi, Urbanisasi, Transisi Demografi',
+      'Geografi Budaya: Persebaran budaya dan adaptasi manusia terhadap lingkungan',
+      'Latihan soal OSK-OSP 2021'
+    ]
+  },
+  {
+    id: 'm5',
+    judul: 'Milestone 5',
+    fokus: 'Ekonomi, Perkotaan & Latihan 2022',
+    color: '#3B82F6',
+    items: [
+      'Geografi Ekonomi & Globalisasi: Aktivitas Ekonomi Primer-Kuartener',
+      'Geografi Ekonomi & Globalisasi: Teori lokasi',
+      'Geografi Ekonomi & Globalisasi: Pembangunan & Ketimpangan Wilayah',
+      'Geografi Ekonomi & Globalisasi: Globalisasi, Geopolitik, dan Isu lingkungan Sosial',
+      'Geografi Perkotaan: Teori dan struktur kota',
+      'Geografi Perkotaan: Urbanisasi & Isu perkotaan',
+      'Latihan soal OSK-OSP 2022'
+    ]
+  },
+  {
+    id: 'm6',
+    judul: 'Milestone 6',
+    fokus: 'Pertanian, Pariwisata & Latihan 2023–2025',
+    color: '#84CC16',
+    items: [
+      'Geografi Pertanian & Pangan: Pola Pertanian Dunia, irigasi, tanah & degradasi',
+      'Geografi Pertanian & Pangan: Diversifikasi dan Ketahanan Pangan',
+      'Geografi Pariwisata: Manajemen Pariwisata, Faktor penarik dan pendorong',
+      'Geografi Pariwisata: Analisis Pariwisata',
+      'Geografi Pariwisata: Perencanaan dan Pemasaran Wisata',
+      'Latihan soal OSK-OSP 2023-2025'
+    ]
+  }
+];
+  
   const ZONE_QUIZZES = {
     1: {
       kode: 'C',
@@ -4857,9 +4958,10 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               <span className="text-xs font-mono font-bold text-emerald-500">{totalJam} Jam Total</span>
             </div>
 
-            <div className={`grid grid-cols-4 ${glassPillGroup}`}>
+            <div className={`grid grid-cols-5 ${glassPillGroup}`}>
               {[
                 { id: 'silabus', label: 'Silabus' },
+                { id: 'roadmap', label: 'Roadmap' },
                 { id: 'latihan', label: 'Latihan' },
                 { id: 'lab', label: '7 Rumus' },
                 { id: 'catatan', label: 'Catatan' },
@@ -4874,6 +4976,78 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               ))}
             </div>
 
+            {activeToolTab === 'roadmap' && (
+              <div className="space-y-3">
+                {(() => {
+                  const totalAll = ROADMAP_OSN.reduce((a, b) => a + b.items.length, 0);
+                  const doneAll = roadmapDone.length;
+                  const pctAll = totalAll > 0 ? Math.round((doneAll / totalAll) * 100) : 0;
+                  return (
+                    <div className={`p-4 space-y-2 ${glassCard}`}>
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-sm font-black">Roadmap OSN Geografi</h3>
+                        <span className="text-xs font-mono font-black text-pink-500">{doneAll}/{totalAll} ({pctAll}%)</span>
+                      </div>
+                      <div className="w-full h-2.5 rounded-full bg-black/10 overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-pink-500 to-amber-400 rounded-full transition-all" style={{ width: `${pctAll}%` }} />
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {ROADMAP_OSN.map((ms) => {
+                  const isOpen = openMilestone === ms.id;
+                  const doneCount = ms.items.filter((_, idx) => roadmapDone.includes(`${ms.id}-${idx}`)).length;
+                  const pct = Math.round((doneCount / ms.items.length) * 100);
+                  return (
+                    <div key={ms.id} className={`overflow-hidden ${glassCard}`}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenMilestone(isOpen ? null : ms.id)}
+                        className="w-full p-4 flex items-center justify-between text-left"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className="w-8 h-8 rounded-2xl flex items-center justify-center text-xs font-black text-white shadow shrink-0"
+                            style={{ backgroundColor: ms.color }}
+                          >
+                            {ms.judul.replace('Milestone ', 'M')}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs sm:text-sm font-extrabold">{ms.judul}</p>
+                            <p className="text-[11px] opacity-70 truncate">{ms.fokus} • {doneCount}/{ms.items.length} selesai</p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-mono font-black text-pink-500 shrink-0 ml-2">{pct}%</span>
+                      </button>
+
+                      {isOpen && (
+                        <div className="px-4 pb-4 pt-2 border-t border-slate-400/15 space-y-2">
+                          {ms.items.map((item, idx) => {
+                            const key = `${ms.id}-${idx}`;
+                            const checked = roadmapDone.includes(key);
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                onClick={() => toggleRoadmapItem(key)}
+                                className="w-full flex items-start gap-2.5 text-left text-xs py-1"
+                              >
+                                {checked
+                                  ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                  : <Circle className="w-4 h-4 text-pink-500 shrink-0 mt-0.5" />}
+                                <span className={checked ? 'line-through opacity-50' : 'leading-relaxed'}>{item}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            
             {activeToolTab === 'silabus' && (
               <div className="space-y-2.5">
                 {jamPerMateri.map(m => {
