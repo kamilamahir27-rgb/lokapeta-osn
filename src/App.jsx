@@ -4021,7 +4021,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
     className={`px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}
   />
 </div>
-                </div>
 
                 <div>
                   <p className="text-[11px] font-bold opacity-75 mb-2">Skor Per Bab Geografi A–M (Opsional):</p>
