@@ -4011,9 +4011,15 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   <input type="text" value={toNama} onChange={(e) => setToNama(e.target.value)} placeholder="Nama Tryout (misal: TO Nasional #3)" className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
                   <input type="date" value={toTanggal} onChange={(e) => setToTanggal(e.target.value)} className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
                   <input type="number" step="0.1" required value={toSkorTotal} onChange={(e) => setToSkorTotal(e.target.value)} placeholder="Skor Total yang Didapat" className={`px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`} />
-                  <select value={toSkalaMax} onChange={(e) => setToSkalaMax(Number(e.target.value))} className={`px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}>
-                    <option value={100} className="text-slate-900">Skala Maksimal: 100</option>
-                    <option value={1000} className="text-slate-900">Skala Maksimal: 1000</option>
+                 <input
+  type="number"
+  min="1"
+  required
+  value={toSkalaMax}
+  onChange={(e) => setToSkalaMax(e.target.value)}
+  placeholder="Skala Maksimal (misal: 400)"
+  className={`px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}
+/>
                   </select>
                 </div>
 
