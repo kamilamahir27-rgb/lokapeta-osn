@@ -1105,6 +1105,9 @@ const ROADMAP_OSN = [
   const [selectedKode, setSelectedKode] = useState('A');
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
+  
+  const timerStartRef = useRef(null);
+  const timerEndRef = useRef(null);
 
   const [manualMenit, setManualMenit] = useState('');
   const [manualCatatan, setManualCatatan] = useState('');
@@ -1889,26 +1892,44 @@ if (userId) {
     }
   };
 
-  useEffect(() => {
-    let interval = null;
-    if (isRunning) {
-      interval = setInterval(() => {
-        if (timerMode === 'stopwatch') {
-          setSeconds((prev) => prev + 1);
-        } else {
-          setSeconds((prev) => {
-            if (prev <= 1) {
-              handleTimerComplete();
-              return 0;
-            }
-            return prev - 1;
-          });
-        }
-      }, 1000);
+useEffect(() => {
+    if (!isRunning) {
+      timerStartRef.current = null;
+      timerEndRef.current = null;
+      return;
     }
-    return () => clearInterval(interval);
-  }, [isRunning, timerMode, pomoPhase, pomoFocusMin, pomoBreakMin, pomoLongBreakMin, countdownInputMin, countdownInputSec, selectedKode]);
 
+    if (timerMode === 'stopwatch') {
+      timerStartRef.current = Date.now() - seconds * 1000;
+    } else {
+      timerEndRef.current = Date.now() + seconds * 1000;
+    }
+
+    const tick = () => {
+      if (timerMode === 'stopwatch') {
+        const elapsed = Math.floor((Date.now() - timerStartRef.current) / 1000);
+        setSeconds(elapsed);
+      } else {
+        const remaining = Math.max(0, Math.ceil((timerEndRef.current - Date.now()) / 1000));
+        setSeconds(remaining);
+        if (remaining <= 0) {
+          handleTimerComplete();
+        }
+      }
+    };
+
+    const interval = setInterval(tick, 500);
+    const onVisibilityChange = () => {
+      if (!document.hidden) tick();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [isRunning, timerMode, pomoPhase]);
+  
   const skipPomodoroPhase = () => {
     setIsRunning(false);
     if (pomoPhase === 'focus') {
@@ -6028,6 +6049,31 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
         )}
       </div>
 
+{/* MINI-TIMER MELAYANG SAAT PINDAH TAB */}
+      {(isRunning || (timerMode === 'stopwatch' && seconds > 0)) && activeTab !== 'timer' && (
+        <div className="fixed bottom-20 inset-x-0 z-40 px-4 flex justify-center pointer-events-none">
+          <div className={`pointer-events-auto flex items-center gap-3 px-4 py-2 rounded-full shadow-xl border ${glassCard}`}>
+            <button
+              onClick={() => setActiveTab('timer')}
+              className="flex items-center gap-2 text-xs font-black font-mono"
+            >
+              <span className={`w-2 h-2 rounded-full ${isRunning ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+              <span>{formatTime(seconds)}</span>
+              <span className="text-[10px] font-sans font-bold opacity-70">
+                {timerMode === 'pomodoro' ? (pomoPhase === 'focus' ? 'Fokus' : 'Break') : `Bab ${selectedKode}`}
+              </span>
+            </button>
+            <button
+              onClick={() => setIsRunning(!isRunning)}
+              className="p-1.5 rounded-full bg-pink-500 text-white"
+              title={isRunning ? 'Jeda' : 'Lanjut'}
+            >
+              {isRunning ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+            </button>
+          </div>
+        </div>
+      )}
+      
       {/* BOTTOM FLOATING GLASS DOCK (6 MENU) */}
       <nav className="fixed bottom-4 inset-x-0 z-40 px-3 flex justify-center pointer-events-none">
         <div
