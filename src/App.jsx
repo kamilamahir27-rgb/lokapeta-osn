@@ -65,7 +65,7 @@ const SILABUS_LENGKAP = [
     kode: 'M', nama: 'Perpetaan & Interpretasi Geospasial', targetJam: 12, color: '#0EA5E9',
     submateri: ['Unsur peta, skala & perhitungan jarak', 'Proyeksi peta & sistem koordinat', 'Peta topografi & garis kontur', 'Penginderaan jauh (Inderaja) & SIG', 'Interpretasi data grafis & diagram']
   },
-];
+{
     kode: 'N', nama: 'Pengetahuan Umum Geografi', targetJam: 6, color: '#A855F7',
     submateri: ['Isu & berita geografi terkini', 'Fakta negara, ibu kota & batas wilayah', 'Rekor & bentang alam unik dunia']
   },
