@@ -4086,7 +4086,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 )}
               </div>
             </div>
-          </div>
+        
 {/* RIWAYAT BELAJAR (OSN & SCHOOL) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between px-1">
@@ -4140,6 +4140,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 )}
               </div>
             </div>
+              </div>
         )}
 
         {/* TAB 2: SCORES */}
