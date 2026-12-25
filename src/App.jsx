@@ -5965,61 +5965,6 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
             )}
 
-                    {/* DAFTAR D-DAY RESMI OSN-S, OSN-K, OSN-P, OSN */}
-                    <div className={`p-4 space-y-2.5 ${glassCard}`}>
-                      <p className="text-xs font-black uppercase tracking-wider opacity-75">Kalender Resmi Tahapan OSN (Edit Tanggal)</p>
-                      {displayEventsOsn.map((ev) => {
-                        const cd = getHitungMundur(ev.tanggal_target);
-                        return (
-                          <div key={ev.id} className={`p-3 flex items-center justify-between gap-2 ${glassSubCard}`}>
-                            <div>
-                              <p className="text-xs font-extrabold">{ev.nama_event}</p>
-                              {editingEventId === ev.id ? (
-                                <div className="flex items-center gap-1.5 mt-1">
-                                  <input type="date" value={editEventTanggal} onChange={(e) => setEditEventTanggal(e.target.value)} className={`px-2 py-1 text-xs font-mono ${glassInput}`} />
-                                  <button onClick={() => saveEditEvent(ev.id)} className="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold">Simpan</button>
-                                </div>
-                              ) : (
-                                <p className="text-[11px] font-mono opacity-70">{ev.tanggal_target}</p>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className={`text-xs font-mono font-black ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`}>
-                                {cd.lewat ? 'Selesai' : `H-${cd.hari}`}
-                              </span>
-                              <button onClick={() => startEditEvent(ev)} className="p-1.5 opacity-60 hover:opacity-100">
-                                <Pencil className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {tryoutList.length === 0 ? (
-                      <div className={`p-6 text-center text-xs opacity-65 ${glassCard}`}>
-                        Belum ada riwayat tryout yang selesai. Catat hasil tryoutmu di menu <strong>Scores</strong>!
-                      </div>
-                    ) : (
-                      [...tryoutList].reverse().map(t => (
-                        <div key={t.id} className={`p-4 flex items-center justify-between ${glassCard}`}>
-                          <div>
-                            <p className="text-xs sm:text-sm font-black">{t.nama}</p>
-                            <p className="text-[11px] opacity-65">{t.tanggal}</p>
-                          </div>
-                          <span className="text-base font-black font-mono text-pink-500">{t.skor}</span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
         {/* MODAL TAMBAH TANGGAL PENTING */}
         {showAddImportantModal && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
