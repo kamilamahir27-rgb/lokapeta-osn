@@ -5865,10 +5865,44 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                       placeholder={upToTipe === 'pelatihan' ? 'Nama Pelatihan (misal: Pelatda Geografi #2)' : 'Nama Tryout (misal: Tryout OSN-K #4)'}
                       className={`w-full px-3.5 py-2.5 text-xs outline-none ${glassInput}`}
                     />
-                    <div className="grid grid-cols-3 gap-2">
-                      <input type="date" required value={upToTanggal} onChange={(e) => setUpToTanggal(e.target.value)} className={`px-3 py-2 text-xs outline-none ${glassInput}`} />
-                      <input type="time" value={upToJam} onChange={(e) => setUpToJam(e.target.value)} className={`px-3 py-2 text-xs font-mono outline-none ${glassInput}`} />
-                      <input type="text" value={upToPenyelenggara} onChange={(e) => setUpToPenyelenggara(e.target.value)} placeholder={upToTipe === 'pelatihan' ? 'Mentor / Lokasi' : 'Penyelenggara'} className={`px-3 py-2 text-xs outline-none ${glassInput}`} />
+                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      <input
+                        type="date"
+                        required
+                        value={upToTanggal}
+                        onChange={(e) => setUpToTanggal(e.target.value)}
+                        className={`px-3 py-2 text-xs outline-none ${glassInput}`}
+                      />
+                      <input
+                        type="time"
+                        value={upToJam}
+                        onChange={(e) => setUpToJam(e.target.value)}
+                        title="Jam Mulai"
+                        className={`px-3 py-2 text-xs font-mono outline-none ${glassInput}`}
+                      />
+                      <input
+                        type="time"
+                        value={upToJamSelesai}
+                        onChange={(e) => setUpToJamSelesai(e.target.value)}
+                        title="Jam Selesai"
+                        className={`px-3 py-2 text-xs font-mono outline-none ${glassInput}`}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={upToPenyelenggara}
+                        onChange={(e) => setUpToPenyelenggara(e.target.value)}
+                        placeholder="Penyelenggara / Lembaga (misal: ALC, HijrahGeograph)"
+                        className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`}
+                      />
+                      <input
+                        type="text"
+                        value={upToMentor}
+                        onChange={(e) => setUpToMentor(e.target.value)}
+                        placeholder="Nama Mentor / Tutor / Tentor (opsional)"
+                        className={`px-3.5 py-2.5 text-xs outline-none ${glassInput}`}
+                      />
                     </div>
                     <button type="submit" className={`w-full py-2.5 rounded-full text-xs ${primaryGradBtn}`}>
                       Simpan Jadwal {upToTipe === 'pelatihan' ? 'Pelatihan' : 'Tryout'}
