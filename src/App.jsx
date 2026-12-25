@@ -1144,8 +1144,10 @@ const ROADMAP_OSN = [
   const [showAddUpcomingTo, setShowAddUpcomingTo] = useState(false);
   const [upToNama, setUpToNama] = useState('');
   const [upToTanggal, setUpToTanggal] = useState(getLocalDateStr());
-  const [upToJam, setUpToJam] = useState('08:00');
+  const [upToJamMulai, setUpToJamMulai] = useState('08:00');
   const [upToPenyelenggara, setUpToPenyelenggara] = useState('');
+  const [upToMentor, setUpToMentor] = useState('');
+  const [upToJamSelesai, setUpToJamSelesai] = useState('10:00');
   const [upToTipe, setUpToTipe] = useState('tryout'); // 'tryout' | 'pelatihan'
   const [tryoutScheduleView, setTryoutScheduleView] = useState('jadwal');
 
@@ -2149,14 +2151,16 @@ const handleAddUpcomingTryout = (e) => {
       nama: upToNama.trim(),
       tanggal: upToTanggal,
       jam: upToJam,
-      penyelenggara: upToPenyelenggara.trim() || (upToTipe === 'pelatihan' ? 'Pelatihan OSN' : 'Simulasi OSN')
+      jamSelesai: upToJamSelesai,
+      penyelenggara: upToPenyelenggara.trim() || (upToTipe === 'pelatihan' ? 'Pelatihan OSN' : 'Simulasi OSN'),
+      mentor: upToMentor.trim()
     };
     setUpcomingTryouts(prev => [...prev, item].sort((a, b) => a.tanggal.localeCompare(b.tanggal)));
     setUpToNama('');
     setUpToPenyelenggara('');
+    setUpToMentor('');
     setShowAddUpcomingTo(false);
   };
-
   const deleteUpcomingTryout = (id) => {
     setUpcomingTryouts(prev => prev.filter(t => t.id !== id));
   };
@@ -5483,7 +5487,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                 onClick={() => setScheduleSubTab('tryout')}
                 className={`py-2 text-xs font-extrabold rounded-full transition-all ${scheduleSubTab === 'tryout' ? (darkMode ? 'bg-cyan-500 text-white shadow' : 'bg-white text-pink-600 shadow') : 'opacity-75'}`}
               >
-                Jadwal Tryout
+                Upcoming Event
               </button>
             </div>
 
@@ -5788,8 +5792,8 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                             {isPelatihan ? 'Pelatihan berikutnya' : 'Agenda berikutnya'}
                           </p>
                           <p className="text-sm font-black truncate">{nextTo ? nextTo.nama : 'Belum ada jadwal'}</p>
-                          <p className="text-[11px] font-mono opacity-75">
-                            {nextTo ? `${nextTo.tanggal} • Pukul ${nextTo.jam}` : 'Klik + Jadwal'}
+                         <p className="text-[11px] font-mono opacity-75">
+                            {nextTo ? `${nextTo.tanggal} • ${nextTo.jam}${nextTo.jamSelesai ? `–${nextTo.jamSelesai}` : ''}` : 'Klik + Jadwal'}
                           </p>
                         </div>
                       </div>
@@ -5828,7 +5832,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
 
                 {showAddUpcomingTo && (
                   <form onSubmit={handleAddUpcomingTryout} className={`p-4 space-y-2.5 ${glassCard}`}>
-                    <p className="text-xs font-black text-pink-500">Tambah Jadwal Tryout / Pelatihan</p>
+                   <p className="text-xs font-black text-pink-500">Tambah Upcoming Event</p>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
@@ -5892,7 +5896,10 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                               </span>
                               <p className="text-sm font-black truncate">{to.nama}</p>
                             </div>
-                            <p className="text-[11px] opacity-70 mt-0.5">{to.tanggal} • {to.jam} • {to.penyelenggara}</p>
+                         <p className="text-[11px] opacity-70 mt-0.5">
+                              {to.tanggal} • {to.jam}{to.jamSelesai ? `–${to.jamSelesai}` : ''} • {to.penyelenggara}
+                              {to.mentor ? ` • Mentor: ${to.mentor}` : ''}
+                            </p>
                           </div>
                           <div className="flex items-center gap-2.5 shrink-0">
                             <span
