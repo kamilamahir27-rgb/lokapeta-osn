@@ -66,6 +66,10 @@ const SILABUS_LENGKAP = [
     submateri: ['Unsur peta, skala & perhitungan jarak', 'Proyeksi peta & sistem koordinat', 'Peta topografi & garis kontur', 'Penginderaan jauh (Inderaja) & SIG', 'Interpretasi data grafis & diagram']
   },
 ];
+    kode: 'N', nama: 'Pengetahuan Umum Geografi', targetJam: 6, color: '#A855F7',
+    submateri: ['Isu & berita geografi terkini', 'Fakta negara, ibu kota & batas wilayah', 'Rekor & bentang alam unik dunia']
+  },
+];
 
 const MAPEL_SEKOLAH = [
   'Pendidikan Agama Islam dan Budi Pekerti',
@@ -3864,19 +3868,60 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     placeholder="Topik yang dipelajari (opsional)..."
                     className={`w-full px-4 py-3 text-sm outline-none ${glassInput}`}
                   />
-                  <div className="flex flex-wrap justify-center gap-1.5 pt-1">
-                    {SILABUS_LENGKAP.map((m) => (
-                      <button
-                        type="button"
-                        key={m.kode}
-                        onClick={() => setSelectedKode(m.kode)}
-                        className={`w-7 h-7 rounded-full text-xs font-bold transition-all ${selectedKode === m.kode ? 'bg-gradient-to-tr from-pink-500 to-amber-400 text-white scale-110 shadow' : `${glassSubCard} opacity-75`}`}
-                      >
-                        {m.kode}
-                      </button>
-                    ))}
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setStudyCategory('OSN')}
+                      className={`py-2 rounded-2xl text-xs font-black transition ${
+                        studyCategory === 'OSN'
+                          ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow'
+                          : `${glassSubCard} opacity-75`
+                      }`}
+                    >
+                      OSN ({SILABUS_LENGKAP.length} Materi)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStudyCategory('SCHOOL')}
+                      className={`py-2 rounded-2xl text-xs font-black transition ${
+                        studyCategory === 'SCHOOL'
+                          ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow'
+                          : `${glassSubCard} opacity-75`
+                      }`}
+                    >
+                      School (Mapel)
+                    </button>
                   </div>
-                  <p className="text-xs font-semibold opacity-75">{activeMateri?.nama}</p>
+
+                  {studyCategory === 'OSN' ? (
+                    <>
+                      <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+                        {SILABUS_LENGKAP.map((m) => (
+                          <button
+                            type="button"
+                            key={m.kode}
+                            onClick={() => setSelectedKode(m.kode)}
+                            className={`w-7 h-7 rounded-full text-xs font-bold transition-all ${selectedKode === m.kode ? 'bg-gradient-to-tr from-pink-500 to-amber-400 text-white scale-110 shadow' : `${glassSubCard} opacity-75`}`}
+                          >
+                            {m.kode}
+                          </button>
+                        ))}
+                      </div>
+                      <p className="text-xs font-semibold opacity-75">{activeMateri?.nama}</p>
+                    </>
+                  ) : (
+                    <select
+                      value={selectedSchoolMapel}
+                      onChange={(e) => setSelectedSchoolMapel(e.target.value)}
+                      className={`w-full px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}
+                    >
+                      {MAPEL_SEKOLAH.map((mapel) => (
+                        <option key={mapel} value={mapel} className="text-slate-900">
+                          {mapel}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <button type="submit" className={`w-full py-3.5 rounded-full text-sm ${primaryGradBtn}`}>
                     Simpan ke Log Belajar
                   </button>
