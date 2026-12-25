@@ -1146,6 +1146,7 @@ const ROADMAP_OSN = [
   const [upToTanggal, setUpToTanggal] = useState(getLocalDateStr());
   const [upToJam, setUpToJam] = useState('08:00');
   const [upToPenyelenggara, setUpToPenyelenggara] = useState('');
+  const [upToTipe, setUpToTipe] = useState('tryout'); // 'tryout' | 'pelatihan'
   const [tryoutScheduleView, setTryoutScheduleView] = useState('jadwal');
 
   const [showAddImportantModal, setShowAddImportantModal] = useState(false);
@@ -2139,15 +2140,16 @@ const handleAddTask = async (e) => {
     }
   };
 
-  const handleAddUpcomingTryout = (e) => {
+const handleAddUpcomingTryout = (e) => {
     e.preventDefault();
     if (!upToNama.trim()) return;
     const item = {
       id: `up-${Date.now()}`,
+      tipe: upToTipe,
       nama: upToNama.trim(),
       tanggal: upToTanggal,
       jam: upToJam,
-      penyelenggara: upToPenyelenggara.trim() || 'Simulasi OSN'
+      penyelenggara: upToPenyelenggara.trim() || (upToTipe === 'pelatihan' ? 'Pelatihan OSN' : 'Simulasi OSN')
     };
     setUpcomingTryouts(prev => [...prev, item].sort((a, b) => a.tanggal.localeCompare(b.tanggal)));
     setUpToNama('');
@@ -5768,28 +5770,31 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
             )}
 
-            {/* SUB-TAB 3: JADWAL TRYOUT & D-DAY OSN */}
+            {/* SUB-TAB 3: JADWAL TRYOUT, PELATIHAN & D-DAY OSN */}
             {scheduleSubTab === 'tryout' && (
               <div className="space-y-4">
                 {(() => {
                   const nextTo = upcomingTryouts.find(t => !getHitungMundur(t.tanggal).lewat) || upcomingTryouts[0];
                   const cdTo = nextTo ? getHitungMundur(nextTo.tanggal) : null;
+                  const isPelatihan = nextTo?.tipe === 'pelatihan';
                   return (
                     <div className={`p-4 flex items-center justify-between gap-3 ${glassCard}`}>
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="p-2.5 rounded-2xl bg-amber-500/20 text-amber-500 shrink-0">
-                          <Trophy className="w-5 h-5" />
+                        <div className={`p-2.5 rounded-2xl shrink-0 ${isPelatihan ? 'bg-emerald-500/20 text-emerald-500' : 'bg-amber-500/20 text-amber-500'}`}>
+                          {isPelatihan ? <GraduationCap className="w-5 h-5" /> : <Trophy className="w-5 h-5" />}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[11px] opacity-70 font-semibold">Tryout berikutnya</p>
-                          <p className="text-sm font-black truncate">{nextTo ? nextTo.nama : 'Belum ada jadwal tryout'}</p>
+                          <p className="text-[11px] opacity-70 font-semibold">
+                            {isPelatihan ? 'Pelatihan berikutnya' : 'Agenda berikutnya'}
+                          </p>
+                          <p className="text-sm font-black truncate">{nextTo ? nextTo.nama : 'Belum ada jadwal'}</p>
                           <p className="text-[11px] font-mono opacity-75">
-                            {nextTo ? `${nextTo.tanggal} • Pukul ${nextTo.jam}` : 'Klik + Jadwal Tryout'}
+                            {nextTo ? `${nextTo.tanggal} • Pukul ${nextTo.jam}` : 'Klik + Jadwal'}
                           </p>
                         </div>
                       </div>
                       {cdTo && (
-                        <span className="text-base font-black font-mono text-amber-500 shrink-0">
+                        <span className={`text-base font-black font-mono shrink-0 ${isPelatihan ? 'text-emerald-500' : 'text-amber-500'}`}>
                           {cdTo.lewat ? 'Hari Ini' : `${cdTo.hari} hari`}
                         </span>
                       )}
@@ -5817,20 +5822,53 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     onClick={() => setShowAddUpcomingTo(!showAddUpcomingTo)}
                     className={`px-3.5 py-2 rounded-full text-xs flex items-center gap-1 ${primaryGradBtn}`}
                   >
-                    <Plus className="w-3.5 h-3.5" /> Jadwal Tryout
+                    <Plus className="w-3.5 h-3.5" /> Tambah Jadwal
                   </button>
                 </div>
 
                 {showAddUpcomingTo && (
                   <form onSubmit={handleAddUpcomingTryout} className={`p-4 space-y-2.5 ${glassCard}`}>
-                    <p className="text-xs font-black text-pink-500">Tambah Jadwal Tryout Mendatang</p>
-                    <input type="text" required value={upToNama} onChange={(e) => setUpToNama(e.target.value)} placeholder="Nama Tryout (misal: Tryout OSN-K #4)" className={`w-full px-3.5 py-2.5 text-xs outline-none ${glassInput}`} />
+                    <p className="text-xs font-black text-pink-500">Tambah Jadwal Tryout / Pelatihan</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setUpToTipe('tryout')}
+                        className={`py-2 rounded-2xl text-xs font-black transition ${
+                          upToTipe === 'tryout'
+                            ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow'
+                            : glassSubCard
+                        }`}
+                      >
+                        Tryout
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setUpToTipe('pelatihan')}
+                        className={`py-2 rounded-2xl text-xs font-black transition ${
+                          upToTipe === 'pelatihan'
+                            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow'
+                            : glassSubCard
+                        }`}
+                      >
+                        Pelatihan
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      required
+                      value={upToNama}
+                      onChange={(e) => setUpToNama(e.target.value)}
+                      placeholder={upToTipe === 'pelatihan' ? 'Nama Pelatihan (misal: Pelatda Geografi #2)' : 'Nama Tryout (misal: Tryout OSN-K #4)'}
+                      className={`w-full px-3.5 py-2.5 text-xs outline-none ${glassInput}`}
+                    />
                     <div className="grid grid-cols-3 gap-2">
                       <input type="date" required value={upToTanggal} onChange={(e) => setUpToTanggal(e.target.value)} className={`px-3 py-2 text-xs outline-none ${glassInput}`} />
                       <input type="time" value={upToJam} onChange={(e) => setUpToJam(e.target.value)} className={`px-3 py-2 text-xs font-mono outline-none ${glassInput}`} />
-                      <input type="text" value={upToPenyelenggara} onChange={(e) => setUpToPenyelenggara(e.target.value)} placeholder="Penyelenggara" className={`px-3 py-2 text-xs outline-none ${glassInput}`} />
+                      <input type="text" value={upToPenyelenggara} onChange={(e) => setUpToPenyelenggara(e.target.value)} placeholder={upToTipe === 'pelatihan' ? 'Mentor / Lokasi' : 'Penyelenggara'} className={`px-3 py-2 text-xs outline-none ${glassInput}`} />
                     </div>
-                    <button type="submit" className={`w-full py-2.5 rounded-full text-xs ${primaryGradBtn}`}>Simpan Jadwal Tryout</button>
+                    <button type="submit" className={`w-full py-2.5 rounded-full text-xs ${primaryGradBtn}`}>
+                      Simpan Jadwal {upToTipe === 'pelatihan' ? 'Pelatihan' : 'Tryout'}
+                    </button>
                   </form>
                 )}
 
@@ -5838,14 +5876,32 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                   <div className="space-y-2.5">
                     {upcomingTryouts.map((to) => {
                       const cd = getHitungMundur(to.tanggal);
+                      const isPelatihan = to.tipe === 'pelatihan';
                       return (
                         <div key={to.id} className={`p-4 flex items-center justify-between gap-2 ${glassCard}`}>
-                          <div>
-                            <p className="text-sm font-black">{to.nama}</p>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 mb-0.5">
+                              <span
+                                className={`px-2 py-0.5 rounded-md text-[10px] font-black ${
+                                  isPelatihan
+                                    ? 'bg-emerald-500/15 text-emerald-500'
+                                    : 'bg-amber-500/15 text-amber-500'
+                                }`}
+                              >
+                                {isPelatihan ? 'Pelatihan' : 'Tryout'}
+                              </span>
+                              <p className="text-sm font-black truncate">{to.nama}</p>
+                            </div>
                             <p className="text-[11px] opacity-70 mt-0.5">{to.tanggal} • {to.jam} • {to.penyelenggara}</p>
                           </div>
-                          <div className="flex items-center gap-2.5">
-                            <span className="px-2.5 py-1 rounded-full text-xs font-mono font-black bg-amber-500/20 text-amber-500">
+                          <div className="flex items-center gap-2.5 shrink-0">
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-xs font-mono font-black ${
+                                isPelatihan
+                                  ? 'bg-emerald-500/20 text-emerald-500'
+                                  : 'bg-amber-500/20 text-amber-500'
+                              }`}
+                            >
                               {cd.lewat ? 'Selesai' : `H-${cd.hari}`}
                             </span>
                             <button onClick={() => deleteUpcomingTryout(to.id)} className="opacity-50 hover:text-rose-500 p-1">
@@ -5855,6 +5911,59 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                         </div>
                       );
                     })}
+
+                    {/* DAFTAR D-DAY RESMI OSN-S, OSN-K, OSN-P, OSN */}
+                    <div className={`p-4 space-y-2.5 ${glassCard}`}>
+                      <p className="text-xs font-black uppercase tracking-wider opacity-75">Kalender Resmi Tahapan OSN (Edit Tanggal)</p>
+                      {displayEventsOsn.map((ev) => {
+                        const cd = getHitungMundur(ev.tanggal_target);
+                        return (
+                          <div key={ev.id} className={`p-3 flex items-center justify-between gap-2 ${glassSubCard}`}>
+                            <div>
+                              <p className="text-xs font-extrabold">{ev.nama_event}</p>
+                              {editingEventId === ev.id ? (
+                                <div className="flex items-center gap-1.5 mt-1">
+                                  <input type="date" value={editEventTanggal} onChange={(e) => setEditEventTanggal(e.target.value)} className={`px-2 py-1 text-xs font-mono ${glassInput}`} />
+                                  <button onClick={() => saveEditEvent(ev.id)} className="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[10px] font-bold">Simpan</button>
+                                </div>
+                              ) : (
+                                <p className="text-[11px] font-mono opacity-70">{ev.tanggal_target}</p>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className={`text-xs font-mono font-black ${darkMode ? 'text-cyan-400' : 'text-pink-500'}`}>
+                                {cd.lewat ? 'Selesai' : `H-${cd.hari}`}
+                              </span>
+                              <button onClick={() => startEditEvent(ev)} className="p-1.5 opacity-60 hover:opacity-100">
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {tryoutList.length === 0 ? (
+                      <div className={`p-6 text-center text-xs opacity-65 ${glassCard}`}>
+                        Belum ada riwayat tryout yang selesai. Catat hasil tryoutmu di menu <strong>Scores</strong>!
+                      </div>
+                    ) : (
+                      [...tryoutList].reverse().map(t => (
+                        <div key={t.id} className={`p-4 flex items-center justify-between ${glassCard}`}>
+                          <div>
+                            <p className="text-xs sm:text-sm font-black">{t.nama}</p>
+                            <p className="text-[11px] opacity-65">{t.tanggal}</p>
+                          </div>
+                          <span className="text-base font-black font-mono text-pink-500">{t.skor}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
                     {/* DAFTAR D-DAY RESMI OSN-S, OSN-K, OSN-P, OSN */}
                     <div className={`p-4 space-y-2.5 ${glassCard}`}>
