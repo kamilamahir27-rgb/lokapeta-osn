@@ -2979,7 +2979,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               <div className="flex items-baseline justify-between gap-2 flex-wrap my-1.5">
                 <h3 className="text-lg sm:text-xl font-black tracking-tight">{currentPangkat.nama}</h3>
                 <p className="text-xs sm:text-sm font-mono font-extrabold">
-                  {safeXp.toLocaleString('id-ID')} / {nextPangkat.max.toLocaleString('id-ID')} XP
+                  {safeXp.toLocaleString('id-ID')} / {currentPangkat.max.toLocaleString('id-ID')} XP
                 </p>
               </div>
               <div className="w-full h-2.5 rounded-full bg-black/25 overflow-hidden mt-2">
@@ -5522,7 +5522,8 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                         const dNum = idx + 1;
                         const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
                         const isToday = dStr === todayStr;
-                        const hasTryout = upcomingTryouts.some(t => t.tanggal === dStr);
+                        const hasTryout = upcomingTryouts.some(t => t.tanggal === dStr && (!t.tipe || t.tipe === 'tryout'));
+                        const hasPelatihan = upcomingTryouts.some(t => t.tanggal === dStr && t.tipe === 'pelatihan');
                         const hasImportant = importantDates.some(im => im.tanggal === dStr) || displayEventsOsn.some(ev => ev.tanggal_target === dStr);
                         const hasStudy = (menitByDateMap[dStr] || 0) > 0;
                         return (
@@ -5533,7 +5534,9 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                                 ? (darkMode ? 'bg-cyan-500 text-white border-cyan-300 font-black' : 'bg-pink-500 text-white border-pink-300 font-black')
                                 : hasTryout
                                 ? 'bg-amber-500/25 border-amber-500/50 font-bold'
-                                : `${glassSubCard} font-semibold`
+                                : hasPelatihan
+                                ? 'bg-emerald-500/25 border-emerald-500/50 font-bold'
+                               : `${glassSubCard} font-semibold`
                             }`}
                           >
                             <span className="text-xs">{dNum}</span>
@@ -5553,6 +5556,7 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400" /> Ada sesi</span>
                     <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500" /> Tanggal penting</span>
                     <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-amber-500/40" /> Hari tryout</span>
+                    <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-emerald-500/40" /> Pelatihan</span>
                   </div>
                   <button
                     onClick={() => setShowAddImportantModal(true)}
