@@ -67,6 +67,26 @@ const SILABUS_LENGKAP = [
   },
 ];
 
+const MAPEL_SEKOLAH = [
+  'Pendidikan Agama Islam dan Budi Pekerti',
+  'Pendidikan Pancasila',
+  'Bahasa Indonesia',
+  'Matematika',
+  'Fisika',
+  'Kimia',
+  'Biologi',
+  'Sosiologi',
+  'Ekonomi',
+  'Sejarah',
+  'Geografi',
+  'Bahasa Inggris',
+  'Pendidikan Jasmani, Olahraga, dan Kesehatan (PJOK)',
+  'Informatika',
+  'Seni, Budaya, dan Prakarya',
+  'Bahasa Jawa',
+  'Koding dan Kecerdasan Artifisial',
+];
+
 const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
 const BG_PRESETS = [
@@ -1089,6 +1109,21 @@ const ROADMAP_OSN = [
   const [manualMenit, setManualMenit] = useState('');
   const [manualCatatan, setManualCatatan] = useState('');
 
+  const [studyCategory, setStudyCategory] = useState('OSN'); // 'OSN' | 'SCHOOL'
+  const [selectedSchoolMapel, setSelectedSchoolMapel] = useState(MAPEL_SEKOLAH[0]);
+  const [sessionTopicNote, setSessionTopicNote] = useState('');
+  const [schoolStudyLogs, setSchoolStudyLogs] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('lokapeta_study_history') || '[]');
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem('lokapeta_study_history', JSON.stringify(schoolStudyLogs));
+  }, [schoolStudyLogs]);
+
   // 4. FORM & MODAL STATE
   const [newTaskText, setNewTaskText] = useState('');
   const [newTaskKode, setNewTaskKode] = useState('A');
@@ -1784,18 +1819,41 @@ if (userId) {
   };
 
   const saveStudySession = async (durasiMenit, catatanText) => {
-    if (!session?.user) return;
+    const topikFinal = sessionTopicNote.trim() || catatanText || 'Sesi belajar fokus';
+    const isOsn = studyCategory === 'OSN';
     const materiObj = SILABUS_LENGKAP.find(m => m.kode === selectedKode);
+    const labelMapel = isOsn
+      ? `${selectedKode} - ${materiObj ? materiObj.nama : 'Geografi Umum'}`
+      : selectedSchoolMapel;
     const tanggal = getLocalDateStr();
-    const { data } = await supabase.from('study_logs').insert([{
-      user_id: session.user.id,
-      kode_materi: selectedKode,
-      nama_materi: materiObj ? materiObj.nama : 'Geografi Umum',
+    const waktuStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+    // Simpan ke Riwayat Belajar lokal (OSN & School)
+    const newHistoryItem = {
+      id: Date.now(),
+      kategori: studyCategory,
+      mapel: labelMapel,
+      keterangan: topikFinal,
       durasi_menit: durasiMenit,
-      catatan: catatanText,
-      tanggal: tanggal
-    }]).select();
-    if (data) setLogs(prev => [data[0], ...prev]);
+      tanggal,
+      waktu: waktuStr,
+    };
+    setSchoolStudyLogs(prev => [newHistoryItem, ...prev]);
+
+    // Tetap simpan ke Supabase study_logs agar XP, Streak & Kalender tetap jalan
+    if (session?.user) {
+      const { data } = await supabase.from('study_logs').insert([{
+        user_id: session.user.id,
+        kode_materi: isOsn ? selectedKode : 'SCH',
+        nama_materi: labelMapel,
+        durasi_menit: durasiMenit,
+        catatan: isOsn ? topikFinal : `[School] ${selectedSchoolMapel} — ${topikFinal}`,
+        tanggal
+      }]).select();
+      if (data) setLogs(prev => [data[0], ...prev]);
+    }
+
+    setSessionTopicNote('');
   };
 
   const handleTimerComplete = async () => {
@@ -3878,20 +3936,66 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
                     {formatTime(seconds)}
                   </div>
 
-                  <p className="text-xs sm:text-sm font-bold opacity-80 mb-5">
-                    {activeMateri?.nama}
-                  </p>
-
-                  <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 mb-6">
-                    {SILABUS_LENGKAP.map((m) => (
+                 {/* PILIH KATEGORI OSN / SCHOOL + MATERI + KETERANGAN */}
+                  <div className="max-w-md mx-auto space-y-2.5 mb-5 text-left">
+                    <div className="grid grid-cols-2 gap-2">
                       <button
-                        key={m.kode}
-                        onClick={() => setSelectedKode(m.kode)}
-                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full text-xs font-extrabold transition-all ${selectedKode === m.kode ? (timerMode === 'pomodoro' ? `${pomoVibe.btnGrad} scale-110` : `${primaryGradBtn} scale-110`) : `${glassSubCard} opacity-80 hover:opacity-100`}`}
+                        type="button"
+                        onClick={() => setStudyCategory('OSN')}
+                        className={`py-2 rounded-2xl text-xs font-black transition ${
+                          studyCategory === 'OSN'
+                            ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow'
+                            : `${glassSubCard} opacity-75`
+                        }`}
                       >
-                        {m.kode}
+                        OSN (13 Materi)
                       </button>
-                    ))}
+                      <button
+                        type="button"
+                        onClick={() => setStudyCategory('SCHOOL')}
+                        className={`py-2 rounded-2xl text-xs font-black transition ${
+                          studyCategory === 'SCHOOL'
+                            ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow'
+                            : `${glassSubCard} opacity-75`
+                        }`}
+                      >
+                        School (Mapel)
+                      </button>
+                    </div>
+
+                    {studyCategory === 'OSN' ? (
+                      <select
+                        value={selectedKode}
+                        onChange={(e) => setSelectedKode(e.target.value)}
+                        className={`w-full px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}
+                      >
+                        {SILABUS_LENGKAP.map((m) => (
+                          <option key={m.kode} value={m.kode} className="text-slate-900">
+                            {m.kode} — {m.nama}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <select
+                        value={selectedSchoolMapel}
+                        onChange={(e) => setSelectedSchoolMapel(e.target.value)}
+                        className={`w-full px-3.5 py-2.5 text-xs font-bold outline-none ${glassInput}`}
+                      >
+                        {MAPEL_SEKOLAH.map((mapel) => (
+                          <option key={mapel} value={mapel} className="text-slate-900">
+                            {mapel}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
+                    <input
+                      type="text"
+                      value={sessionTopicNote}
+                      onChange={(e) => setSessionTopicNote(e.target.value)}
+                      placeholder="Lagi pelajari materi/bab apa? (misal: El Nino / Trigonometri)"
+                      className={`w-full px-3.5 py-2.5 text-xs outline-none ${glassInput}`}
+                    />
                   </div>
 
                   <div className="flex items-center justify-center gap-3">
@@ -3983,6 +4087,59 @@ Berikan pembahasan tuntas, sistematis, lengkap dengan konsep geografi, rumus, la
               </div>
             </div>
           </div>
+{/* RIWAYAT BELAJAR (OSN & SCHOOL) */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-1">
+                <h3 className="text-base font-black">Riwayat Belajar ({schoolStudyLogs.length})</h3>
+                {schoolStudyLogs.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm('Hapus semua riwayat belajar lokal?')) setSchoolStudyLogs([]);
+                    }}
+                    className="text-xs font-bold text-rose-500"
+                  >
+                    Hapus Semua
+                  </button>
+                )}
+              </div>
+
+              <div className={`p-5 space-y-2.5 ${glassCard}`}>
+                {schoolStudyLogs.length === 0 ? (
+                  <p className="text-center text-xs opacity-60 py-3">
+                    Belum ada riwayat. Jalankan timer lalu klik Simpan/Stop untuk mencatat sesi belajar!
+                  </p>
+                ) : (
+                  <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                    {schoolStudyLogs.map((item) => (
+                      <div key={item.id} className={`p-3 flex items-start justify-between gap-2 ${glassSubCard}`}>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 mb-0.5">
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-black ${
+                                item.kategori === 'OSN'
+                                  ? 'bg-pink-500/15 text-pink-500'
+                                  : 'bg-emerald-500/15 text-emerald-500'
+                              }`}
+                            >
+                              {item.kategori}
+                            </span>
+                            <span className="text-xs font-extrabold truncate">{item.mapel}</span>
+                          </div>
+                          <p className="text-xs opacity-85">{item.keterangan}</p>
+                          <p className="text-[10px] font-mono opacity-55 mt-0.5">
+                            {item.tanggal} • {item.waktu}
+                          </p>
+                        </div>
+                        <span className="text-xs font-mono font-black text-pink-500 shrink-0">
+                          {item.durasi_menit} mnt
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
         )}
 
         {/* TAB 2: SCORES */}
